@@ -1,0 +1,29 @@
+import { json } from '../utils/structure';
+
+/**
+ * Generates the root package.json file for the monorepo.
+ */
+export const generateRootPackageJson = (rootName: string) => {
+  return json('package.json', {
+    name: rootName,
+    private: true,
+    scripts: {
+      build: 'turbo build',
+      dev: 'turbo dev',
+      lint: 'turbo lint && yarn lint:arch',
+      'lint:arch': 'yarn workspace arch-linter lint:arch',
+      sync: 'yarn workspace arch-linter sync',
+      test: 'turbo test',
+      format: 'prettier --write "**/*.{ts,tsx,md}"',
+    },
+    devDependencies: {
+      prettier: '^3.2.5',
+      turbo: '^1.13.3',
+      typescript: '^5.4.5',
+      '@types/node': '^20.12.7',
+      'eslint-config-turbo': '^1.13.3',
+    },
+    packageManager: 'yarn@1.22.22',
+    workspaces: ['apps/*', 'packages/*', 'tools/*'],
+  });
+};
