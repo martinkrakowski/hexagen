@@ -1,3 +1,4 @@
+
 import type { ProjectConfig } from '@/components/project-wizard';
 import { DRIVER_MAP } from './drivers';
 import { persistenceAdapterMap, messagingAdapterMap, telemetryProviderMap } from './adapters';
@@ -146,7 +147,7 @@ const generateArchitectureYaml = (config: ProjectConfig, n: Naming): File => {
 // Core Package Generation
 // ─────────────────────────────────────────────────────────────────────────────
 
-const generateDomainEntity = (entityName: string): Folder => {
+const generateDomainEntity = (entityName: string, n: Naming): Folder => {
     const files: File[] = [
         f(`${n.lower(entityName)}.entity.ts`, `export class ${n.pascal(entityName)} {\n  constructor(\n    public readonly id: string,\n    // TODO: Add entity properties\n  ) {}\n}\n`)
     ];
@@ -158,7 +159,7 @@ const generateDomainEntity = (entityName: string): Folder => {
 
 const generateDomainPart = (config: ProjectConfig, n: Naming): Folder => {
     const entityNames = config.entities.split(',').map(e => e.trim()).filter(Boolean);
-    const entityFolders = entityNames.map(name => generateDomainEntity(name));
+    const entityFolders = entityNames.map(name => generateDomainEntity(name, n));
     const domainBarrelExports = [
         ...entityNames.map(name => `export * from './${n.lower(name)}/${n.lower(name)}.entity';`),
         entityNames.some(e => n.pascal(e) === 'Task') ? `export * from './task/status.vo';` : null,
@@ -426,7 +427,7 @@ export const generateProjectData = (config: ProjectConfig): Folder => {
   ]);
   
   // Replace workspace:* with 0.1.0 for Yarn v1 compatibility
-  const projectString = JSON.stringify(projectData).replace(/workspace:\*/g, '0.1.0');
+  const projectString = JSON.stringify(projectData).replace(/workspace:\\*/g, '0.1.0');
 
   return JSON.parse(projectString);
 };
