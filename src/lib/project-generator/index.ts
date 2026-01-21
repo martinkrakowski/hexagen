@@ -34,7 +34,10 @@ export const generateProjectData = (config: ProjectConfig): Folder => {
 
   // 5. Apply a workaround for Yarn v1 compatibility.
   // It replaces the modern "workspace:*" protocol with a fixed version "0.1.0".
-  const jsonStr = JSON.stringify(project).replace(/"workspace:\*"/g, '"0.1.0"');
+  // This is done on the stringified version to handle the "double stringification"
+  // from the json() helper.
+  const jsonStr = JSON.stringify(project);
+  const correctedStr = jsonStr.replace(/workspace:\*/g, '0.1.0');
 
-  return JSON.parse(jsonStr);
+  return JSON.parse(correctedStr);
 };
