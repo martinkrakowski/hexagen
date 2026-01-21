@@ -1,48 +1,71 @@
 # HexaGen UI
 
-HexaGen UI is a visual configuration tool designed to simplify and accelerate the creation of production-ready, monorepo projects based on the **Hexagonal Architecture** (also known as Ports and Adapters).
+HexaGen UI is a visual configuration tool designed to simplify and accelerate the creation of production-ready, monorepo projects based on the **Hexagonal Architecture** (Ports and Adapters).
 
-It provides an interactive interface to define your application's structure, from its core domain logic to its external-facing adapters, and then generates all the necessary boilerplate code for you.
+It provides an interactive interface to define your application's structure—from its core domain logic to its external-facing adapters—and generates a robust, type-safe foundation.
+
+
 
 ## ✨ Core Features
 
--   **Visual Project Wizard:** A step-by-step wizard to configure every aspect of your architecture:
-    -   **Workspace:** Define your project name and monorepo scope.
-    -   **Drivers (Primary Adapters):** Choose your UI and API frameworks (e.g., Next.js, NestJS).
-    -   **Core Hexagon:** Define your bounded context, entities, and use cases.
-    -   **Driven Adapters:** Select your persistence, messaging, and telemetry solutions (e.g., Prisma, BullMQ).
--   **Instant Scaffolding:** Generates a complete, structured Yarn Workspace monorepo.
+-   **Visual Project Wizard:** Configure your architecture through a guided interface:
+    -   **Workspace:** Set project name and monorepo scope (e.g., `@zentask`).
+    -   **Drivers:** Select UI and API frameworks (Fastify, React-Router-7).
+    -   **Core Hexagon:** Define bounded contexts, entities, and use cases.
+    -   **Driven Adapters:** Choose persistence (Prisma), messaging (BullMQ), and observability (OpenTelemetry).
+-   **Instant Scaffolding:** Generates a structured Yarn Workspaces monorepo.
+-   **Interactive File Explorer:** Preview the generated code before you download.
 
--   **Interactive File Explorer:** Browse the entire generated project structure and view file contents directly in the UI.
--   **Downloadable Project:** Download the complete project as a `.zip` file, ready for development.
--   **"Contract-First" Tooling:** The generated project includes powerful command-line tools:
-    -   **Architectural Linter (`yarn lint:arch`):** Verifies that your codebase adheres to the rules defined in your `.architecture.yaml` manifest, preventing architectural drift.
-    -   **Sync Script (`yarn sync`):** Automatically generates boilerplate files (ports, use cases, entities) when you update the manifest, enforcing consistency and saving time.
+## 🛠️ "Contract-First" Tooling
+The generated project is not just boilerplate; it includes a built-in development lifecycle governed by your `.architecture.yaml` manifest:
 
-## 🛠️ Tech Stack
+-   **Architectural Linter (`yarn lint:arch`)**: Uses `ts-morph` to ensure the "Inward Dependency" rule is never broken. It blocks the build if your Core accidentally imports from an Adapter.
+-   **Sync Script (`yarn sync`)**: Automatically scaffolds boilerplate for new Entities, Use Cases, and Ports added to the manifest.
 
-This application is built with,
 
--   **Framework:** [Next.js](https://nextjs.org/) (with App Router)
+## 📂 Project Anatomy
+The generated project follows a strict Monorepo structure to enforce isolation between the Business Logic and Infrastructure.
+
+```text
+zen-task-manager/
+├── .architecture.yaml          # The Source of Truth (Manifest)
+├── package.json                # Monorepo root with workspaces
+├── apps/
+│   ├── api/                    # Fastify Driver
+│   └── frontend/               # React-Router-7 Driver
+├── packages/
+│   ├── core/                   # The Pure Hexagon (Domain + Application)
+│   │   └── src/
+│   │       ├── domain/         # Entities & Value Objects
+│   │       └── application/
+│   │           ├── use-cases/  # Logic Implementation
+│   │           └── ports/      # Inbound & Outbound Interfaces
+│   ├── adapters--prisma/       # Persistence Implementation
+│   └── adapters--bull-mq/      # Queue Implementation
+├── tools/                      
+│   └── arch-linter/            # Architectural Governance Toolkit
+│       ├── package.json        # Tooling dependencies (ts-morph, lodash, etc.)
+│       ├── tsconfig.json       
+│       └── src/                
+│           ├── index.ts        # Linter: The "Enforcer" logic
+│           └── sync.ts         # Sync: The "Scaffolder" logic
+└── tsconfig.base.json          # Shared compiler configuration
+```
+
+## 🚀 Getting Started
+
+### Developing HexaGen UI locally:
+1.  **Install dependencies:** `npm install`
+2.  **Run development server:** `npm run dev`
+3.  Open [http://localhost:9002](http://localhost:9002).
+
+### Using the generated project:
+1.  Add a feature to `.architecture.yaml`.
+2.  Run `yarn sync` to generate the boilerplate interfaces.
+3.  Implement the logic in the generated `core` and `adapters` files.
+4.  Run `yarn lint:arch` to verify architectural integrity.
+
+## 💻 Tech Stack
+-   **Framework:** [Next.js](https://nextjs.org/) (App Router)
 -   **Language:** [TypeScript](https://www.typescriptlang.org/)
--   **UI:** [React](https://react.dev/)
--   **Component Library:** [ShadCN UI](https://ui.shadcn.com/)
--   **Styling:** [Tailwind CSS](https://tailwindcss.com/)
-
-## 🚀 Getting Started (Developing HexaGen UI)
-
-To run this project locally for development:
-
-1.  **Install dependencies:**
-    ```bash
-    npm install
-    ```
-
-2.  **Run the development server:**
-    ```bash
-    npm run dev
-    ```
-
-3.  Open [http://localhost:9002](http://localhost:9002) with your browser to see the result.
-
-You can start editing the main page by modifying `src/app/page.tsx`.
+-   **UI:** [ShadCN UI](https://ui.shadcn.com/) & [Tailwind CSS](https://tailwindcss.com/)
