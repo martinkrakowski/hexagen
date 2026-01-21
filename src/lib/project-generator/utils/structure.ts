@@ -44,22 +44,23 @@ export const basePkg = (
  */
 export const tsconfig = (isBuild = false, refs: { path: string }[] = []) => {
   if (isBuild) {
+    // This file is just for the 'tsc -p' command, to exclude test files etc.
     return {
       extends: './tsconfig.json',
-      compilerOptions: {
-        declaration: true,
-        declarationMap: true,
-        sourceMap: true,
-        composite: true,
-      },
+      exclude: ['node_modules', 'dist', 'test', '**/*spec.ts', '**/*.test.ts'],
     };
   }
 
-  // Base tsconfig
+  // This is the main tsconfig.json for the package.
   return {
     extends: '../../tsconfig.base.json',
-    compilerOptions: { outDir: './dist' },
+    compilerOptions: {
+      outDir: './dist',
+      // composite: true is essential for TypeScript project references to work.
+      composite: true,
+    },
     include: ['src'],
+    // Add references to other monorepo packages this one depends on.
     ...(refs.length > 0 && { references: refs }),
   };
 };
