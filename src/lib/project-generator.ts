@@ -436,5 +436,3 @@ export const generateProjectData = (config: ProjectConfig): Folder => {
 
   return JSON.parse(projectString);
 };
-
-    
