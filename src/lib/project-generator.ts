@@ -1,6 +1,6 @@
 
 import type { ProjectConfig } from '@/components/project-wizard';
-import { DRIVER_MAP } from './driver-map';
+import { DRIVER_MAP } from './drivers';
 
 export type File = {
   type: "file";
@@ -972,4 +972,5 @@ syncArchitecture();
     
 
     
+
 
