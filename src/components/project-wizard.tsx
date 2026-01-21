@@ -61,9 +61,14 @@ const wizardSteps = [
     fields: ["contextName", "entities", "useCases", "externalApiPorts"],
   },
   {
-    id: "adapters",
-    title: "Outbound Adapters",
-    fields: ["persistenceAdapter", "messagingAdapter", "telemetryProvider"],
+    id: "data_messaging_adapters",
+    title: "Data & Messaging Adapters",
+    fields: ["persistenceAdapter", "messagingAdapter"],
+  },
+  {
+    id: "observability_adapter",
+    title: "Observability Adapter",
+    fields: ["telemetryProvider"],
   },
 ];
 
@@ -278,7 +283,7 @@ export function ProjectWizard({ isOpen, onOpenChange, onGenerate, initialConfig,
                 </div>
               )}
               {step === 3 && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <RadioGroupField
                     name="persistenceAdapter"
                     label="Persistence"
@@ -293,6 +298,10 @@ export function ProjectWizard({ isOpen, onOpenChange, onGenerate, initialConfig,
                     options={projectConfigSchema.shape.messagingAdapter._def.innerType.options}
                     control={form.control}
                   />
+                </div>
+              )}
+              {step === 4 && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                   <RadioGroupField
                     name="telemetryProvider"
                     label="Telemetry"
