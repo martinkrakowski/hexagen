@@ -16,12 +16,11 @@ export const nestjsDriver = {
   scripts: { dev: "nest start --watch", build: "nest build", start: "nest start", lint: "eslint .", test: "jest" },
   templates: (config: ProjectConfig) => {
     const externalApiNames = (config.externalApiPorts || '').split(',').map(p => p.trim()).filter(Boolean);
+    const allAdapters = [config.persistenceAdapter, config.messagingAdapter, config.telemetryProvider, ...externalApiNames];
+    
     const apiReferences = [
         { path: '../../packages/core' },
-        { path: `../../packages/adapters-${toKebabCase(config.persistenceAdapter)}` },
-        { path: `../../packages/adapters-${toKebabCase(config.messagingAdapter)}` },
-        { path: `../../packages/adapters-${toKebabCase(config.telemetryProvider)}` },
-        ...externalApiNames.map(name => ({
+        ...[...new Set(allAdapters)].map(name => ({
             path: `../../packages/adapters-${toKebabCase(name)}`
         }))
     ];
@@ -36,8 +35,8 @@ export const nestjsDriver = {
     [`src/${toKebabCase(config.contextName)}/.gitkeep`]: '',
     'tsconfig.json': JSON.stringify({ 
         compilerOptions: { 
-            "module": "commonjs",
-            "moduleResolution": "bundler",
+            "module": "NodeNext",
+            "moduleResolution": "NodeNext",
             "declaration": true,
             "removeComments": true,
             "emitDecoratorMetadata": true,
@@ -53,7 +52,8 @@ export const nestjsDriver = {
             "noImplicitAny": false,
             "strictBindCallApply": false,
             "forceConsistentCasingInFileNames": false,
-            "noFallthroughCasesInSwitch": false
+            "noFallthroughCasesInSwitch": false,
+            "composite": true,
         }, 
         include: ["src"],
         references: apiReferences

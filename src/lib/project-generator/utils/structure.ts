@@ -45,8 +45,8 @@ export const basePkg = (
 export const tsconfig = (refs: { path: string }[] = []) => {
   return {
     compilerOptions: {
-      target: 'es2021',
-      module: 'commonjs',
+      target: 'es2022',
+      module: 'NodeNext',
       moduleResolution: 'bundler',
       strict: true,
       esModuleInterop: true,
