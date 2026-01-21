@@ -195,11 +195,11 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                 {currentStepInfo.description && <p className="text-muted-foreground mb-6">{currentStepInfo.description}</p>}
                                 
                                 {step === 0 && (
-                                    <FormField
+                                     <FormField
                                         control={form.control}
                                         name="projectType"
                                         render={({ field }) => (
-                                            <FormItem className="space-y-4">
+                                            <FormItem className="space-y-3">
                                                 <FormControl>
                                                     <RadioGroup
                                                         onValueChange={field.onChange}
@@ -207,20 +207,18 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                         className="space-y-4"
                                                     >
                                                         {projectTypes.map(pt => (
-                                                          <FormItem key={pt.value}>
-                                                            <Label
-                                                                htmlFor={pt.value}
-                                                                className={`flex items-start space-x-4 border rounded-md p-4 cursor-pointer transition-colors hover:bg-accent/50 ${field.value === pt.value ? 'border-primary bg-primary/10' : 'border-input'}`}
+                                                          <FormItem
+                                                              key={pt.value}
+                                                              className={`flex items-start space-x-4 border rounded-md p-4 transition-colors hover:bg-accent/50 ${field.value === pt.value ? 'border-primary bg-primary/10' : 'border-input'}`}
                                                             >
                                                                 <FormControl>
                                                                     <RadioGroupItem value={pt.value} id={pt.value} className="mt-1" />
                                                                 </FormControl>
-                                                                <div className="grid gap-1.5 leading-normal font-normal w-full">
+                                                                <FormLabel htmlFor={pt.value} className="grid gap-1.5 leading-normal font-normal w-full cursor-pointer">
                                                                     <p className="font-semibold">{pt.title}</p>
                                                                     <p className="text-sm text-muted-foreground">{pt.description}</p>
-                                                                </div>
-                                                            </Label>
-                                                          </FormItem>
+                                                                </FormLabel>
+                                                            </FormItem>
                                                         ))}
                                                     </RadioGroup>
                                                 </FormControl>
