@@ -82,7 +82,6 @@ const wizardSteps = [
   },
 ];
 
-
 const RadioGroupField = ({ name, description, options, control }: any) => (
     <FormField
       control={control}
@@ -97,10 +96,12 @@ const RadioGroupField = ({ name, description, options, control }: any) => (
               className="flex flex-col space-y-2"
             >
               {options.map((option: string) => (
-                <div key={option} className="flex items-center space-x-3">
-                  <RadioGroupItem value={option} id={`${field.name}-${option}`} />
-                  <Label htmlFor={`${field.name}-${option}`} className="font-normal">{option}</Label>
-                </div>
+                <FormItem key={option} className="flex items-center space-x-3 space-y-0">
+                  <FormControl>
+                    <RadioGroupItem value={option} id={`${field.name}-${option}`} />
+                  </FormControl>
+                  <FormLabel htmlFor={`${field.name}-${option}`} className="font-normal">{option}</FormLabel>
+                </FormItem>
               ))}
             </RadioGroup>
           </FormControl>
