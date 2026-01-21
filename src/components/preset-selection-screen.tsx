@@ -97,12 +97,10 @@ const RadioGroupField = ({ name, description, options, control }: any) => (
               className="flex flex-col space-y-2"
             >
               {options.map((option: string) => (
-                <FormItem key={option} className="flex items-center space-x-3 space-y-0">
-                  <FormControl>
-                    <RadioGroupItem value={option} />
-                  </FormControl>
-                  <FormLabel className="font-normal">{option}</FormLabel>
-                </FormItem>
+                <div key={option} className="flex items-center space-x-3">
+                  <RadioGroupItem value={option} id={`${field.name}-${option}`} />
+                  <Label htmlFor={`${field.name}-${option}`} className="font-normal">{option}</Label>
+                </div>
               ))}
             </RadioGroup>
           </FormControl>
@@ -233,24 +231,21 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                         control={form.control}
                                         name="projectType"
                                         render={({ field }) => (
-                                            <FormItem>
+                                            <FormItem className="space-y-4">
                                                 <FormControl>
                                                     <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-4">
                                                         {projectTypes.map(pt => (
-                                                            <FormItem key={pt.value}>
-                                                                <FormControl>
-                                                                    <Label
-                                                                        htmlFor={pt.value}
-                                                                        className={`flex items-start space-x-4 border rounded-md p-4 cursor-pointer transition-colors hover:bg-accent/50 ${field.value === pt.value ? 'border-primary bg-primary/10' : 'border-input'}`}
-                                                                    >
-                                                                        <RadioGroupItem value={pt.value} id={pt.value} className="mt-1" />
-                                                                        <div className="grid gap-1.5 leading-normal">
-                                                                            <p className="font-semibold">{pt.title}</p>
-                                                                            <p className="text-sm text-muted-foreground">{pt.description}</p>
-                                                                        </div>
-                                                                    </Label>
-                                                                </FormControl>
-                                                            </FormItem>
+                                                          <Label
+                                                              key={pt.value}
+                                                              htmlFor={pt.value}
+                                                              className={`flex items-start space-x-4 border rounded-md p-4 cursor-pointer transition-colors hover:bg-accent/50 ${field.value === pt.value ? 'border-primary bg-primary/10' : 'border-input'}`}
+                                                          >
+                                                              <RadioGroupItem value={pt.value} id={pt.value} className="mt-1" />
+                                                              <div className="grid gap-1.5 leading-normal">
+                                                                  <p className="font-semibold">{pt.title}</p>
+                                                                  <p className="text-sm text-muted-foreground">{pt.description}</p>
+                                                              </div>
+                                                          </Label>
                                                         ))}
                                                     </RadioGroup>
                                                 </FormControl>
