@@ -1,3 +1,4 @@
+
 import type { File, Folder, ProjectNode } from '../types';
 
 /** Creates a File node. */
@@ -47,7 +48,7 @@ export const tsconfig = (refs: { path: string }[] = []) => {
     compilerOptions: {
       target: 'es2022',
       module: 'NodeNext',
-      moduleResolution: 'bundler',
+      moduleResolution: 'NodeNext',
       strict: true,
       esModuleInterop: true,
       skipLibCheck: true,

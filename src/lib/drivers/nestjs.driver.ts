@@ -19,9 +19,9 @@ export const nestjsDriver = {
     const allAdapters = [config.persistenceAdapter, config.messagingAdapter, config.telemetryProvider, ...externalApiNames];
     
     const apiReferences = [
-        { path: '../../packages/core' },
+        { path: '../core' },
         ...[...new Set(allAdapters)].map(name => ({
-            path: `../../packages/adapters-${toKebabCase(name)}`
+            path: `../adapters-${toKebabCase(name)}`
         }))
     ];
 
@@ -53,7 +53,7 @@ export const nestjsDriver = {
             "strictBindCallApply": false,
             "forceConsistentCasingInFileNames": false,
             "noFallthroughCasesInSwitch": false,
-            "composite": true,
+            "composite": true
         }, 
         include: ["src"],
         references: apiReferences
