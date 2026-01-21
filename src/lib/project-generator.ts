@@ -140,12 +140,12 @@ const generateArchitectureYaml = (config: ProjectConfig, n: Naming): File => {
 
 const generateDomainEntity = (entityName: string, n: Naming): Folder => {
     const files: File[] = [
-        f(`${entityName.toLowerCase()}.entity.ts`, `export class ${n.pascal(entityName)} {\n  constructor(\n    public readonly id: string,\n    // TODO: Add entity properties\n  ) {}\n}\n`)
+        f(`${n.kebab(entityName)}.entity.ts`, `export class ${n.pascal(entityName)} {\n  constructor(\n    public readonly id: string,\n    // TODO: Add entity properties\n  ) {}\n}\n`)
     ];
     if (n.pascal(entityName) === 'Task') {
         files.push(f('status.vo.ts', `export enum TaskStatus {\n  TODO = 'todo',\n  IN_PROGRESS = 'in-progress',\n  DONE = 'done',\n  CANCELED = 'canceled'\n}\n`));
     }
-    return folder(entityName.toLowerCase(), ...files);
+    return folder(n.kebab(entityName), ...files);
 }
 
 const generateDomainPart = (config: ProjectConfig, n: Naming): Folder => {
@@ -153,7 +153,7 @@ const generateDomainPart = (config: ProjectConfig, n: Naming): Folder => {
     const entityFolders = entityNames.map(name => generateDomainEntity(name, n));
     
     const domainBarrelExports = [
-        ...entityNames.map(name => `export * from './${name.toLowerCase()}/${name.toLowerCase()}.entity';`),
+        ...entityNames.map(name => `export * from './${n.kebab(name)}/${n.kebab(name)}.entity';`),
         entityNames.some(e => n.pascal(e) === 'Task') ? `export * from './task/status.vo';` : null,
         `export * from './shared/priority.vo';`
     ].filter(Boolean).join('\n');
@@ -436,3 +436,5 @@ export const generateProjectData = (config: ProjectConfig): Folder => {
 
   return JSON.parse(projectString);
 };
+
+    
