@@ -4,7 +4,7 @@ export const fastifyDriver = {
   type: 'api',
   dependencies: { fastify: '^4.27.0', '@fastify/autoload': '^5.9.0' },
   devDependencies: { 'fastify-cli': '^6.1.1' },
-  scripts: { dev: 'fastify start -w -l info -P app.js', build: 'echo "No build step for Fastify"', test: 'echo "No tests configured"' },
+  scripts: { dev: 'fastify start -w -l info -P app.js -p 3001', build: 'echo "No build step for Fastify"', test: 'echo "No tests configured"' },
   templates: () => ({
     'app.js': `'use strict'
 
