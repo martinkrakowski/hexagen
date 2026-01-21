@@ -31,7 +31,6 @@ export const generateCorePackage = (config: ProjectConfig, n: Naming): Folder =>
       generateApplicationPart({ entities: entityNames, useCases: useCaseNames, externalApis: externalApiNames }, n)
     ),
     json('package.json', pkg),
-    json('tsconfig.json', tsconfig()),
-    json('tsconfig.build.json', tsconfig(true))
+    json('tsconfig.json', tsconfig())
   );
 };

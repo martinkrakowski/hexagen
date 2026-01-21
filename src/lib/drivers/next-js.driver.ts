@@ -15,8 +15,23 @@ export const nextJsDriver = {
     'src/lib/.gitkeep': '',
     'next.config.mjs': '/** @type {import(\'next\').NextConfig} */\nconst nextConfig = {};\n\nexport default nextConfig;\n',
     'tsconfig.json': JSON.stringify({ 
-        extends: "../../tsconfig.base.json", 
-        compilerOptions: { plugins: [{name: "next"}], "paths": { "@/*": [ "./src/*" ] }, "lib": [ "dom", "dom.iterable", "esnext" ], "allowJs": true, "skipLibCheck": true, "strict": true, "noEmit": true, "esModuleInterop": true, "module": "esnext", "moduleResolution": "bundler", "resolveJsonModule": true, "isolatedModules": true, "jsx": "preserve", "incremental": true }, 
+        compilerOptions: { 
+            "target": "es5",
+            "lib": [ "dom", "dom.iterable", "esnext" ], 
+            "allowJs": true, 
+            "skipLibCheck": true, 
+            "strict": true, 
+            "noEmit": true, 
+            "esModuleInterop": true, 
+            "module": "esnext", 
+            "moduleResolution": "bundler", 
+            "resolveJsonModule": true, 
+            "isolatedModules": true, 
+            "jsx": "preserve", 
+            "incremental": true,
+            "plugins": [{name: "next"}], 
+            "paths": { "@/*": [ "./src/*" ] }
+        }, 
         include: ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"], 
         exclude: [ "node_modules" ],
         references: [{ "path": "../../packages/core" }]

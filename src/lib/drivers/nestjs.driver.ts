@@ -35,12 +35,24 @@ export const nestjsDriver = {
     'src/providers/.gitkeep': '',
     [`src/${toKebabCase(config.contextName)}/.gitkeep`]: '',
     'tsconfig.json': JSON.stringify({ 
-        extends: "../../tsconfig.base.json", 
         compilerOptions: { 
-            outDir: "./dist", 
-            "declaration": false,
+            "module": "commonjs",
+            "declaration": true,
+            "removeComments": true,
             "emitDecoratorMetadata": true,
             "experimentalDecorators": true,
+            "allowSyntheticDefaultImports": true,
+            "target": "es2021",
+            "sourceMap": true,
+            "outDir": "./dist",
+            "baseUrl": "./",
+            "incremental": true,
+            "skipLibCheck": true,
+            "strictNullChecks": false,
+            "noImplicitAny": false,
+            "strictBindCallApply": false,
+            "forceConsistentCasingInFileNames": false,
+            "noFallthroughCasesInSwitch": false
         }, 
         include: ["src"],
         references: apiReferences

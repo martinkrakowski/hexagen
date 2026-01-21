@@ -26,7 +26,7 @@ export const basePkg = (
   main: 'dist/index.js',
   types: 'dist/index.d.ts',
   scripts: {
-    build: 'tsc -p tsconfig.build.json',
+    build: 'tsc',
     lint: 'eslint .',
     test: 'jest',
     ...extraScripts,
@@ -42,25 +42,27 @@ export const basePkg = (
  * Creates a base tsconfig.json object for a package.
  * Can generate a standard or a build-specific version.
  */
-export const tsconfig = (isBuild = false, refs: { path: string }[] = []) => {
-  if (isBuild) {
-    // This is the build-specific config used by `tsc -p`
-    return {
-      extends: './tsconfig.json',
-      exclude: ['node_modules', 'dist', 'test', '**/*spec.ts', '**/*.test.ts'],
-    };
-  }
-
-  // This is the main tsconfig for the package, used for editor intellisense and extended by the build config.
+export const tsconfig = (refs: { path: string }[] = []) => {
+  // This config is self-contained and does not extend the root tsconfig.base.json.
+  // This is crucial to avoid inheriting the root 'paths' aliases, which break
+  // tsc builds by pointing to source files instead of compiled outputs.
   return {
-    extends: '../../tsconfig.base.json',
     compilerOptions: {
+      target: 'es2021',
+      module: 'commonjs',
+      strict: true,
+      esModuleInterop: true,
+      skipLibCheck: true,
+      forceConsistentCasingInFileNames: true,
+      resolveJsonModule: true,
+      // Build-specific options for project references to work
       outDir: './dist',
-      composite: true, // Required for project references.
-      declaration: true, // Ensure .d.ts files are generated.
+      composite: true,
+      declaration: true,
     },
     include: ['src'],
-    // References to other packages in the monorepo.
+    exclude: ['node_modules', 'dist', 'test', '**/*spec.ts', '**/*.test.ts'],
+    // References to other packages in the monorepo, enabling incremental builds.
     ...(refs.length > 0 && { references: refs }),
   };
 };
