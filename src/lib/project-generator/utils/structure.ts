@@ -1,3 +1,4 @@
+
 import type { File, Folder, ProjectNode } from '../types';
 
 /** Creates a File node. */
@@ -19,14 +20,14 @@ export const basePkg = (
   deps: Record<string, string> = {},
   devDeps: Record<string, string> = {},
   extraScripts: Record<string, string> = {}
-) => ({
+): Record<string, any> => ({
   name,
   version: '0.1.0',
   private: true,
   main: 'dist/index.js',
   types: 'dist/index.d.ts',
   scripts: {
-    build: 'tsc -p tsconfig.build.json',
+    build: 'tsc',
     lint: 'eslint .',
     test: 'jest',
     ...extraScripts,
@@ -40,31 +41,31 @@ export const basePkg = (
 
 /**
  * Creates a base tsconfig.json object for a package.
- * Can generate a standard or a build-specific version.
+ * It is self-contained and uses project references.
  */
-export const tsconfig = (isBuild = false) => {
-  const base = {
-    extends: '../../tsconfig.base.json',
-    compilerOptions: { outDir: './dist' },
+export const tsconfig = (refs: { path: string }[] = []) => {
+  return {
+    compilerOptions: {
+      target: 'es2022',
+      module: 'NodeNext',
+      moduleResolution: 'NodeNext',
+      strict: true,
+      esModuleInterop: true,
+      skipLibCheck: true,
+      forceConsistentCasingInFileNames: true,
+      resolveJsonModule: true,
+      // Build-specific options for project references
+      outDir: './dist',
+      rootDir: 'src',
+      composite: true,
+      declaration: true,
+    },
     include: ['src'],
+    exclude: ['node_modules', 'dist', 'test', '**/*spec.ts', '**/*.test.ts'],
+    ...(refs.length > 0 && { references: refs }),
   };
-
-  if (isBuild) {
-    return {
-      ...base,
-      extends: './tsconfig.json',
-      compilerOptions: {
-        ...base.compilerOptions,
-        declaration: true,
-        declarationMap: true,
-        sourceMap: true,
-        composite: true,
-      },
-    };
-  }
-
-  return base;
 };
+
 
 /**
  * Utility to create a file tree from a simple key-value template,

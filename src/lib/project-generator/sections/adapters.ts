@@ -16,6 +16,8 @@ export const generateAdapterPackages = (config: ProjectConfig, n: Naming): Folde
   const messaging = messagingAdapterMap[messagingAdapter];
   const telemetry = telemetryProviderMap[telemetryProvider];
 
+  const coreRef = [{ path: '../core' }];
+
   // Persistence package
   const persistencePkg = folder(
     `adapters-${n.kebab(persistenceAdapter)}`,
@@ -48,8 +50,7 @@ export const generateAdapterPackages = (config: ProjectConfig, n: Naming): Folde
         persistenceAdapter === 'Prisma' ? { 'db:generate': 'prisma generate' } : {}
       )
     ),
-    json('tsconfig.json', tsconfig()),
-    json('tsconfig.build.json', tsconfig(true))
+    json('tsconfig.json', tsconfig(coreRef))
   );
 
   // Messaging package
@@ -64,8 +65,7 @@ export const generateAdapterPackages = (config: ProjectConfig, n: Naming): Folde
       'package.json',
       basePkg(n.adapter(messagingAdapter), { ...messaging.deps, [n.corePkg()]: 'workspace:*' }, { ...messaging.devDeps })
     ),
-    json('tsconfig.json', tsconfig()),
-    json('tsconfig.build.json', tsconfig(true))
+    json('tsconfig.json', tsconfig(coreRef))
   );
 
   // Telemetry package
@@ -80,8 +80,7 @@ export const generateAdapterPackages = (config: ProjectConfig, n: Naming): Folde
       'package.json',
       basePkg(n.adapter(telemetryProvider), { ...telemetry.deps, [n.corePkg()]: 'workspace:*' }, { ...telemetry.devDeps })
     ),
-    json('tsconfig.json', tsconfig()),
-    json('tsconfig.build.json', tsconfig(true))
+    json('tsconfig.json', tsconfig(coreRef))
   );
 
   // External API packages
@@ -97,8 +96,7 @@ export const generateAdapterPackages = (config: ProjectConfig, n: Naming): Folde
         )
       ),
       json('package.json', basePkg(n.adapter(name), { [n.corePkg()]: 'workspace:*' })),
-      json('tsconfig.json', tsconfig()),
-      json('tsconfig.build.json', tsconfig(true))
+      json('tsconfig.json', tsconfig(coreRef))
     )
   );
 

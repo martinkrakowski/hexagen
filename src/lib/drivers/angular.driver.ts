@@ -20,7 +20,7 @@ export const angularDriver = {
   },
   scripts: { dev: 'vite', build: 'vite build', preview: 'vite preview' },
   templates: (config: ProjectConfig) => ({
-    'vite.config.ts': `import { defineConfig } from 'vite';\nimport angular from '@analogjs/vite-plugin-angular';\n\nexport default defineConfig({\n  plugins: [angular()],\n});\n`,
+    'vite.config.ts': `import { defineConfig } from 'vite';\nimport angular from '@analogjs/vite-plugin-angular';\n\nexport default defineConfig({\n  plugins: [angular()],\n  server: { port: 3000 },\n});\n`,
     'index.html': `<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <title>Angular App</title>\n  <base href="/">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n</head>\n<body>\n  <app-root></app-root>\n  <script type="module" src="/src/main.ts"></script>\n</body>\n</html>\n`,
     'src/main.ts': `import 'zone.js/dist/zone';\nimport { bootstrapApplication } from '@angular/platform-browser';\nimport { AppComponent } from './app/app.component';\nimport { appConfig } from './app/app.config';\n\nbootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));\n`,
     'src/app/app.component.ts': `import { Component } from '@angular/core';\nimport { RouterOutlet } from '@angular/router';\n\n@Component({\n  selector: 'app-root',\n  standalone: true,\n  imports: [RouterOutlet],\n  template: '<h1>${config.rootName} Angular Frontend</h1><router-outlet />',\n})\nexport class AppComponent {}\n`,

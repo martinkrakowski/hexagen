@@ -14,10 +14,12 @@ export const generateCorePackage = (config: ProjectConfig, n: Naming): Folder =>
   const externalApiNames = (config.externalApiPorts || '').split(',').map(p => p.trim()).filter(Boolean);
 
   const pkg = basePkg(n.corePkg());
+  // Add the exports map. This is crucial for proper module resolution in a monorepo.
+  // It tells consumers where to find the compiled code for subpath imports.
   pkg.exports = {
-    '.': { require: './dist/index.js', types: './dist/index.d.ts' },
-    './application': { require: './dist/application/index.js', types: './dist/application/index.d.ts' },
-    './domain': { require: './dist/domain/index.js', types: './dist/domain/index.d.ts' },
+    '.': { default: './dist/index.js', types: './dist/index.d.ts' },
+    './application': { default: './dist/application/index.js', types: './dist/application/index.d.ts' },
+    './domain': { default: './dist/domain/index.js', types: './dist/domain/index.d.ts' },
   };
 
   return folder(
@@ -29,7 +31,6 @@ export const generateCorePackage = (config: ProjectConfig, n: Naming): Folder =>
       generateApplicationPart({ entities: entityNames, useCases: useCaseNames, externalApis: externalApiNames }, n)
     ),
     json('package.json', pkg),
-    json('tsconfig.json', tsconfig()),
-    json('tsconfig.build.json', tsconfig(true))
+    json('tsconfig.json', tsconfig())
   );
 };

@@ -20,7 +20,7 @@ export const generateApplicationPart = (config: AppPartConfig, n: Naming): Folde
   const outboundRepoPorts = entities.map(name =>
     f(
       `${n.kebab(name)}-repository.port.ts`,
-      `import { ${n.pascal(name)} } from '${n.corePkg()}/domain';\n\n// Repository port for ${n.pascal(name)}\nexport interface I${n.pascal(name)}Repository {\n  save(entity: ${n.pascal(name)}): Promise<void>;\n  findById(id: string): Promise<${n.pascal(name)} | null>;\n}\n`
+      `import { ${n.pascal(name)} } from '../../../domain';\n\n// Repository port for ${n.pascal(name)}\nexport interface I${n.pascal(name)}Repository {\n  save(entity: ${n.pascal(name)}): Promise<void>;\n  findById(id: string): Promise<${n.pascal(name)} | null>;\n}\n`
     )
   );
 
@@ -34,7 +34,7 @@ export const generateApplicationPart = (config: AppPartConfig, n: Naming): Folde
   const useCaseImpls = useCases.map(name =>
     f(
       `${n.kebab(name)}.use-case.ts`,
-      `import type { I${n.pascal(name)}Port } from '../../ports/inbound/${n.kebab(name)}.port';\n\nexport class ${n.pascal(name)}UseCase implements I${n.pascal(name)}Port {\n  constructor() {}\n\n  async execute(data: any): Promise<any> {\n    // TODO: implement logic\n    console.log('Executing ${name} with:', data);\n    return {};\n  }\n}\n`
+      `import type { I${n.pascal(name)}Port } from '../ports/inbound/${n.kebab(name)}.port';\n\nexport class ${n.pascal(name)}UseCase implements I${n.pascal(name)}Port {\n  constructor() {}\n\n  async execute(data: any): Promise<any> {\n    // TODO: implement logic\n    console.log('Executing ${name} with:', data);\n    return {};\n  }\n}\n`
     )
   );
 
