@@ -19,9 +19,9 @@ export const nestjsDriver = {
     const allAdapters = [config.persistenceAdapter, config.messagingAdapter, config.telemetryProvider, ...externalApiNames];
     
     const apiReferences = [
-        { path: '../core' },
+        { path: '../../packages/core' },
         ...[...new Set(allAdapters)].map(name => ({
-            path: `../adapters-${toKebabCase(name)}`
+            path: `../../packages/adapters-${toKebabCase(name)}`
         }))
     ];
 
@@ -34,7 +34,7 @@ export const nestjsDriver = {
     'src/providers/.gitkeep': '',
     [`src/${toKebabCase(config.contextName)}/.gitkeep`]: '',
     'tsconfig.json': JSON.stringify({ 
-        compilerOptions: { 
+        "compilerOptions": {
             "module": "NodeNext",
             "moduleResolution": "NodeNext",
             "declaration": true,
@@ -54,9 +54,9 @@ export const nestjsDriver = {
             "forceConsistentCasingInFileNames": false,
             "noFallthroughCasesInSwitch": false,
             "composite": true
-        }, 
-        include: ["src"],
-        references: apiReferences
+        },
+        "include": ["src"],
+        "references": apiReferences
     }, null, 2),
     'nest-cli.json': JSON.stringify({ collection: "@nestjs/schematics", sourceRoot: "src", compilerOptions: { deleteOutDir: true }}, null, 2),
   }},
