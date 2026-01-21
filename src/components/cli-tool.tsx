@@ -65,11 +65,13 @@ const generationSteps = [
 const GeneratingState = ({ progress, currentStep }: { progress: number; currentStep: string }) => (
   <div className="flex items-center justify-center h-full">
     <Card className="overflow-hidden w-full max-w-lg">
-      <CardContent className="p-8 md:p-12">
-        <div className="flex items-center justify-center space-x-4 mb-4">
+      <CardHeader>
+        <div className="flex items-center justify-center space-x-4">
           <Terminal className="h-8 w-8 text-primary animate-pulse" />
-          <h2 className="text-2xl font-bold font-headline">Generating Project...</h2>
+          <CardTitle>Generating Project...</CardTitle>
         </div>
+      </CardHeader>
+      <CardContent className="p-8 md:p-12 pt-0">
         <Progress value={progress} className="w-full mb-2" />
         <p className="text-center text-muted-foreground text-sm h-5">
           {currentStep}
@@ -302,6 +304,8 @@ export function CliTool() {
   
   const handleEdit = (project: SavedProject) => {
     setEditingProject(project);
+    setIsGenerated(false);
+    setIsGenerating(false);
   };
 
   const handleDelete = (project: SavedProject) => {
@@ -361,3 +365,5 @@ export function CliTool() {
     </section>
   );
 }
+
+    
