@@ -171,7 +171,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
 
     function goToPrevStep() {
         if (step > 0) {
-          setStep((prev) => prev - 1);
+          setStep((prev) => prev + 1);
         }
     }
 
@@ -432,3 +432,5 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
+
+    
