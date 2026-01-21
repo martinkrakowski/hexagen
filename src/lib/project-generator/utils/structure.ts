@@ -42,19 +42,11 @@ export const basePkg = (
  * Creates a base tsconfig.json object for a package.
  * Can generate a standard or a build-specific version.
  */
-export const tsconfig = (isBuild = false) => {
-  const base = {
-    extends: '../../tsconfig.base.json',
-    compilerOptions: { outDir: './dist' },
-    include: ['src'],
-  };
-
+export const tsconfig = (isBuild = false, refs: { path: string }[] = []) => {
   if (isBuild) {
     return {
-      ...base,
       extends: './tsconfig.json',
       compilerOptions: {
-        ...base.compilerOptions,
         declaration: true,
         declarationMap: true,
         sourceMap: true,
@@ -63,8 +55,15 @@ export const tsconfig = (isBuild = false) => {
     };
   }
 
-  return base;
+  // Base tsconfig
+  return {
+    extends: '../../tsconfig.base.json',
+    compilerOptions: { outDir: './dist' },
+    include: ['src'],
+    ...(refs.length > 0 && { references: refs }),
+  };
 };
+
 
 /**
  * Utility to create a file tree from a simple key-value template,
