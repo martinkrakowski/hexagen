@@ -40,29 +40,27 @@ export const basePkg = (
 
 /**
  * Creates a base tsconfig.json object for a package.
- * Can generate a standard or a build-specific version.
+ * It is self-contained and uses project references.
  */
 export const tsconfig = (refs: { path: string }[] = []) => {
-  // This config is self-contained and does not extend the root tsconfig.base.json.
-  // This is crucial to avoid inheriting the root 'paths' aliases, which break
-  // tsc builds by pointing to source files instead of compiled outputs.
   return {
     compilerOptions: {
       target: 'es2021',
       module: 'commonjs',
+      moduleResolution: 'bundler',
       strict: true,
       esModuleInterop: true,
       skipLibCheck: true,
       forceConsistentCasingInFileNames: true,
       resolveJsonModule: true,
-      // Build-specific options for project references to work
+      // Build-specific options for project references
       outDir: './dist',
+      rootDir: 'src',
       composite: true,
       declaration: true,
     },
     include: ['src'],
     exclude: ['node_modules', 'dist', 'test', '**/*spec.ts', '**/*.test.ts'],
-    // References to other packages in the monorepo, enabling incremental builds.
     ...(refs.length > 0 && { references: refs }),
   };
 };

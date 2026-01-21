@@ -37,6 +37,7 @@ export const nestjsDriver = {
     'tsconfig.json': JSON.stringify({ 
         compilerOptions: { 
             "module": "commonjs",
+            "moduleResolution": "bundler",
             "declaration": true,
             "removeComments": true,
             "emitDecoratorMetadata": true,
@@ -58,6 +59,5 @@ export const nestjsDriver = {
         references: apiReferences
     }, null, 2),
     'nest-cli.json': JSON.stringify({ collection: "@nestjs/schematics", sourceRoot: "src", compilerOptions: { deleteOutDir: true }}, null, 2),
-    'tsconfig.build.json': JSON.stringify({ extends: "./tsconfig.json", exclude: ["node_modules", "test", "dist", "**/*spec.ts"] }, null, 2),
   }},
 };
