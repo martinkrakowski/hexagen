@@ -1,6 +1,7 @@
 
 import type { ProjectConfig } from '@/components/project-wizard';
 import { DRIVER_MAP } from './drivers';
+import { persistenceAdapterMap, messagingAdapterMap, telemetryProviderMap } from './adapters';
 import { getReadmeContent } from './templates/readme.template';
 import { archLinterScriptContent } from './templates/arch-linter.template';
 import { archLinterSyncScriptContent } from './templates/arch-linter-sync.template';
@@ -27,105 +28,6 @@ const toKebabCase = (s: string) =>
     .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
     .replace(/[\s_]+/g, '-')
     .toLowerCase();
-
-const persistenceAdapterMap = {
-  Prisma: {
-    deps: { '@prisma/client': '^5.13.0' },
-    devDeps: { prisma: '^5.13.0' },
-    adapterFile: (orgScope: string, name: string) => ({
-        type: "file" as const,
-        name: `${toKebabCase(name)}-repository.adapter.ts`,
-        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';\nimport { ${toPascalCase(name)} } from '@${orgScope}/core/domain';\n\n// Prisma implementation of I${toPascalCase(name)}Repository\nexport class ${toPascalCase(name)}RepositoryAdapter implements I${toPascalCase(name)}Repository {\n  async save(entity: ${toPascalCase(name)}): Promise<void> { console.log('Saving with Prisma:', entity); }\n  async findById(id: string): Promise<${toPascalCase(name)} | null> { console.log('Finding with Prisma:', id); return null; }\n}\n`
-    })
-  },
-  TypeORM: {
-    deps: { typeorm: '^0.3.20' },
-    devDeps: {},
-    adapterFile: (orgScope: string, name: string) => ({
-        type: "file" as const,
-        name: `${toKebabCase(name)}-repository.adapter.ts`,
-        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';\nimport { ${toPascalCase(name)} } from '@${orgScope}/core/domain';\n\n// TypeORM implementation of I${toPascalCase(name)}Repository\nexport class ${toPascalCase(name)}RepositoryAdapter implements I${toPascalCase(name)}Repository {\n  async save(entity: ${toPascalCase(name)}): Promise<void> { console.log('Saving with TypeORM:', entity); }\n  async findById(id: string): Promise<${toPascalCase(name)} | null> { console.log('Finding with TypeORM:', id); return null; }\n}\n`
-    })
-  },
-  Mongoose: {
-    deps: { mongoose: '^8.3.2' },
-    devDeps: {},
-    adapterFile: (orgScope: string, name: string) => ({
-        type: "file" as const,
-        name: `${toKebabCase(name)}-repository.adapter.ts`,
-        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';\nimport { ${toPascalCase(name)} } from '@${orgScope}/core/domain';\n\n// Mongoose implementation of I${toPascalCase(name)}Repository\nexport class ${toPascalCase(name)}RepositoryAdapter implements I${toPascalCase(name)}Repository {\n  async save(entity: ${toPascalCase(name)}): Promise<void> { console.log('Saving with Mongoose:', entity); }\n  async findById(id: string): Promise<${toPascalCase(name)} | null> { console.log('Finding with Mongoose:', id); return null; }\n}\n`
-    })
-  },
-  Drizzle: {
-    deps: { 'drizzle-orm': '^0.30.10' },
-    devDeps: { 'drizzle-kit': '^0.20.17' },
-    adapterFile: (orgScope: string, name: string) => ({
-        type: "file" as const,
-        name: `${toKebabCase(name)}-repository.adapter.ts`,
-        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';\nimport { ${toPascalCase(name)} } from '@${orgScope}/core/domain';\n\n// Drizzle implementation of I${toPascalCase(name)}Repository\nexport class ${toPascalCase(name)}RepositoryAdapter implements I${toPascalCase(name)}Repository {\n  async save(entity: ${toPascalCase(name)}): Promise<void> { console.log('Saving with Drizzle:', entity); }\n  async findById(id: string): Promise<${toPascalCase(name)} | null> { console.log('Finding with Drizzle:', id); return null; }\n}\n`
-    })
-  },
-};
-
-const messagingAdapterMap = {
-    BullMQ: {
-        deps: { bullmq: '^5.8.2', ioredis: '^5.4.1' },
-        devDeps: {},
-        adapterFile: () => ({
-            type: "file" as const,
-            name: `${toKebabCase('BullMQ')}.adapter.ts`,
-            content: `// BullMQ implementation for a message queue\nexport class BullMQAdapter {\n  // TODO: Implement queue adapter\n}\n`
-        })
-    },
-    Temporal: {
-        deps: { '@temporalio/client': '^1.9.3' },
-        devDeps: {},
-        adapterFile: () => ({
-            type: "file" as const,
-            name: `${toKebabCase('Temporal')}.adapter.ts`,
-            content: `// Temporal implementation for a message queue\nexport class TemporalAdapter {\n  // TODO: Implement queue adapter\n}\n`
-        })
-    },
-    RabbitMQ: {
-        deps: { amqplib: '^0.10.4' },
-        devDeps: { '@types/amqplib': '^0.10.5' },
-        adapterFile: () => ({
-            type: "file" as const,
-            name: `${toKebabCase('RabbitMQ')}.adapter.ts`,
-            content: `// RabbitMQ implementation for a message queue\nexport class RabbitMQAdapter {\n  // TODO: Implement queue adapter\n}\n`
-        })
-    }
-}
-
-const telemetryProviderMap = {
-    OpenTelemetry: {
-        deps: { '@opentelemetry/api': '^1.8.0' },
-        devDeps: {},
-        adapterFile: (orgScope: string) => ({
-            type: "file" as const,
-            name: `${toKebabCase('OpenTelemetry')}.adapter.ts`,
-            content: `import type { ITelemetryPort } from '@${orgScope}/core/application';\n\n// OpenTelemetry implementation of ITelemetryPort\nexport class OpenTelemetryAdapter implements ITelemetryPort {\n  async trackEvent(name: string, properties: Record<string, any>): Promise<void> { console.log('Tracking event with OTEL'); }\n  async trackException(error: Error): Promise<void> { console.log('Tracking exception with OTEL'); }\n}\n`
-        })
-    },
-    Prometheus: {
-        deps: { 'prom-client': '^15.1.2' },
-        devDeps: {},
-        adapterFile: (orgScope: string) => ({
-            type: "file" as const,
-            name: `${toKebabCase('Prometheus')}.adapter.ts`,
-            content: `import type { ITelemetryPort } from '@${orgScope}/core/application';\n\n// Prometheus implementation of ITelemetryPort\nexport class PrometheusAdapter implements ITelemetryPort {\n  async trackEvent(name: string, properties: Record<string, any>): Promise<void> { console.log('Tracking event with Prometheus'); }\n  async trackException(error: Error): Promise<void> { console.log('Tracking exception with Prometheus'); }\n}\n`
-        })
-    },
-    Winston: {
-        deps: { winston: '^3.13.0' },
-        devDeps: {},
-        adapterFile: (orgScope: string) => ({
-            type: "file" as const,
-            name: `${toKebabCase('Winston')}.adapter.ts`,
-            content: `import type { ITelemetryPort } from '@${orgScope}/core/application';\n\n// Winston implementation of ITelemetryPort\nexport class WinstonAdapter implements ITelemetryPort {\n  async trackEvent(name: string, properties: Record<string, any>): Promise<void> { console.log('Logging event with Winston'); }\n  async trackException(error: Error): Promise<void> { console.log('Logging exception with Winston'); }\n}\n`
-        })
-    }
-};
 
 const jsonFile = (name: string, content: object) => ({
     type: "file" as const,
@@ -291,13 +193,13 @@ export const generateProjectData = (config: ProjectConfig): Folder => {
 
   const outboundRepoPorts: File[] = entityNames.map(name => ({
       type: "file",
-      name: `${toKebabCase(name + 'Repository')}.port.ts`,
+      name: `${toKebabCase(name)}Repository.port.ts`,
       content: `import { ${toPascalCase(name)} } from '@${cleanWorkspaceScope}/core/domain';\n\n// Port for a repository that manages ${toPascalCase(name)} persistence\nexport interface I${toPascalCase(name)}Repository {\n  save(entity: ${toPascalCase(name)}): Promise<void>;\n  findById(id: string): Promise<${toPascalCase(name)} | null>;\n}\n`
   }));
   
   const outboundExternalPorts: File[] = externalApiPortNames.map(name => ({
     type: "file",
-    name: `${toKebabCase(name + 'Port')}.port.ts`,
+    name: `${toKebabCase(name)}Port.port.ts`,
     content: `// Port for an external service: ${name}\nexport interface I${toPascalCase(name)}Port {\n  // TODO: Define methods for this external service port\n}\n`
   }));
 
@@ -478,10 +380,10 @@ model ${toPascalCase(name)} {
                             name: "outbound",
                             children: [
                               { type: "file", name: "index.ts", content: [
-                                ...entityNames.map(n => `export * from './${toKebabCase(n + 'Repository')}.port';`),
-                                ...externalApiPortNames.map(n => `export * from './${toKebabCase(n + 'Port')}.port';`),
-                                `export * from './${toKebabCase('telemetry-port')}.port';`,
-                                `export * from './${toKebabCase('messaging-port')}.port';`
+                                ...entityNames.map(n => `export * from './${toKebabCase(n)}Repository.port';`),
+                                ...externalApiPortNames.map(n => `export * from './${toKebabCase(n)}Port.port';`),
+                                `export * from './telemetry-port.port.ts';`,
+                                `export * from './messaging-port.port.ts';`
                               ].join('\n') },
                               ...outboundRepoPorts,
                               ...outboundExternalPorts,
