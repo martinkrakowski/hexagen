@@ -22,7 +22,7 @@ import { CodeViewer } from "@/components/code-viewer";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { ProjectWizard, type ProjectConfig } from "@/components/project-wizard";
+import type { ProjectConfig } from './preset-selection-screen';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -174,11 +174,10 @@ export function CliTool() {
   const [progress, setProgress] = React.useState(0);
   const [currentStep, setCurrentStep] = React.useState("");
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
-  const [isWizardOpen, setIsWizardOpen] = React.useState(false);
   const [project, setProject] = React.useState<Folder | null>(null);
   const [activeConfig, setActiveConfig] = React.useState<ProjectConfig | null>(null);
 
-  // New state for local storage feature
+  // State for local storage and editing feature
   const [savedProjects, setSavedProjects] = React.useState<SavedProject[]>([]);
   const [editingProject, setEditingProject] = React.useState<SavedProject | null>(null);
   const [deletingProject, setDeletingProject] = React.useState<SavedProject | null>(null);
@@ -210,9 +209,8 @@ export function CliTool() {
     setProject(generatedProject);
     setActiveConfig(config);
     
-    setIsWizardOpen(false);
-    setIsGenerating(true);
     setEditingProject(null);
+    setIsGenerating(true);
 
     let step = 0;
     const interval = setInterval(() => {
@@ -295,6 +293,7 @@ export function CliTool() {
     setSelectedFile(null);
     setProject(null);
     setActiveConfig(null);
+    setEditingProject(null);
   };
   
   const handleView = (project: SavedProject) => {
@@ -303,7 +302,6 @@ export function CliTool() {
   
   const handleEdit = (project: SavedProject) => {
     setEditingProject(project);
-    setIsWizardOpen(true);
   };
 
   const handleDelete = (project: SavedProject) => {
@@ -322,7 +320,9 @@ export function CliTool() {
     <section className="w-full h-full overflow-y-auto p-4 sm:p-6 md:p-8">
       {!isGenerated && !isGenerating && (
         <PresetSelectionScreen
-          setIsWizardOpen={setIsWizardOpen}
+          onGenerate={handleGenerate}
+          initialConfig={editingProject?.config}
+          projectId={editingProject?.id}
           isClient={isClient}
           savedProjects={savedProjects}
           handleView={handleView}
@@ -344,18 +344,6 @@ export function CliTool() {
           activeConfig={activeConfig}
         />
       )}
-      <ProjectWizard
-        isOpen={isWizardOpen}
-        onOpenChange={(open) => {
-          if (!open) {
-            setEditingProject(null);
-          }
-          setIsWizardOpen(open);
-        }}
-        onGenerate={handleGenerate}
-        initialConfig={editingProject?.config}
-        projectId={editingProject?.id}
-      />
       <AlertDialog open={!!deletingProject} onOpenChange={() => setDeletingProject(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
