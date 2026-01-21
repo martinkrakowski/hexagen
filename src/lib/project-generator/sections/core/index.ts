@@ -14,6 +14,8 @@ export const generateCorePackage = (config: ProjectConfig, n: Naming): Folder =>
   const externalApiNames = (config.externalApiPorts || '').split(',').map(p => p.trim()).filter(Boolean);
 
   const pkg = basePkg(n.corePkg());
+  // Add the exports map. This is crucial for proper module resolution in a monorepo.
+  // It tells consumers where to find the compiled code for subpath imports.
   pkg.exports = {
     '.': { require: './dist/index.js', types: './dist/index.d.ts' },
     './application': { require: './dist/application/index.js', types: './dist/application/index.d.ts' },

@@ -19,7 +19,7 @@ export const basePkg = (
   deps: Record<string, string> = {},
   devDeps: Record<string, string> = {},
   extraScripts: Record<string, string> = {}
-) => ({
+): Record<string, any> => ({
   name,
   version: '0.1.0',
   private: true,
@@ -44,23 +44,23 @@ export const basePkg = (
  */
 export const tsconfig = (isBuild = false, refs: { path: string }[] = []) => {
   if (isBuild) {
-    // This file is just for the 'tsc -p' command, to exclude test files etc.
+    // This is the build-specific config used by `tsc -p`
     return {
       extends: './tsconfig.json',
       exclude: ['node_modules', 'dist', 'test', '**/*spec.ts', '**/*.test.ts'],
     };
   }
 
-  // This is the main tsconfig.json for the package.
+  // This is the main tsconfig for the package, used for editor intellisense and extended by the build config.
   return {
     extends: '../../tsconfig.base.json',
     compilerOptions: {
       outDir: './dist',
-      // composite: true is essential for TypeScript project references to work.
-      composite: true,
+      composite: true, // Required for project references.
+      declaration: true, // Ensure .d.ts files are generated.
     },
     include: ['src'],
-    // Add references to other monorepo packages this one depends on.
+    // References to other packages in the monorepo.
     ...(refs.length > 0 && { references: refs }),
   };
 };
