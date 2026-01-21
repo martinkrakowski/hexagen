@@ -20,7 +20,7 @@ export const generateApplicationPart = (config: AppPartConfig, n: Naming): Folde
   const outboundRepoPorts = entities.map(name =>
     f(
       `${n.kebab(name)}-repository.port.ts`,
-      `import { ${n.pascal(name)} } from '${n.corePkg()}/domain';\n\n// Repository port for ${n.pascal(name)}\nexport interface I${n.pascal(name)}Repository {\n  save(entity: ${n.pascal(name)}): Promise<void>;\n  findById(id: string): Promise<${n.pascal(name)} | null>;\n}\n`
+      `import { ${n.pascal(name)} } from '../../../domain';\n\n// Repository port for ${n.pascal(name)}\nexport interface I${n.pascal(name)}Repository {\n  save(entity: ${n.pascal(name)}): Promise<void>;\n  findById(id: string): Promise<${n.pascal(name)} | null>;\n}\n`
     )
   );
 
