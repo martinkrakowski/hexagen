@@ -36,8 +36,8 @@ const projectConfigSchema = z.object({
   rootName: z.string().min(2, { message: "Project name must be at least 2 characters." }).default("zen-task-manager"),
   workspaceScope: z.string().min(2, { message: "Organization scope must be at least 2 characters." }).default("zentask"),
   contextName: z.string().min(2, { message: "Context name must be at least 2 characters." }).default("task-management"),
-  entities: z.string().min(2, { message: "Please define at least one entity." }).default("Task, Category, User"),
-  useCases: z.string().min(2, { message: "Please define at least one use case." }).default("CreateTask, UpdateTaskStatus, GetUserTasks"),
+  entities: z.string().min(2, { message: "Please define at least one entity." }).default("Task, Category, User, Tag"),
+  useCases: z.string().min(2, { message: "Please define at least one use case." }).default("CreateTask, UpdateTaskStatus, GetUserTasks, DeleteTask"),
   externalApiPorts: z.string().optional().default("GoogleCalendar, Slack"),
   persistenceAdapter: z.enum(["Prisma", "TypeORM", "Mongoose", "Drizzle"]).default("Prisma"),
   messagingAdapter: z.enum(["BullMQ", "Temporal", "RabbitMQ"]).default("BullMQ"),
@@ -195,7 +195,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                 {currentStepInfo.description && <p className="text-muted-foreground mb-6">{currentStepInfo.description}</p>}
                                 
                                 {step === 0 && (
-                                     <FormField
+                                    <FormField
                                         control={form.control}
                                         name="projectType"
                                         render={({ field }) => (
@@ -242,119 +242,99 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                 )}
                                 {step === 3 && (
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                        <FormField
-                                            control={form.control}
-                                            name="apiFramework"
-                                            render={({ field }) => (
-                                                <FormItem className="space-y-3">
-                                                    <FormLabel>API Framework</FormLabel>
-                                                    <FormDescription>The driver for your API.</FormDescription>
-                                                    <FormControl>
-                                                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-2">
-                                                            {projectConfigSchema.shape.apiFramework._def.innerType.options.map((option: string) => (
-                                                                <div key={option} className="flex items-center space-x-3">
-                                                                    <RadioGroupItem value={option} id={`api-${option}`} />
-                                                                    <Label htmlFor={`api-${option}`} className="font-normal">{option}</Label>
-                                                                </div>
-                                                            ))}
-                                                        </RadioGroup>
-                                                    </FormControl>
-                                                    <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
-                                        <FormField
-                                            control={form.control}
-                                            name="uiFramework"
-                                            render={({ field }) => (
-                                                <FormItem className="space-y-3">
-                                                    <FormLabel>UI Framework</FormLabel>
-                                                    <FormDescription>The driver for your user interface.</FormDescription>
-                                                    <FormControl>
-                                                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-2">
-                                                            {projectConfigSchema.shape.uiFramework._def.innerType.options.map((option: string) => (
-                                                                 <div key={option} className="flex items-center space-x-3">
-                                                                    <RadioGroupItem value={option} id={`ui-${option}`} />
-                                                                    <Label htmlFor={`ui-${option}`} className="font-normal">{option}</Label>
-                                                                </div>
-                                                            ))}
-                                                        </RadioGroup>
-                                                    </FormControl>
-                                                    <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
+                                        <FormField control={form.control} name="apiFramework" render={({ field }) => (
+                                            <FormItem className="space-y-3">
+                                                <FormLabel>API Framework</FormLabel>
+                                                <FormDescription>The driver for your API.</FormDescription>
+                                                <FormControl>
+                                                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-2">
+                                                        {projectConfigSchema.shape.apiFramework._def.innerType.options.map((option: string) => (
+                                                            <div key={option} className="flex items-center space-x-3">
+                                                                <RadioGroupItem value={option} id={`api-${option}`} />
+                                                                <Label htmlFor={`api-${option}`} className="font-normal">{option}</Label>
+                                                            </div>
+                                                        ))}
+                                                    </RadioGroup>
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}/>
+                                        <FormField control={form.control} name="uiFramework" render={({ field }) => (
+                                            <FormItem className="space-y-3">
+                                                <FormLabel>UI Framework</FormLabel>
+                                                <FormDescription>The driver for your user interface.</FormDescription>
+                                                <FormControl>
+                                                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-2">
+                                                        {projectConfigSchema.shape.uiFramework._def.innerType.options.map((option: string) => (
+                                                              <div key={option} className="flex items-center space-x-3">
+                                                                <RadioGroupItem value={option} id={`ui-${option}`} />
+                                                                <Label htmlFor={`ui-${option}`} className="font-normal">{option}</Label>
+                                                            </div>
+                                                        ))}
+                                                    </RadioGroup>
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}/>
                                     </div>
                                 )}
                                 {step === 4 && (
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                        <FormField
-                                            control={form.control}
-                                            name="persistenceAdapter"
-                                            render={({ field }) => (
-                                                <FormItem className="space-y-3">
-                                                    <FormLabel>Persistence</FormLabel>
-                                                    <FormDescription>The ORM or query builder for data access.</FormDescription>
-                                                    <FormControl>
-                                                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-2">
-                                                            {projectConfigSchema.shape.persistenceAdapter._def.innerType.options.map((option: string) => (
-                                                                <div key={option} className="flex items-center space-x-3">
-                                                                    <RadioGroupItem value={option} id={`persistence-${option}`} />
-                                                                    <Label htmlFor={`persistence-${option}`} className="font-normal">{option}</Label>
-                                                                </div>
-                                                            ))}
-                                                        </RadioGroup>
-                                                    </FormControl>
-                                                    <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
-                                        <FormField
-                                            control={form.control}
-                                            name="messagingAdapter"
-                                            render={({ field }) => (
-                                                <FormItem className="space-y-3">
-                                                    <FormLabel>Messaging / Queue</FormLabel>
-                                                    <FormDescription>The library for managing background jobs.</FormDescription>
-                                                    <FormControl>
-                                                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-2">
-                                                            {projectConfigSchema.shape.messagingAdapter._def.innerType.options.map((option: string) => (
-                                                                <div key={option} className="flex items-center space-x-3">
-                                                                    <RadioGroupItem value={option} id={`messaging-${option}`} />
-                                                                    <Label htmlFor={`messaging-${option}`} className="font-normal">{option}</Label>
-                                                                </div>
-                                                            ))}
-                                                        </RadioGroup>
-                                                    </FormControl>
-                                                    <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
+                                        <FormField control={form.control} name="persistenceAdapter" render={({ field }) => (
+                                            <FormItem className="space-y-3">
+                                                <FormLabel>Persistence</FormLabel>
+                                                <FormDescription>The ORM or query builder for data access.</FormDescription>
+                                                <FormControl>
+                                                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-2">
+                                                        {projectConfigSchema.shape.persistenceAdapter._def.innerType.options.map((option: string) => (
+                                                            <div key={option} className="flex items-center space-x-3">
+                                                                <RadioGroupItem value={option} id={`persistence-${option}`} />
+                                                                <Label htmlFor={`persistence-${option}`} className="font-normal">{option}</Label>
+                                                            </div>
+                                                        ))}
+                                                    </RadioGroup>
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}/>
+                                        <FormField control={form.control} name="messagingAdapter" render={({ field }) => (
+                                            <FormItem className="space-y-3">
+                                                <FormLabel>Messaging / Queue</FormLabel>
+                                                <FormDescription>The library for managing background jobs.</FormDescription>
+                                                <FormControl>
+                                                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-2">
+                                                        {projectConfigSchema.shape.messagingAdapter._def.innerType.options.map((option: string) => (
+                                                            <div key={option} className="flex items-center space-x-3">
+                                                                <RadioGroupItem value={option} id={`messaging-${option}`} />
+                                                                <Label htmlFor={`messaging-${option}`} className="font-normal">{option}</Label>
+                                                            </div>
+                                                        ))}
+                                                    </RadioGroup>
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}/>
                                     </div>
                                 )}
                                 {step === 5 && (
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                       <FormField
-                                            control={form.control}
-                                            name="telemetryProvider"
-                                            render={({ field }) => (
-                                                <FormItem className="space-y-3">
-                                                    <FormLabel>Telemetry</FormLabel>
-                                                    <FormDescription>The tool for logging and tracing.</FormDescription>
-                                                    <FormControl>
-                                                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-2">
-                                                            {projectConfigSchema.shape.telemetryProvider._def.innerType.options.map((option: string) => (
-                                                                <div key={option} className="flex items-center space-x-3">
-                                                                    <RadioGroupItem value={option} id={`telemetry-${option}`} />
-                                                                    <Label htmlFor={`telemetry-${option}`} className="font-normal">{option}</Label>
-                                                                </div>
-                                                            ))}
-                                                        </RadioGroup>
-                                                    </FormControl>
-                                                    <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
+                                       <FormField control={form.control} name="telemetryProvider" render={({ field }) => (
+                                            <FormItem className="space-y-3">
+                                                <FormLabel>Telemetry</FormLabel>
+                                                <FormDescription>The tool for logging and tracing.</FormDescription>
+                                                <FormControl>
+                                                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-2">
+                                                        {projectConfigSchema.shape.telemetryProvider._def.innerType.options.map((option: string) => (
+                                                            <div key={option} className="flex items-center space-x-3">
+                                                                <RadioGroupItem value={option} id={`telemetry-${option}`} />
+                                                                <Label htmlFor={`telemetry-${option}`} className="font-normal">{option}</Label>
+                                                            </div>
+                                                        ))}
+                                                    </RadioGroup>
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}/>
                                     </div>
                                 )}
                             </div>
@@ -440,3 +420,5 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
+
+    
