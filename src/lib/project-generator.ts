@@ -1,4 +1,3 @@
-
 import type { ProjectConfig } from '@/components/project-wizard';
 import { DRIVER_MAP } from './drivers';
 import { persistenceAdapterMap, messagingAdapterMap, telemetryProviderMap } from './adapters';
@@ -14,75 +13,111 @@ export type File = {
 
 export type Folder = {
   type: "folder";
-  name:string;
-  children: (File | Folder)[];
+  name: string;
+  children: ProjectNode[];
 };
 
 export type ProjectNode = File | Folder;
 
-// --- Helper Functions ---
+// ─────────────────────────────────────────────────────────────────────────────
+// Naming & Structure Helpers
+// ─────────────────────────────────────────────────────────────────────────────
 
-const toPascalCase = (s: string) => s.split(/[\s-]+/).map(word => word.charAt(0).toUpperCase() + word.slice(1)).join('');
-const toLowerCase = (s: string) => s.toLowerCase();
-const toKebabCase = (s: string) =>
-  s
-    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
-    .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
-    .replace(/[\s_]+/g, '-')
-    .toLowerCase();
+const pascal = (s: string) => s.split(/[\s-]+/).map(word => word.charAt(0).toUpperCase() + word.slice(1)).join('');
+const kebab = (s: string) => s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/([A-Z])([A-Z][a-z])/g, '$1-$2').replace(/[\s_]+/g, '-').toLowerCase();
+const lower = (s: string) => s.toLowerCase();
 
-const jsonFile = (name: string, content: object): File => ({
-    type: "file",
-    name,
-    content: JSON.stringify(content, null, 2)
-});
+const f = (name: string, content: string): File => ({ type: 'file', name, content });
+const folder = (name: string, children: ProjectNode[]): Folder => ({ type: 'folder', name, children });
+const json = (name: string, content: object): File => f(name, JSON.stringify(content, null, 2) + '\n');
 
-const generateFilesFromTemplate = (templateObject: Record<string, string>): (File | Folder)[] => {
-  const root: Folder = { type: 'folder', name: '', children: [] };
+const createNaming = (config: ProjectConfig) => {
+  const cleanScope = config.workspaceScope.replace(/^@/, '');
+  const persistencePkgName = `adapters-${kebab(config.persistenceAdapter)}`;
+  const messagingPkgName = `adapters-${kebab(config.messagingAdapter)}`;
+  const telemetryPkgName = `adapters-${kebab(config.telemetryProvider)}`;
 
-  Object.entries(templateObject).forEach(([filePath, content]) => {
-    const pathParts = filePath.split('/');
-    let currentLevel = root.children;
-
-    pathParts.forEach((part, index) => {
-      if (index === pathParts.length - 1) {
-        currentLevel.push({ type: 'file', name: part, content });
-      } else {
-        let folder = currentLevel.find(item => item.type === 'folder' && item.name === part) as Folder;
-        if (!folder) {
-          folder = { type: 'folder', name: part, children: [] };
-          currentLevel.push(folder);
-        }
-        currentLevel = folder.children;
-      }
-    });
-  });
-
-  return root.children;
+  return {
+    cleanScope,
+    persistencePkgName,
+    messagingPkgName,
+    telemetryPkgName,
+    core: () => `@${cleanScope}/core`,
+    coreApplication: () => `@${cleanScope}/core/application`,
+    coreDomain: () => `@${cleanScope}/core/domain`,
+    pkg: (name: string) => `@${cleanScope}/${name}`,
+    pascal,
+    kebab,
+    lower,
+  };
 };
 
-const generateArchitectureYaml = (config: ProjectConfig): string => {
-  const {
-    rootName,
-    workspaceScope,
-    contextName,
-    entities,
-    useCases,
-    externalApiPorts,
-    persistenceAdapter,
-    messagingAdapter,
-    telemetryProvider,
-    apiFramework,
-    uiFramework,
-  } = config;
+type Naming = ReturnType<typeof createNaming>;
 
+const basePkg = (name: string, deps: Record<string, string> = {}, devDeps: Record<string, string> = {}, scripts: Record<string, string> = {}) => ({
+  name,
+  version: '0.1.0',
+  private: true,
+  main: 'dist/index.js',
+  types: 'dist/index.d.ts',
+  scripts: {
+    build: "tsc -p tsconfig.build.json",
+    lint: "eslint .",
+    test: "jest",
+    ...scripts,
+  },
+  dependencies: deps,
+  devDependencies: {
+    typescript: "^5.4.5",
+    ...devDeps,
+  },
+});
+
+const tsconfig = (isBuild: boolean = false) => {
+  const base = { extends: "../../tsconfig.base.json", compilerOptions: { outDir: "./dist" }, include: ["src"] };
+  if (isBuild) {
+    return {
+      ...base,
+      extends: './tsconfig.json',
+      compilerOptions: { ...base.compilerOptions, declaration: true, declarationMap: true, sourceMap: true, composite: true }
+    };
+  }
+  return base;
+};
+
+const createTreeFromTemplate = (template: Record<string, string>): ProjectNode[] => {
+    const root = folder('', []);
+    Object.entries(template).forEach(([filePath, content]) => {
+        const pathParts = filePath.split('/');
+        let currentFolder = root;
+
+        for (let i = 0; i < pathParts.length - 1; i++) {
+            const part = pathParts[i];
+            let nextFolder = currentFolder.children.find(c => c.name === part && c.type === 'folder') as Folder | undefined;
+            if (!nextFolder) {
+                nextFolder = folder(part, []);
+                currentFolder.children.push(nextFolder);
+            }
+            currentFolder = nextFolder;
+        }
+        currentFolder.children.push(f(pathParts[pathParts.length - 1], content));
+    });
+    return root.children;
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// YAML Manifest Generation
+// ─────────────────────────────────────────────────────────────────────────────
+
+const generateArchitectureYaml = (config: ProjectConfig, n: Naming): File => {
+  const { rootName, contextName, entities, useCases, externalApiPorts, persistenceAdapter, messagingAdapter, telemetryProvider, apiFramework, uiFramework } = config;
   const entityList = entities.split(',').map(e => e.trim()).filter(Boolean);
   const useCaseList = useCases.split(',').map(u => u.trim()).filter(Boolean);
   const externalApiList = (externalApiPorts || '').split(',').map(p => p.trim()).filter(Boolean);
 
   const outboundPortsList = [
-    ...entityList.map(e => `${toPascalCase(e)}Repository`),
-    ...externalApiList.map(p => `${toPascalCase(p)}Port`),
+    ...entityList.map(e => `${n.pascal(e)}Repository`),
+    ...externalApiList.map(p => `${n.pascal(p)}Port`),
     'TelemetryPort',
     'MessagingPort',
   ];
@@ -94,495 +129,302 @@ const generateArchitectureYaml = (config: ProjectConfig): string => {
   ].join('\n');
 
   const content = [
-    `project: ${rootName}`,
-    `scope: "${workspaceScope.replace(/^@/, '')}"`,
-    `architecture: hexagonal`,
-    `core:`,
-    `  context: ${contextName}`,
-    `  entities:`,
-    ...entityList.map(e => `    - ${e}`),
-    `  use_cases:`,
-    ...useCaseList.map(u => `    - ${u}`),
-    `  outbound_ports:`,
-    ...outboundPortsList.map(p => `    - ${p}`),
-    `adapters:`,
-    `  persistence: ${toKebabCase(persistenceAdapter)}`,
-    `  queue: ${toKebabCase(messagingAdapter)}`,
-    `  observability: ${toKebabCase(telemetryProvider)}`,
-    ...(externalApiList.length > 0 ? [
-      `  external_apis:`,
-      ...externalApiList.map(api => `    - ${toKebabCase(api)}`)
-    ] : []),
-    `drivers:`,
-    `  api: ${toKebabCase(apiFramework)}`,
-    `  ui: ${toKebabCase(uiFramework)}`,
+    `project: ${rootName}`, `scope: "${n.cleanScope}"`, `architecture: hexagonal`,
+    `core:`, `  context: ${contextName}`,
+    `  entities:`, ...entityList.map(e => `    - ${e}`),
+    `  use_cases:`, ...useCaseList.map(u => `    - ${u}`),
+    `  outbound_ports:`, ...outboundPortsList.map(p => `    - ${p}`),
+    `adapters:`, `  persistence: ${n.kebab(persistenceAdapter)}`, `  queue: ${n.kebab(messagingAdapter)}`, `  observability: ${n.kebab(telemetryProvider)}`,
+    ...(externalApiList.length > 0 ? [`  external_apis:`, ...externalApiList.map(api => `    - ${n.kebab(api)}`)] : []),
+    `drivers:`, `  api: ${n.kebab(apiFramework)}`, `  ui: ${n.kebab(uiFramework)}`,
   ].join('\n');
 
-  return `${yamlHeader}\n\n${content}\n`;
+  return f('.architecture.yaml', `${yamlHeader}\n\n${content}\n`);
 };
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Core Package Generation
+// ─────────────────────────────────────────────────────────────────────────────
 
-// --- Structure Generation Functions ---
+const generateDomainEntity = (entityName: string): Folder => {
+    const files: File[] = [
+        f(`${n.lower(entityName)}.entity.ts`, `export class ${n.pascal(entityName)} {\n  constructor(\n    public readonly id: string,\n    // TODO: Add entity properties\n  ) {}\n}\n`)
+    ];
+    if (n.pascal(entityName) === 'Task') {
+        files.push(f('status.vo.ts', `export enum TaskStatus {\n  TODO = 'todo',\n  IN_PROGRESS = 'in-progress',\n  DONE = 'done',\n  CANCELED = 'canceled'\n}\n`));
+    }
+    return folder(n.lower(entityName), files);
+}
 
-function _generateCorePackage(config: ProjectConfig): Folder {
-    const { workspaceScope, entities, useCases, externalApiPorts } = config;
-    const cleanWorkspaceScope = workspaceScope.replace(/^@/, '');
+const generateDomainPart = (config: ProjectConfig, n: Naming): Folder => {
+    const entityNames = config.entities.split(',').map(e => e.trim()).filter(Boolean);
+    const entityFolders = entityNames.map(name => generateDomainEntity(name));
+    const domainBarrelExports = [
+        ...entityNames.map(name => `export * from './${n.lower(name)}/${n.lower(name)}.entity';`),
+        entityNames.some(e => n.pascal(e) === 'Task') ? `export * from './task/status.vo';` : null,
+        `export * from './shared/priority.vo';`
+    ].filter(Boolean).join('\n');
 
+    return folder("domain", [
+        f("index.ts", domainBarrelExports),
+        ...entityFolders,
+        folder("shared", [f("priority.vo.ts", `export enum Priority {\n  LOW = 'low',\n  MEDIUM = 'medium',\n  HIGH = 'high'\n}\n`)])
+    ]);
+};
+
+const generateApplicationPart = (config: ProjectConfig, n: Naming): Folder => {
+    const { entities, useCases, externalApiPorts } = config;
     const entityNames = entities.split(',').map(e => e.trim()).filter(Boolean);
     const useCaseNames = useCases.split(',').map(u => u.trim()).filter(Boolean);
     const externalApiPortNames = (externalApiPorts || '').split(',').map(p => p.trim()).filter(Boolean);
 
-    const domainEntitiesAndVos = (entityName: string): (File | Folder)[] => {
-      const files: (File | Folder)[] = [{
-        type: "file",
-        name: `${toLowerCase(entityName)}.entity.ts`,
-        content: `export class ${toPascalCase(entityName)} {\n  constructor(\n    public readonly id: string,\n    // TODO: Add entity properties\n  ) {}\n}\n`
-      }];
-    
-      if (toPascalCase(entityName) === 'Task') {
-        files.push({
-          type: 'file',
-          name: 'status.vo.ts',
-          content: `export enum TaskStatus {\n  TODO = 'todo',\n  IN_PROGRESS = 'in-progress',\n  DONE = 'done',\n  CANCELED = 'canceled'\n}\n`
-        });
-      }
-      return files;
+    const inboundPorts = useCaseNames.map(name => f(`${n.kebab(name)}.port.ts`, `// Port for a use case: ${name}\nexport interface I${n.pascal(name)}Port {\n  execute(data: any): Promise<any>;\n}\n`));
+    const outboundRepoPorts = entityNames.map(name => f(`${n.kebab(name)}-repository.port.ts`, `import { ${n.pascal(name)} } from '${n.coreDomain()}';\n\n// Port for a repository that manages ${n.pascal(name)} persistence\nexport interface I${n.pascal(name)}Repository {\n  save(entity: ${n.pascal(name)}): Promise<void>;\n  findById(id: string): Promise<${n.pascal(name)} | null>;\n}\n`));
+    const outboundExternalPorts = externalApiPortNames.map(name => f(`${n.kebab(name)}-port.port.ts`, `// Port for an external service: ${name}\nexport interface I${n.pascal(name)}Port {\n  // TODO: Define methods for this external service port\n}\n`));
+    const useCaseImpls = useCaseNames.map(name => f(`${n.kebab(name)}.use-case.ts`, `import type { I${n.pascal(name)}Port } from '../../ports/inbound/${n.kebab(name)}.port';\n\n// Concrete implementation of I${n.pascal(name)}Port\nexport class ${n.pascal(name)}UseCase implements I${n.pascal(name)}Port {\n  constructor() {}\n\n  async execute(data: any): Promise<any> {\n    // TODO: Implement use case logic\n    console.log('Executing ${name} use case with data:', data);\n    return {};\n  }\n}\n`));
+
+    return folder("application", [
+        f("index.ts", `export * from './ports';\nexport * from './use-cases';\n`),
+        folder("ports", [
+            f("index.ts", `export * from './inbound';\nexport * from './outbound';\n`),
+            folder("inbound", [f("index.ts", useCaseNames.map(name => `export * from './${n.kebab(name)}.port';`).join('\n')), ...inboundPorts]),
+            folder("outbound", [
+                f("index.ts", [
+                    ...entityNames.map(name => `export * from './${n.kebab(name)}-repository.port';`),
+                    ...externalApiPortNames.map(name => `export * from './${n.kebab(name)}-port.port';`),
+                    `export * from './telemetry-port.port';`,
+                    `export * from './messaging-port.port';`
+                ].join('\n')),
+                ...outboundRepoPorts,
+                ...outboundExternalPorts,
+                f("messaging-port.port.ts", `// Port for a messaging service\nexport interface IMessagingPort {\n  publish(topic: string, message: any): Promise<void>;\n}\n`),
+                f("telemetry-port.port.ts", `// Port for a telemetry service\nexport interface ITelemetryPort {\n  trackEvent(name: string, properties: Record<string, any>): Promise<void>;\n  trackException(error: Error): Promise<void>;\n}\n`),
+            ])
+        ]),
+        folder("use-cases", [f("index.ts", useCaseNames.map(name => `export * from './${n.kebab(name)}.use-case';`).join('\n')), ...useCaseImpls])
+    ]);
+};
+
+const generateCorePackage = (config: ProjectConfig, n: Naming): Folder => {
+    const pkgJson = basePkg(n.core(), {}, { typescript: "^5.4.5" });
+    pkgJson.exports = {
+        ".": { "require": "./dist/index.js", "types": "./dist/index.d.ts" },
+        "./application": { "require": "./dist/application/index.js", "types": "./dist/application/index.d.ts" },
+        "./domain": { "require": "./dist/domain/index.js", "types": "./dist/domain/index.d.ts" }
     };
     
-    const domainFolders: Folder[] = entityNames.map(name => ({
-      type: "folder",
-      name: toLowerCase(name),
-      children: domainEntitiesAndVos(name),
-    }));
-    
-    const sharedDomainFolder: Folder = {
-      type: "folder",
-      name: "shared",
-      children: [
-        {
-          type: "file",
-          name: "priority.vo.ts",
-          content: `export enum Priority {\n  LOW = 'low',\n  MEDIUM = 'medium',\n  HIGH = 'high'\n}\n`
-        }
-      ]
-    };
-    
-    const domainIndexContent = [
-        ...entityNames.map(n => `export * from './${toLowerCase(n)}/${toLowerCase(n)}.entity';`),
-        (entityNames.map(e => toPascalCase(e)).includes('Task') ? `export * from './task/status.vo';` : ''),
-        `export * from './shared/priority.vo';`
-    ].filter(Boolean).join('\n');
+    return folder("core", [
+        folder("src", [
+            f("index.ts", `export * from './domain';\nexport * from './application';\n`),
+            generateDomainPart(config, n),
+            generateApplicationPart(config, n),
+        ]),
+        json("package.json", pkgJson),
+        json("tsconfig.json", tsconfig(false)),
+        json("tsconfig.build.json", tsconfig(true)),
+    ]);
+};
 
-    const inboundPorts: File[] = useCaseNames.map(name => ({
-        type: "file",
-        name: `${toKebabCase(name)}.port.ts`,
-        content: `// Port for a use case: ${name}\nexport interface I${toPascalCase(name)}Port {\n  execute(data: any): Promise<any>;\n}\n`
-    }));
+// ─────────────────────────────────────────────────────────────────────────────
+// Adapter Packages Generation
+// ─────────────────────────────────────────────────────────────────────────────
 
-    const outboundRepoPorts: File[] = entityNames.map(name => ({
-        type: "file",
-        name: `${toKebabCase(name)}-repository.port.ts`,
-        content: `import { ${toPascalCase(name)} } from '@${cleanWorkspaceScope}/core/domain';\n\n// Port for a repository that manages ${toPascalCase(name)} persistence\nexport interface I${toPascalCase(name)}Repository {\n  save(entity: ${toPascalCase(name)}): Promise<void>;\n  findById(id: string): Promise<${toPascalCase(name)} | null>;\n}\n`
-    }));
-    
-    const outboundExternalPorts: File[] = externalApiPortNames.map(name => ({
-      type: "file",
-      name: `${toKebabCase(name)}-port.port.ts`,
-      content: `// Port for an external service: ${name}\nexport interface I${toPascalCase(name)}Port {\n  // TODO: Define methods for this external service port\n}\n`
-    }));
-
-    const useCaseImpls: File[] = useCaseNames.map(name => ({
-        type: "file",
-        name: `${toKebabCase(name)}.use-case.ts`,
-        content: `import type { I${toPascalCase(name)}Port } from '../../ports/inbound/${toKebabCase(name)}.port';\n\n// Concrete implementation of I${toPascalCase(name)}Port\nexport class ${toPascalCase(name)}UseCase implements I${toPascalCase(name)}Port {\n  constructor() {}\n\n  async execute(data: any): Promise<any> {\n    // TODO: Implement use case logic\n    console.log('Executing ${name} use case with data:', data);\n    return {};\n  }\n}\n`
-    }));
-
-    return {
-      type: "folder",
-      name: "core",
-      children: [
-        {
-          type: "folder",
-          name: "src",
-          children: [
-            { type: "file", name: "index.ts", content: `export * from './domain';\nexport * from './application';\n`},
-            { type: "folder", name: "domain", children: [ { type: "file", name: "index.ts", content: domainIndexContent }, ...domainFolders, sharedDomainFolder ] },
-            {
-              type: "folder",
-              name: "application",
-              children: [
-                { type: "file", name: "index.ts", content: `export * from './ports';\nexport * from './use-cases';\n` },
-                {
-                  type: "folder",
-                  name: "ports",
-                  children: [
-                    { type: "file", name: "index.ts", content: `export * from './inbound';\nexport * from './outbound';\n` },
-                    { type: "folder", name: "inbound", children: [ { type: "file", name: "index.ts", content: useCaseNames.map(n => `export * from './${toKebabCase(n)}.port';`).join('\n') }, ...inboundPorts ]},
-                    {
-                      type: "folder",
-                      name: "outbound",
-                      children: [
-                        { type: "file", name: "index.ts", content: [
-                          ...entityNames.map(n => `export * from './${toKebabCase(n)}-repository.port';`),
-                          ...externalApiPortNames.map(n => `export * from './${toKebabCase(n)}-port.port';`),
-                          `export * from './telemetry-port.port';`,
-                          `export * from './messaging-port.port';`
-                        ].join('\n') },
-                        ...outboundRepoPorts,
-                        ...outboundExternalPorts,
-                        { type: "file", name: "messaging-port.port.ts", content: `// Port for a messaging service\nexport interface IMessagingPort {\n  publish(topic: string, message: any): Promise<void>;\n}\n` },
-                        { type: "file", name: "telemetry-port.port.ts", content: `// Port for a telemetry service\nexport interface ITelemetryPort {\n  trackEvent(name: string, properties: Record<string, any>): Promise<void>;\n  trackException(error: Error): Promise<void>;\n}\n` },
-                      ]
-                    },
-                  ]
-                },
-                { type: "folder", name: "use-cases", children: [ { type: "file", name: "index.ts", content: useCaseNames.map(n => `export * from './${toKebabCase(n)}.use-case';`).join('\n') }, ...useCaseImpls ] },
-              ]
-            },
-          ]
-        },
-        jsonFile("package.json", { 
-          name: `@${cleanWorkspaceScope}/core`, 
-          version: "0.1.0", 
-          main: "dist/index.js", 
-          types: "dist/index.d.ts", 
-          private: true, 
-          scripts: { build: "tsc -p tsconfig.build.json", lint: "eslint .", test: "jest" }, 
-          devDependencies: { typescript: "^5.4.5" },
-          exports: {
-            ".": {
-              "require": "./dist/index.js",
-              "types": "./dist/index.d.ts"
-            },
-            "./application": {
-              "require": "./dist/application/index.js",
-              "types": "./dist/application/index.d.ts"
-            },
-            "./domain": {
-              "require": "./dist/domain/index.js",
-              "types": "./dist/domain/index.d.ts"
-            }
-          }
-        }),
-        jsonFile("tsconfig.json", { extends: "../../tsconfig.base.json", compilerOptions: { outDir: "./dist" }, include: ["src"] }),
-        jsonFile("tsconfig.build.json", { extends: "./tsconfig.json", compilerOptions: { declaration: true, declarationMap: true, sourceMap: true, composite: true } }),
-      ],
-    };
-}
-
-function _generateAdapterPackages(config: ProjectConfig): Folder[] {
-    const { workspaceScope, entities, persistenceAdapter, messagingAdapter, telemetryProvider, externalApiPorts } = config;
-    const cleanWorkspaceScope = workspaceScope.replace(/^@/, '');
+const generateAdapterPackages = (config: ProjectConfig, n: Naming): Folder[] => {
+    const { entities, persistenceAdapter, messagingAdapter, telemetryProvider, externalApiPorts } = config;
     const entityNames = entities.split(',').map(e => e.trim()).filter(Boolean);
     const externalApiPortNames = (externalApiPorts || '').split(',').map(p => p.trim()).filter(Boolean);
 
     const persistenceChoice = persistenceAdapterMap[persistenceAdapter];
     const messagingChoice = messagingAdapterMap[messagingAdapter];
     const telemetryChoice = telemetryProviderMap[telemetryProvider];
-
-    const persistencePkgName = `adapters-${toKebabCase(persistenceAdapter)}`;
-    const messagingPkgName = `adapters-${toKebabCase(messagingAdapter)}`;
-    const telemetryPkgName = `adapters-${toKebabCase(telemetryProvider)}`;
-
-    const persistenceAdapterFiles = entityNames.map(name => persistenceChoice.adapterFile(cleanWorkspaceScope, name));
-    const prismaSchemaFile = persistenceAdapter === 'Prisma' ? [{
-        type: "folder" as const,
-        name: "prisma",
-        children: [{
-        type: "file" as const,
-        name: "schema.prisma",
-        content: `
-datasource db {
-    provider = "postgresql"
-    url      = env("DATABASE_URL")
-}
-
-generator client {
-    provider = "prisma-client-js"
-}
-
-${entityNames.map(name => `
-model ${toPascalCase(name)} {
-    id        String   @id @default(cuid())
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-
-    // TODO: Add model fields for ${toPascalCase(name)}
-}
-`).join('\n')}
-`
-        }]
-    }] : [];
-
-    const persistencePackage: Folder = {
-        type: "folder",
-        name: persistencePkgName,
-        children: [
-            ...prismaSchemaFile,
-            { type: "folder", name: "src", children: [
-                { type: "file", name: "index.ts", content: entityNames.map(name => `export * from './${toKebabCase(name)}-repository.adapter';`).join('\n') },
-                ...persistenceAdapterFiles,
-            ]},
-            jsonFile("package.json", {
-                name: `@${cleanWorkspaceScope}/${persistencePkgName}`, version: "0.1.0", private: true, main: "dist/index.js", types: "dist/index.d.ts",
-                scripts: { build: "tsc -p tsconfig.build.json", lint: "eslint .", test: "jest", ...(persistenceAdapter === 'Prisma' && { "db:generate": "prisma generate" }) },
-                dependencies: { ...persistenceChoice.deps, [`@${cleanWorkspaceScope}/core`]: "0.1.0" },
-                devDependencies: { ...persistenceChoice.devDeps, typescript: "^5.4.5" }
-            }),
-            jsonFile("tsconfig.json", { extends: "../../tsconfig.base.json", compilerOptions: { outDir: "./dist" }, include: ["src"] }),
-            jsonFile("tsconfig.build.json", { extends: "./tsconfig.json", compilerOptions: { declaration: true, declarationMap: true, sourceMap: true, composite: true } }),
-        ]
-    };
-
-    const messagingPackage: Folder = {
-        type: "folder",
-        name: messagingPkgName,
-        children: [
-            { type: "folder", name: "src", children: [
-                { type: "file", name: "index.ts", content: `export * from './${toKebabCase(messagingAdapter)}.adapter';\n` },
-                messagingChoice.adapterFile()
-            ]},
-            jsonFile("package.json", { name: `@${cleanWorkspaceScope}/${messagingPkgName}`, version: "0.1.0", private: true, main: "dist/index.js", types: "dist/index.d.ts", scripts: { build: "tsc -p tsconfig.build.json", lint: "eslint .", test: "jest" }, dependencies: { ...messagingChoice.deps, [`@${cleanWorkspaceScope}/core`]: "0.1.0" }, devDependencies: { ...messagingChoice.devDeps, typescript: "^5.4.5" } }),
-            jsonFile("tsconfig.json", { extends: "../../tsconfig.base.json", compilerOptions: { outDir: "./dist" }, include: ["src"] }),
-            jsonFile("tsconfig.build.json", { extends: "./tsconfig.json", compilerOptions: { declaration: true, declarationMap: true, sourceMap: true, composite: true } }),
-        ]
-    };
     
-    const telemetryPackage: Folder = {
-        type: "folder",
-        name: telemetryPkgName,
-        children: [
-            { type: "folder", name: "src", children: [
-                { type: "file", name: "index.ts", content: `export * from './${toKebabCase(telemetryProvider)}.adapter';\n` },
-                telemetryChoice.adapterFile(cleanWorkspaceScope)
-            ]},
-            jsonFile("package.json", { name: `@${cleanWorkspaceScope}/${telemetryPkgName}`, version: "0.1.0", private: true, main: "dist/index.js", types: "dist/index.d.ts", scripts: { build: "tsc -p tsconfig.build.json", lint: "eslint .", test: "jest" }, dependencies: { ...telemetryChoice.deps, [`@${cleanWorkspaceScope}/core`]: "0.1.0" }, devDependencies: { ...telemetryChoice.devDeps, typescript: "^5.4.5" } }),
-            jsonFile("tsconfig.json", { extends: "../../tsconfig.base.json", compilerOptions: { outDir: "./dist" }, include: ["src"] }),
-            jsonFile("tsconfig.build.json", { extends: "./tsconfig.json", compilerOptions: { declaration: true, declarationMap: true, sourceMap: true, composite: true } }),
-        ]
-    };
+    const persistencePackage = folder(n.persistencePkgName, [
+        ...(persistenceAdapter === 'Prisma' ? [folder("prisma", [f("schema.prisma", `\ndatasource db {\n    provider = "postgresql"\n    url      = env("DATABASE_URL")\n}\n\ngenerator client {\n    provider = "prisma-client-js"\n}\n\n${entityNames.map(name => `\nmodel ${n.pascal(name)} {\n    id        String   @id @default(cuid())\n    createdAt DateTime @default(now())\n    updatedAt DateTime @updatedAt\n\n    // TODO: Add model fields for ${n.pascal(name)}\n}\n`).join('\n')}\n`)])] : []),
+        folder("src", [
+            f("index.ts", entityNames.map(name => `export * from './${n.kebab(name)}-repository.adapter';`).join('\n')),
+            ...entityNames.map(name => persistenceChoice.adapterFile(n.cleanScope, name)),
+        ]),
+        json("package.json", basePkg(n.pkg(n.persistencePkgName), { ...persistenceChoice.deps, [n.core()]: "0.1.0" }, { ...persistenceChoice.devDeps }, (persistenceAdapter === 'Prisma' ? { "db:generate": "prisma generate" } : {}))),
+        json("tsconfig.json", tsconfig(false)),
+        json("tsconfig.build.json", tsconfig(true)),
+    ]);
 
-    const externalApiPackages: Folder[] = externalApiPortNames.map(portName => {
-        const pkgName = `adapters-${toKebabCase(portName)}`;
-        return {
-          type: "folder" as const,
-          name: pkgName,
-          children: [
-            { type: "folder" as const, name: "src", children: [
-              { type: "file" as const, name: "index.ts", content: `export * from './${toKebabCase(portName)}.adapter';` },
-              { type: "file" as const, name: `${toKebabCase(portName)}.adapter.ts`, content: `import type { I${toPascalCase(portName)}Port } from '@${cleanWorkspaceScope}/core/application';\n\n// Adapter for ${portName}\nexport class ${toPascalCase(portName)}Adapter implements I${toPascalCase(portName)}Port {\n  // TODO: Implement ${portName} adapter methods\n}\n` },
-            ]},
-            jsonFile("package.json", { name: `@${cleanWorkspaceScope}/${pkgName}`, version: "0.1.0", private: true, main: "dist/index.js", types: "dist/index.d.ts", scripts: { build: "tsc -p tsconfig.build.json", lint: "eslint .", test: "jest" }, dependencies: { [`@${cleanWorkspaceScope}/core`]: "0.1.0" }, devDependencies: { typescript: "^5.4.5" } }),
-            jsonFile("tsconfig.json", { extends: "../../tsconfig.base.json", compilerOptions: { outDir: "./dist" }, include: ["src"] }),
-            jsonFile("tsconfig.build.json", { extends: "./tsconfig.json", compilerOptions: { declaration: true, declarationMap: true, sourceMap: true, composite: true } }),
-          ]
-        }
+    const messagingPackage = folder(n.messagingPkgName, [
+        folder("src", [
+            f("index.ts", `export * from './${n.kebab(messagingAdapter)}.adapter';\n`),
+            messagingChoice.adapterFile()
+        ]),
+        json("package.json", basePkg(n.pkg(n.messagingPkgName), { ...messagingChoice.deps, [n.core()]: "0.1.0" }, { ...messagingChoice.devDeps })),
+        json("tsconfig.json", tsconfig(false)),
+        json("tsconfig.build.json", tsconfig(true)),
+    ]);
+    
+    const telemetryPackage = folder(n.telemetryPkgName, [
+        folder("src", [
+            f("index.ts", `export * from './${n.kebab(telemetryProvider)}.adapter';\n`),
+            telemetryChoice.adapterFile(n.cleanScope)
+        ]),
+        json("package.json", basePkg(n.pkg(n.telemetryPkgName), { ...telemetryChoice.deps, [n.core()]: "0.1.0" }, { ...telemetryChoice.devDeps })),
+        json("tsconfig.json", tsconfig(false)),
+        json("tsconfig.build.json", tsconfig(true)),
+    ]);
+
+    const externalApiPackages = externalApiPortNames.map(portName => {
+        const pkgName = `adapters-${n.kebab(portName)}`;
+        return folder(pkgName, [
+            folder("src", [
+                f("index.ts", `export * from './${n.kebab(portName)}.adapter';`),
+                f(`${n.kebab(portName)}.adapter.ts`, `import type { I${n.pascal(portName)}Port } from '${n.coreApplication()}';\n\n// Adapter for ${portName}\nexport class ${n.pascal(portName)}Adapter implements I${n.pascal(portName)}Port {\n  // TODO: Implement ${portName} adapter methods\n}\n`),
+            ]),
+            json("package.json", basePkg(n.pkg(pkgName), { [n.core()]: "0.1.0" })),
+            json("tsconfig.json", tsconfig(false)),
+            json("tsconfig.build.json", tsconfig(true)),
+        ]);
     });
 
     return [persistencePackage, messagingPackage, telemetryPackage, ...externalApiPackages];
-}
+};
 
-function _generateAppsFolder(config: ProjectConfig): Folder {
-    const { workspaceScope, persistenceAdapter, messagingAdapter, telemetryProvider, apiFramework, uiFramework } = config;
-    const cleanWorkspaceScope = workspaceScope.replace(/^@/, '');
-    
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Apps Folder Generation
+// ─────────────────────────────────────────────────────────────────────────────
+
+const generateAppsFolder = (config: ProjectConfig, n: Naming): Folder => {
+    const { apiFramework, uiFramework } = config;
     const apiDriver = DRIVER_MAP[apiFramework];
     const uiDriver = DRIVER_MAP[uiFramework];
 
-    const persistencePkgName = `adapters-${toKebabCase(persistenceAdapter)}`;
-    const messagingPkgName = `adapters-${toKebabCase(messagingAdapter)}`;
-    const telemetryPkgName = `adapters-${toKebabCase(telemetryProvider)}`;
+    const apiApp = folder("api", [
+        ...createTreeFromTemplate(apiDriver.templates(config)),
+        json("package.json", {
+            name: "api", version: "0.1.0", private: true, scripts: apiDriver.scripts,
+            dependencies: {
+                ...apiDriver.dependencies,
+                [n.core()]: "0.1.0",
+                [n.pkg(n.persistencePkgName)]: "0.1.0",
+                [n.pkg(n.messagingPkgName)]: "0.1.0",
+                [n.pkg(n.telemetryPkgName)]: "0.1.0",
+            },
+            devDependencies: apiDriver.devDependencies,
+        }),
+    ]);
+    
+    const uiApp = folder("frontend", [
+        ...createTreeFromTemplate(uiDriver.templates(config)),
+        json("package.json", {
+            name: "frontend", version: "0.1.0", private: true, scripts: uiDriver.scripts,
+            dependencies: { ...uiDriver.dependencies, [n.core()]: "0.1.0" },
+            devDependencies: uiDriver.devDependencies,
+        }),
+    ]);
+    
+    return folder("apps", [apiApp, uiApp]);
+};
 
-    const apiDriverFiles = generateFilesFromTemplate(apiDriver.templates(config));
-    const uiDriverFiles = generateFilesFromTemplate(uiDriver.templates(config));
+// ─────────────────────────────────────────────────────────────────────────────
+// Tools Folder Generation
+// ─────────────────────────────────────────────────────────────────────────────
 
-    return {
-        type: "folder",
-        name: "apps",
-        children: [
-          {
-            type: "folder",
-            name: "api",
-            children: [
-              ...apiDriverFiles,
-              jsonFile("package.json", {
-                  name: "api",
-                  version: "0.1.0",
-                  private: true,
-                  scripts: apiDriver.scripts,
-                  dependencies: {
-                      ...apiDriver.dependencies,
-                      [`@${cleanWorkspaceScope}/core`]: "0.1.0",
-                      [`@${cleanWorkspaceScope}/${persistencePkgName}`]: "0.1.0",
-                      [`@${cleanWorkspaceScope}/${messagingPkgName}`]: "0.1.0",
-                      [`@${cleanWorkspaceScope}/${telemetryPkgName}`]: "0.1.0",
-                  },
-                  devDependencies: apiDriver.devDependencies,
-              }),
-            ],
-          },
-          {
-            type: "folder",
-            name: "frontend",
-            children: [
-                ...uiDriverFiles,
-                jsonFile("package.json", {
-                  name: "frontend",
-                  version: "0.1.0",
-                  private: true,
-                  scripts: uiDriver.scripts,
-                  dependencies: { ...uiDriver.dependencies, [`@${cleanWorkspaceScope}/core`]: "0.1.0" },
-                  devDependencies: uiDriver.devDependencies,
-              }),
-            ],
-          },
-        ],
-      };
-}
+const generateToolsFolder = (): Folder => {
+    return folder("tools", [
+        folder("arch-linter", [
+            folder("src", [
+                f("index.ts", archLinterScriptContent),
+                f("sync.ts", archLinterSyncScriptContent)
+            ]),
+            json("package.json", {
+                name: "arch-linter", version: "0.1.0", private: true,
+                scripts: { "lint:arch": "ts-node src/index.ts", "sync": "ts-node src/sync.ts" },
+                dependencies: { "js-yaml": "^4.1.0", "ts-morph": "^22.0.0", "ts-node": "^10.9.2", "typescript": "^5.4.5", "lodash": "^4.17.21" },
+                devDependencies: { "@types/js-yaml": "^4.0.9", "@types/node": "^20.12.12", "@types/lodash": "^4.17.0" }
+            }),
+            json("tsconfig.json", {
+                extends: "../../tsconfig.base.json",
+                compilerOptions: { "moduleResolution": "node", "noEmit": true },
+                include: ["src"]
+            })
+        ])
+    ]);
+};
 
-function _generateToolsFolder(): Folder {
-    return { type: "folder", name: "tools", children: [
-        {
-          type: "folder",
-          name: "arch-linter",
-          children: [
-              {
-                  type: "folder",
-                  name: "src",
-                  children: [
-                      { type: "file", name: "index.ts", content: archLinterScriptContent },
-                      { type: "file", name: "sync.ts", content: archLinterSyncScriptContent }
-                  ]
-              },
-              jsonFile("package.json", {
-                  name: "arch-linter",
-                  version: "0.1.0",
-                  private: true,
-                  scripts: { 
-                    "lint:arch": "ts-node src/index.ts",
-                    "sync": "ts-node src/sync.ts"
-                  },
-                  dependencies: {
-                      "js-yaml": "^4.1.0",
-                      "ts-morph": "^22.0.0",
-                      "ts-node": "^10.9.2",
-                      "typescript": "^5.4.5",
-                      "lodash": "^4.17.21"
-                  },
-                  devDependencies: {
-                      "@types/js-yaml": "^4.0.9",
-                      "@types/node": "^20.12.12",
-                      "@types/lodash": "^4.17.0"
-                  }
-              }),
-              jsonFile("tsconfig.json", {
-                  extends: "../../tsconfig.base.json",
-                  compilerOptions: {
-                      "moduleResolution": "node",
-                      "noEmit": true
-                  },
-                  include: ["src"]
-              })
-          ]
-      }
-    ]};
-}
+// ─────────────────────────────────────────────────────────────────────────────
+// Root Files Generation
+// ─────────────────────────────────────────────────────────────────────────────
 
-// --- Main Export ---
+const generateRootFiles = (config: ProjectConfig, n: Naming): ProjectNode[] => {
+    const readmeContent = getReadmeContent(config.rootName, config.apiFramework, config.uiFramework);
+    
+    return [
+        generateArchitectureYaml(config, n),
+        f('README.md', readmeContent),
+        json("package.json", {
+            name: config.rootName, private: true,
+            scripts: { build: "turbo build", dev: "turbo dev", lint: "turbo lint && yarn lint:arch", "lint:arch": "yarn workspace arch-linter lint:arch", sync: "yarn workspace arch-linter sync", test: "turbo test", format: "prettier --write \"**/*.{ts,tsx,md}\"" },
+            devDependencies: { prettier: "^3.2.5", turbo: "^1.13.3", typescript: "^5.4.5", "@types/node": "^20.12.7", "eslint-config-turbo": "^1.13.3" },
+            packageManager: "yarn@1.22.22",
+            workspaces: [ "apps/*", "packages/*", "tools/*" ]
+        }),
+        json("turbo.json", {
+            "$schema": "https://turbo.build/schema.json",
+            globalDependencies: ["**/.env.*"],
+            pipeline: { build: { dependsOn: ["^build"], outputs: ["dist/**", ".next/**", "!.next/cache/**"] }, lint: { dependsOn: ["^build"] }, test: { dependsOn: ["^build"] }, dev: { cache: false, persistent: true } }
+        }),
+        json("tsconfig.base.json", {
+            compilerOptions: {
+                target: "es2021", module: "commonjs", strict: true, esModuleInterop: true, skipLibCheck: true, forceConsistentCasingInFileNames: true, baseUrl: ".",
+                paths: {
+                    [n.core()]: ["packages/core/src/index.ts"],
+                    [n.coreApplication()]: ["packages/core/src/application/index.ts"],
+                    [n.coreDomain()]: ["packages/core/src/domain/index.ts"],
+                    [n.pkg(n.persistencePkgName)]: [`packages/${n.persistencePkgName}/src/index.ts`],
+                    [n.pkg(n.messagingPkgName)]: [`packages/${n.messagingPkgName}/src/index.ts`],
+                    [n.pkg(n.telemetryPkgName)]: [`packages/${n.telemetryPkgName}/src/index.ts`],
+                },
+                "resolveJsonModule": true,
+            },
+            exclude: ["node_modules", "dist"]
+        }),
+        f(".gitignore", "# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.\n\n# dependencies\n/node_modules\n/.pnp\n.pnp.js\n.yarn/install-state.gz\n\n# build cache\n.turbo\n\n# build output\ndist\n.next\n\n# misc\n.DS_Store\n*.pem\n\n# debug\nnpm-debug.log*\nyarn-debug.log*\nyarn-error.log*\n\n# local env files\n.env*.local\n\n# Prisma\n.env\n"),
+        folder("config", [
+            json("eslint-preset.json", { "extends": ["next/core-web-vitals", "turbo", "prettier"] }),
+            json("tsconfig.json", { "extends": "./tsconfig.base.json" }),
+        ]),
+    ];
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Main Export
+// ─────────────────────────────────────────────────────────────────────────────
 
 export const generateProjectData = (config: ProjectConfig): Folder => {
-  const { rootName, workspaceScope, persistenceAdapter, messagingAdapter, telemetryProvider, apiFramework, uiFramework } = config;
+  // 1. Validation
+  if (!config.rootName?.trim()) throw new Error("Project name (rootName) is required.");
+  if (!config.workspaceScope?.trim()) throw new Error("Workspace scope (workspaceScope) is required.");
+  if (!config.contextName?.trim()) throw new Error("Context name (contextName) is required.");
+  if (!config.entities?.trim()) throw new Error("At least one entity is required for the core domain.");
+  if (!config.useCases?.trim()) throw new Error("At least one use case is required for the application layer.");
+
+  // 2. Setup Naming and Helpers
+  const n = createNaming(config);
   
-  const cleanWorkspaceScope = workspaceScope.replace(/^@/, '');
-  const persistencePkgName = `adapters-${toKebabCase(persistenceAdapter)}`;
-  const messagingPkgName = `adapters-${toKebabCase(messagingAdapter)}`;
-  const telemetryPkgName = `adapters-${toKebabCase(telemetryProvider)}`;
+  // 3. Generate all project parts
+  const rootFiles = generateRootFiles(config, n);
+  const appsFolder = generateAppsFolder(config, n);
+  const packagesFolder = folder("packages", [
+    generateCorePackage(config, n),
+    ...generateAdapterPackages(config, n),
+  ]);
+  const toolsFolder = generateToolsFolder();
 
-  const readmeContent = getReadmeContent(rootName, apiFramework, uiFramework);
-
-  const projectData: Folder = {
-    type: "folder",
-    name: rootName,
-    children: [
-      {
-        type: 'file',
-        name: '.architecture.yaml',
-        content: generateArchitectureYaml(config),
-      },
-      {
-        type: 'file',
-        name: 'README.md',
-        content: readmeContent,
-      },
-      jsonFile("package.json", {
-          name: rootName,
-          private: true,
-          scripts: { 
-            build: "turbo build", 
-            dev: "turbo dev", 
-            lint: "turbo lint && yarn lint:arch", 
-            "lint:arch": "yarn workspace arch-linter lint:arch",
-            sync: "yarn workspace arch-linter sync",
-            test: "turbo test", 
-            format: "prettier --write \"**/*.{ts,tsx,md}\"" 
-          },
-          devDependencies: { prettier: "^3.2.5", turbo: "^1.13.3", typescript: "^5.4.5", "@types/node": "^20.12.7", "eslint-config-turbo": "^1.13.3" },
-          packageManager: "yarn@1.22.22",
-          workspaces: [ "apps/*", "packages/*", "tools/*" ]
-      }),
-      jsonFile("turbo.json", {
-          "$schema": "https://turbo.build/schema.json",
-          globalDependencies: ["**/.env.*"],
-          pipeline: {
-              build: { dependsOn: ["^build"], outputs: ["dist/**", ".next/**", "!.next/cache/**"] },
-              lint: { dependsOn: ["^build"] },
-              test: { dependsOn: ["^build"] },
-              dev: { cache: false, persistent: true }
-          }
-      }),
-      jsonFile("tsconfig.base.json", {
-          compilerOptions: {
-              target: "es2021",
-              module: "commonjs",
-              strict: true,
-              esModuleInterop: true,
-              skipLibCheck: true,
-              forceConsistentCasingInFileNames: true,
-              baseUrl: ".",
-              paths: {
-                  [`@${cleanWorkspaceScope}/core`]: ["packages/core/src/index.ts"],
-                  [`@${cleanWorkspaceScope}/core/application`]: ["packages/core/src/application/index.ts"],
-                  [`@${cleanWorkspaceScope}/core/domain`]: ["packages/core/src/domain/index.ts"],
-                  [`@${cleanWorkspaceScope}/${persistencePkgName}`]: [`packages/${persistencePkgName}/src/index.ts`],
-                  [`@${cleanWorkspaceScope}/${messagingPkgName}`]: [`packages/${messagingPkgName}/src/index.ts`],
-                  [`@${cleanWorkspaceScope}/${telemetryPkgName}`]: [`packages/${telemetryPkgName}/src/index.ts`],
-              },
-              "resolveJsonModule": true,
-          },
-          exclude: ["node_modules", "dist"]
-      }),
-      {
-        type: "file",
-        name: ".gitignore",
-        content: "# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.\n\n# dependencies\n/node_modules\n/.pnp\n.pnp.js\n.yarn/install-state.gz\n\n# build cache\n.turbo\n\n# build output\ndist\n.next\n\n# misc\n.DS_Store\n*.pem\n\n# debug\nnpm-debug.log*\nyarn-debug.log*\nyarn-error.log*\n\n# local env files\n.env*.local\n\n# Prisma\n.env\n"
-      },
-      _generateAppsFolder(config),
-      {
-        type: "folder",
-        name: "packages",
-        children: [
-            _generateCorePackage(config),
-            ..._generateAdapterPackages(config),
-        ],
-      },
-      _generateToolsFolder(),
-      { type: "folder", name: "config", children: [
-          jsonFile("eslint-preset.json", { "extends": ["next/core-web-vitals", "turbo", "prettier"] }),
-          jsonFile("tsconfig.json", { "extends": "./tsconfig.base.json" }),
-      ] },
-    ],
-  };
-
+  // 4. Assemble the final project structure
+  const projectData: Folder = folder(config.rootName, [
+    ...rootFiles,
+    appsFolder,
+    packagesFolder,
+    toolsFolder,
+  ]);
+  
   // Replace workspace:* with 0.1.0 for Yarn v1 compatibility
   const projectString = JSON.stringify(projectData).replace(/workspace:\*/g, '0.1.0');
 
