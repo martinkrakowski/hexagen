@@ -297,7 +297,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                         <h2 className="text-2xl font-light text-foreground">
                                             {activeStepDefinition.title}
                                         </h2>
-                                        {projectId && <Badge variant="outline" className="font-normal bg-accent/10 text-accent-foreground border-accent/20">Editing</Badge>}
+                                        {projectId && <Badge variant="outline" className="font-normal bg-accent/10 text-accent border-accent/20">Editing</Badge>}
                                     </div>
                                     <p className="text-muted-foreground font-light mt-2 mb-6">
                                         {activeStepDefinition.description}
