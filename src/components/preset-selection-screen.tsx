@@ -303,7 +303,10 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                 </div>
                             )}
 
-                            <div className="p-8 pt-6 flex-1 overflow-y-auto min-h-[300px]">
+                            <div className={cn(
+                                "flex-1 min-h-[300px]",
+                                wizardView === 'steps' ? "p-8 pt-6 overflow-y-auto" : "p-8 pt-6 flex flex-col"
+                            )}>
                                 {wizardView === 'steps' ? (
                                     <>
                                         {activeStepDefinition.id === 'project_type' && (
@@ -453,54 +456,56 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                         )}
                                     </>
                                 ) : (
-                                    <div className="space-y-4">
+                                    <>
                                         <div className='text-center mb-6'>
                                             <h3 className="text-xl font-bold font-headline">Previously Generated Projects</h3>
                                             <p className="text-muted-foreground">View, edit, or delete your past configurations.</p>
                                         </div>
-                                        {savedProjects.map((saved) => (
-                                            <div key={saved.id} className="flex items-center justify-between rounded-lg border bg-card p-4">
-                                            <div>
-                                                <p className="font-semibold">{saved.name}</p>
-                                                <p className="text-sm text-muted-foreground">
-                                                Created: {saved.createdAt}
-                                                </p>
-                                            </div>
-                                            <div className="flex items-center gap-2">
-                                                <TooltipProvider>
-                                                <Tooltip>
-                                                    <TooltipTrigger asChild>
-                                                    <Button variant="ghost" size="icon" onClick={() => handleView(saved)}>
-                                                        <Eye className="h-5 w-5" />
-                                                    </Button>
-                                                    </TooltipTrigger>
-                                                    <TooltipContent><p>View Project</p></TooltipContent>
-                                                </Tooltip>
-                                                </TooltipProvider>
-                                                <TooltipProvider>
-                                                <Tooltip>
-                                                    <TooltipTrigger asChild>
-                                                    <Button variant="ghost" size="icon" onClick={() => handleEdit(saved)}>
-                                                        <Edit className="h-5 w-5" />
-                                                    </Button>
-                                                    </TooltipTrigger>
-                                                    <TooltipContent><p>Edit Config</p></TooltipContent>
-                                                </Tooltip>
-                                                </TooltipProvider>
-                                                <TooltipProvider>
-                                                <Tooltip>
-                                                    <TooltipTrigger asChild>
-                                                    <Button variant="destructive" size="icon" onClick={() => handleDelete(saved)}>
-                                                        <Trash2 className="h-5 w-5" />
-                                                    </Button>
-                                                    </TooltipTrigger>
-                                                    <TooltipContent><p>Delete Project</p></TooltipContent>
-                                                </Tooltip>
-                                                </TooltipProvider>
-                                            </div>
-                                            </div>
-                                        ))}
-                                    </div>
+                                        <div className="flex-1 space-y-4 overflow-y-auto">
+                                            {savedProjects.map((saved) => (
+                                                <div key={saved.id} className="flex items-center justify-between rounded-lg border bg-card p-4">
+                                                <div>
+                                                    <p className="font-semibold">{saved.name}</p>
+                                                    <p className="text-sm text-muted-foreground">
+                                                    Created: {saved.createdAt}
+                                                    </p>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <TooltipProvider>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                        <Button variant="ghost" size="icon" onClick={() => handleView(saved)}>
+                                                            <Eye className="h-5 w-5" />
+                                                        </Button>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent><p>View Project</p></TooltipContent>
+                                                    </Tooltip>
+                                                    </TooltipProvider>
+                                                    <TooltipProvider>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                        <Button variant="ghost" size="icon" onClick={() => handleEdit(saved)}>
+                                                            <Edit className="h-5 w-5" />
+                                                        </Button>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent><p>Edit Config</p></TooltipContent>
+                                                    </Tooltip>
+                                                    </TooltipProvider>
+                                                    <TooltipProvider>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                        <Button variant="destructive" size="icon" onClick={() => handleDelete(saved)}>
+                                                            <Trash2 className="h-5 w-5" />
+                                                        </Button>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent><p>Delete Project</p></TooltipContent>
+                                                    </Tooltip>
+                                                    </TooltipProvider>
+                                                </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </>
                                 )}
                             </div>
                             <footer className="mt-auto flex items-center justify-between p-8 border-t border-gray-100">
@@ -530,7 +535,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                 ) : (
                                     <div className="w-full flex justify-end">
                                         <Button type="button" size="lg" onClick={() => setWizardView('steps')}>
-                                            Back to Wizard
+                                            Back
                                         </Button>
                                     </div>
                                 )}
