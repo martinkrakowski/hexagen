@@ -286,7 +286,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     return (
         <div className="w-full max-w-5xl mx-auto transition-all duration-300">
             <Form {...form}>
-                <form onSubmit={(e) => e.preventDefault()}>
+                <form onSubmit={(e) => { e.preventDefault() }}>
                     <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[800px] border-0">
                         <HexRocketIllustration />
                         <div className="w-full md:w-2/3 flex flex-col relative">
@@ -468,7 +468,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                     saved.isDeleting && '!max-h-0 !p-0 !my-0 !border-0 opacity-0'
                                                 )}
                                             >
-                                                <div className="flex w-16 items-center justify-center bg-muted text-muted-foreground font-bold text-lg">
+                                                <div className="flex w-10 items-center justify-center bg-muted text-muted-foreground font-light text-[9px]">
                                                     {sortedProjects.length - index}
                                                 </div>
                                                 <div className="flex flex-1 items-center justify-between p-4">
@@ -502,7 +502,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                         <TooltipProvider>
                                                         <Tooltip>
                                                             <TooltipTrigger asChild>
-                                                            <Button type="button" variant="destructive" size="icon" onClick={() => { handleDelete(saved); }}>
+                                                            <Button type="button" variant="destructive" size="icon" onClick={(e) => { e.preventDefault(); handleDelete(saved); }}>
                                                                 <Trash2 className="h-5 w-5" />
                                                             </Button>
                                                             </TooltipTrigger>
@@ -519,10 +519,12 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                             <footer className="mt-auto flex items-center justify-between p-8 border-t border-gray-100 bg-white">
                                 {wizardView === 'steps' ? (
                                     <>
-                                        <div className="flex gap-2">
-                                            {visibleSteps.map((_, i) => (
-                                                <span key={i} className={cn("w-2.5 h-2.5 rounded-full", i === currentStepIndex ? 'bg-accent' : 'bg-muted')} />
-                                            ))}
+                                        <div className="flex-1 flex justify-start">
+                                            <div className="flex gap-2">
+                                                {visibleSteps.map((_, i) => (
+                                                    <span key={i} className={cn("w-2.5 h-2.5 rounded-full", i === currentStepIndex ? 'bg-accent' : 'bg-muted')} />
+                                                ))}
+                                            </div>
                                         </div>
 
                                         <div className="flex items-center gap-2">
@@ -588,6 +590,8 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
+
+    
 
     
 
