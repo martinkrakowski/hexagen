@@ -229,24 +229,21 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         mode: "onChange",
     });
 
-    useEffect(() => {
-        // When initialConfig changes (e.g., from null to a project, or back to null)
-        // reset the form to the new state.
-        form.reset({
-          ...projectConfigSchema.parse({}),
-          ...initialConfig,
-        });
-        setCurrentStepIndex(0); // Go back to first step
-    }, [initialConfig, form.reset]);
-
-
     const handleEditProject = (project: SavedProject) => {
         handleEdit(project);
+        form.reset({
+          ...projectConfigSchema.parse({}),
+          ...project.config,
+        });
+        setCurrentStepIndex(0);
         setWizardView('steps');
     }
 
     const handleBackFromPrevious = () => {
-        onGoToNew();
+        if (initialConfig) { // If we were editing, going back should reset to a new form
+             onGoToNew();
+             form.reset(projectConfigSchema.parse({}));
+        }
         setWizardView('steps');
     }
 
@@ -284,20 +281,23 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                     <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[800px] border-0">
                         <HexRocketIllustration />
                         <div className="w-full md:w-2/3 flex flex-col relative">
-                            {wizardView === 'steps' && activeStepDefinition && (
-                                <div className='p-8 pb-0 flex flex-col'>
-                                    <div className="flex items-center gap-3">
-                                        <h2 className="text-2xl font-light text-foreground">{activeStepDefinition.title}</h2>
-                                        {projectId && <Badge variant="secondary" className="font-normal bg-accent/10 text-accent border-accent/20">Editing</Badge>}
-                                    </div>
-                                    {activeStepDefinition.description && <p className="text-muted-foreground font-light mt-2 mb-6">{activeStepDefinition.description}</p>}
+                            <div className='p-8 pb-0 flex flex-col'>
+                                <div className="flex items-center gap-3">
+                                    <h2 className="text-2xl font-light text-foreground">
+                                        {wizardView === 'steps' && activeStepDefinition
+                                            ? activeStepDefinition.title
+                                            : 'Previously Generated Projects'}
+                                    </h2>
+                                    {wizardView === 'steps' && projectId && <Badge variant="secondary" className="font-normal bg-accent/10 text-accent border-accent/20">Editing</Badge>}
                                 </div>
-                            )}
+                                <p className="text-muted-foreground font-light mt-2 mb-6">
+                                    {wizardView === 'steps' && activeStepDefinition
+                                        ? activeStepDefinition.description
+                                        : 'View, edit, or delete your past configurations.'}
+                                </p>
+                            </div>
 
-                            <div className={cn(
-                                "flex-1",
-                                wizardView === 'steps' ? "p-8 pt-6 overflow-y-auto min-h-[300px]" : "p-8 pt-6 flex flex-col"
-                            )}>
+                            <div className={cn("flex-1 p-8 pt-0 overflow-y-auto min-h-[300px]")}>
                                 {wizardView === 'steps' ? (
                                     <>
                                         {activeStepDefinition.id === 'project_type' && (
@@ -447,88 +447,88 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                         )}
                                     </>
                                 ) : (
-                                    <>
-                                        <div className='text-center mb-6'>
-                                            <h3 className="text-xl font-bold font-headline">Previously Generated Projects</h3>
-                                            <p className="text-muted-foreground">View, edit, or delete your past configurations.</p>
-                                        </div>
-                                        <div className="flex-1 space-y-4 overflow-y-auto">
-                                            {savedProjects.map((saved) => (
-                                                <div key={saved.id} className="flex items-center justify-between rounded-lg border bg-card p-4">
-                                                <div>
-                                                    <p className="font-semibold">{saved.name}</p>
-                                                    <p className="text-sm text-muted-foreground">
-                                                    Created: {saved.createdAt}
-                                                    </p>
-                                                </div>
-                                                <div className="flex items-center gap-2">
-                                                    <TooltipProvider>
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                        <Button variant="ghost" size="icon" onClick={() => handleView(saved)}>
-                                                            <Eye className="h-5 w-5" />
-                                                        </Button>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent><p>View Project</p></TooltipContent>
-                                                    </Tooltip>
-                                                    </TooltipProvider>
-                                                    <TooltipProvider>
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                        <Button variant="ghost" size="icon" onClick={() => handleEditProject(saved)}>
-                                                            <Edit className="h-5 w-5" />
-                                                        </Button>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent><p>Edit Config</p></TooltipContent>
-                                                    </Tooltip>
-                                                    </TooltipProvider>
-                                                    <TooltipProvider>
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                        <Button variant="destructive" size="icon" onClick={() => handleDelete(saved)}>
-                                                            <Trash2 className="h-5 w-5" />
-                                                        </Button>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent><p>Delete Project</p></TooltipContent>
-                                                    </Tooltip>
-                                                    </TooltipProvider>
-                                                </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </>
+                                    <div className="space-y-4">
+                                        {savedProjects.map((saved) => (
+                                            <div key={saved.id} className="flex items-center justify-between rounded-lg border bg-card p-4">
+                                            <div>
+                                                <p className="font-semibold">{saved.name}</p>
+                                                <p className="text-sm text-muted-foreground">
+                                                Created: {saved.createdAt}
+                                                </p>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <TooltipProvider>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                    <Button variant="ghost" size="icon" onClick={() => handleView(saved)}>
+                                                        <Eye className="h-5 w-5" />
+                                                    </Button>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent><p>View Project</p></TooltipContent>
+                                                </Tooltip>
+                                                </TooltipProvider>
+                                                <TooltipProvider>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                    <Button variant="ghost" size="icon" onClick={() => handleEditProject(saved)}>
+                                                        <Edit className="h-5 w-5" />
+                                                    </Button>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent><p>Edit Config</p></TooltipContent>
+                                                </Tooltip>
+                                                </TooltipProvider>
+                                                <TooltipProvider>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                    <Button variant="destructive" size="icon" onClick={() => handleDelete(saved)}>
+                                                        <Trash2 className="h-5 w-5" />
+                                                    </Button>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent><p>Delete Project</p></TooltipContent>
+                                                </Tooltip>
+                                                </TooltipProvider>
+                                            </div>
+                                            </div>
+                                        ))}
+                                    </div>
                                 )}
                             </div>
                             <footer className="mt-auto flex items-center justify-between p-8 border-t border-gray-100">
                                 {wizardView === 'steps' ? (
                                     <>
-                                        <div className="flex gap-2">
-                                            {visibleSteps.map((_, i) => (
-                                                <span key={i} className={cn("w-2.5 h-2.5 rounded-full", i === currentStepIndex ? 'bg-accent' : 'bg-muted')} />
-                                            ))}
-                                        </div>
-                                        <div className="flex gap-2">
-                                            {currentStepIndex > 0 && (
-                                                <Button type="button" variant="secondary" onClick={goToPrevStep} size="lg">
-                                                    Back
-                                                </Button>
-                                            )}
-                                            
+                                        {/* LEFT SIDE */}
+                                        <div>
                                             {initialConfig && (
                                                 <Button type="button" variant="secondary" onClick={() => setWizardView('previous_projects')} size="lg">
                                                     Cancel
                                                 </Button>
                                             )}
+                                        </div>
 
-                                            {currentStepIndex === 0 && !initialConfig && isClient && savedProjects.length > 0 && (
-                                                <Button type="button" size="lg" variant="outline" className="bg-accent/10 hover:bg-accent/20 border-accent/20 text-accent hover:text-accent" onClick={() => setWizardView('previous_projects')}>
-                                                    Previous Projects
+                                        {/* RIGHT SIDE */}
+                                        <div className="flex items-center gap-4">
+                                            <div className="flex gap-2">
+                                                {visibleSteps.map((_, i) => (
+                                                    <span key={i} className={cn("w-2.5 h-2.5 rounded-full", i === currentStepIndex ? 'bg-accent' : 'bg-muted')} />
+                                                ))}
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                {currentStepIndex === 0 && !initialConfig && isClient && savedProjects.length > 0 && (
+                                                    <Button type="button" size="lg" variant="outline" className="bg-accent/10 hover:bg-accent/20 border-accent/20 text-accent hover:text-accent" onClick={() => setWizardView('previous_projects')}>
+                                                        Previous Projects
+                                                    </Button>
+                                                )}
+                                                
+                                                {currentStepIndex > 0 && (
+                                                    <Button type="button" variant="secondary" onClick={goToPrevStep} size="lg">
+                                                        Back
+                                                    </Button>
+                                                )}
+
+                                                <Button type="button" size="lg" onClick={goToNextStep}>
+                                                    {isLastStep ? (projectId ? "Update Project" : "Generate Project") : "Next"}
                                                 </Button>
-                                            )}
-
-                                            <Button type="button" size="lg" onClick={goToNextStep}>
-                                                {isLastStep ? (projectId ? "Update Project" : "Generate Project") : "Next"}
-                                            </Button>
+                                            </div>
                                         </div>
                                     </>
                                 ) : (
@@ -552,3 +552,6 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     
 
 
+
+
+    
