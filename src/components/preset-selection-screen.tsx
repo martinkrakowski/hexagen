@@ -524,7 +524,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                     <span key={i} className={cn("w-2.5 h-2.5 rounded-full", i === currentStepIndex ? 'bg-accent' : 'bg-muted')} />
                                                 ))}
                                             </div>
-                                            {isDirty && !projectId && (
+                                            {isDirty && !projectId && currentStepIndex > 0 && (
                                                 <Button 
                                                     type="button" 
                                                     variant="ghost"
