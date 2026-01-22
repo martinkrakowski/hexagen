@@ -224,31 +224,28 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         resolver: zodResolver(projectConfigSchema),
         defaultValues: {
           ...projectConfigSchema.parse({}),
+          ...initialConfig,
         },
         mode: "onChange",
     });
 
-    const handleEditProject = (project: SavedProject) => {
+    useEffect(() => {
+        // When initialConfig changes (e.g., from null to a project, or back to null)
+        // reset the form to the new state.
         form.reset({
-            ...projectConfigSchema.parse({}),
-            ...project.config,
+          ...projectConfigSchema.parse({}),
+          ...initialConfig,
         });
+        setCurrentStepIndex(0); // Go back to first step
+    }, [initialConfig, form.reset]);
+
+
+    const handleEditProject = (project: SavedProject) => {
         handleEdit(project);
         setWizardView('steps');
     }
 
-    const handleBackToWizard = () => {
-        form.reset(projectConfigSchema.parse({}));
-        onGoToNew();
-        setWizardView('steps');
-    }
-      
     const handleBackFromPrevious = () => {
-        // If coming from an edit flow, this will clear it.
-        // If coming from a new flow, it does nothing but switch views.
-        if (initialConfig) {
-          form.reset(projectConfigSchema.parse({}));
-        }
         onGoToNew();
         setWizardView('steps');
     }
@@ -262,7 +259,6 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     
     function onSubmit(data: ProjectConfig) {
         onGenerate(data, projectId);
-        form.reset(projectConfigSchema.parse({}));
     }
 
     const goToNextStep = async () => {
@@ -299,8 +295,8 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                             )}
 
                             <div className={cn(
-                                "flex-1 min-h-[300px]",
-                                wizardView === 'steps' ? "p-8 pt-6 overflow-y-auto" : "p-8 pt-6 flex flex-col"
+                                "flex-1",
+                                wizardView === 'steps' ? "p-8 pt-6 overflow-y-auto min-h-[300px]" : "p-8 pt-6 flex flex-col"
                             )}>
                                 {wizardView === 'steps' ? (
                                     <>
@@ -518,7 +514,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                 </Button>
                                             )}
                                             
-                                            {currentStepIndex === 0 && initialConfig && (
+                                            {initialConfig && (
                                                 <Button type="button" variant="secondary" onClick={() => setWizardView('previous_projects')} size="lg">
                                                     Cancel
                                                 </Button>
@@ -554,4 +550,5 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     
 
     
+
 
