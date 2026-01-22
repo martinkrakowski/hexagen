@@ -193,6 +193,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                     name="projectType"
                                     render={({ field }) => (
                                       <FormItem className="space-y-3">
+                                        <FormLabel>Project Type</FormLabel>
                                         <FormControl>
                                           <RadioGroup
                                             onValueChange={field.onChange}
@@ -203,16 +204,19 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                               <FormItem
                                                 key={pt.value}
                                                 className={cn(
-                                                  "flex items-start space-x-4 border rounded-md p-4 transition-colors hover:bg-accent/50 cursor-pointer",
-                                                  field.value === pt.value && "border-primary bg-primary/10"
+                                                  "flex items-start space-x-4 border rounded-md p-4 cursor-pointer transition-colors",
+                                                  field.value === pt.value ? "border-primary bg-primary/10" : "border-input hover:bg-accent/50"
                                                 )}
                                               >
                                                 <FormControl>
                                                   <RadioGroupItem value={pt.value} id={pt.value} className="mt-1" />
                                                 </FormControl>
-                                                <FormLabel htmlFor={pt.value} className="grid gap-1.5 leading-normal font-normal w-full cursor-pointer">
-                                                  <p className="font-semibold">{pt.title}</p>
-                                                  <p className="text-sm text-muted-foreground">{pt.description}</p>
+                                                <FormLabel
+                                                  htmlFor={pt.value}
+                                                  className="grid gap-1.5 font-normal leading-normal cursor-pointer flex-1"
+                                                >
+                                                  <div className="font-semibold">{pt.title}</div>
+                                                  <div className="text-sm text-muted-foreground">{pt.description}</div>
                                                 </FormLabel>
                                               </FormItem>
                                             ))}
@@ -442,3 +446,5 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
+
+    
