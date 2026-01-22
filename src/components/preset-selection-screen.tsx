@@ -25,6 +25,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  useFormField,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -141,6 +142,34 @@ interface PresetSelectionScreenProps {
   projectId?: string;
 }
 
+const ClickableCardLabel = ({
+  children,
+  isChecked,
+  isDisabled,
+}: {
+  children: React.ReactNode;
+  isChecked: boolean;
+  isDisabled?: boolean;
+}) => {
+  const { formItemId } = useFormField();
+  return (
+    <label
+      htmlFor={formItemId}
+      className={cn(
+        "flex items-start space-x-4 border rounded-md p-4 transition-colors",
+        isChecked
+          ? "border-primary bg-primary/10"
+          : "border-input",
+        !isDisabled && "cursor-pointer hover:bg-accent/50",
+        isDisabled && "bg-slate-50"
+      )}
+    >
+      {children}
+    </label>
+  );
+};
+
+
 export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     onGenerate,
     isClient,
@@ -226,31 +255,6 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         setCurrentStepIndex((prev) => Math.max(prev - 1, 0));
     };
 
-    const CheckboxCard = ({ field, item }: { field: any, item: {id: "withLlm" | "withBlockchain", title: string, description: string}}) => (
-      <FormItem>
-        <FormLabel
-          htmlFor={item.id}
-          className={cn(
-            "flex items-start space-x-4 border rounded-md p-4 cursor-pointer transition-colors",
-            field.value ? "border-primary bg-primary/10" : "border-input hover:bg-accent/50"
-          )}
-        >
-          <FormControl>
-            <Checkbox
-              id={item.id}
-              checked={field.value}
-              onCheckedChange={field.onChange}
-              className="mt-1"
-            />
-          </FormControl>
-          <div className="grid gap-1.5 font-normal leading-normal cursor-pointer flex-1">
-            <div className="font-semibold">{item.title}</div>
-            <div className="text-sm text-muted-foreground">{item.description}</div>
-          </div>
-        </FormLabel>
-      </FormItem>
-    );
-
     return (
         <div className="w-full max-w-5xl mx-auto space-y-8">
             <Form {...form}>
@@ -266,7 +270,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                             <div className="p-8 pt-0 flex-1">
                                 {activeStepDefinition.id === 'project_type' && (
                                     <div className="space-y-4">
-                                      <div className={cn("flex items-start space-x-4 border rounded-md p-4 bg-slate-50 opacity-70")}>
+                                      <div className={cn("flex items-start space-x-4 border rounded-md p-4 bg-slate-50")}>
                                           <Checkbox checked disabled className="mt-1" />
                                           <div className="grid gap-1.5 font-normal leading-normal flex-1">
                                             <div className="font-semibold">All-purpose Hexagonal Project</div>
@@ -279,7 +283,23 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                           key={item.id}
                                           control={form.control}
                                           name={item.id}
-                                          render={({ field }) => <CheckboxCard field={field} item={item} />}
+                                          render={({ field }) => (
+                                            <FormItem>
+                                                <ClickableCardLabel isChecked={field.value} isDisabled={false}>
+                                                    <FormControl>
+                                                        <Checkbox
+                                                            checked={field.value}
+                                                            onCheckedChange={field.onChange}
+                                                            className="mt-1"
+                                                        />
+                                                    </FormControl>
+                                                    <div className="grid gap-1.5 font-normal leading-normal flex-1">
+                                                        <div className="font-semibold">{item.title}</div>
+                                                        <div className="text-sm text-muted-foreground">{item.description}</div>
+                                                    </div>
+                                                </ClickableCardLabel>
+                                            </FormItem>
+                                          )}
                                         />
                                       ))}
                                     </div>
