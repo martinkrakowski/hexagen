@@ -513,11 +513,11 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                         </div>
                                         <div className="flex gap-2">
                                             {currentStepIndex > 0 && (
-                                                <Button type="button" variant="outline" onClick={goToPrevStep}>
+                                                <Button type="button" variant="outline" onClick={goToPrevStep} size="lg">
                                                     Back
                                                 </Button>
                                             )}
-                                            {isClient && savedProjects.length > 0 && !initialConfig && (
+                                            {isClient && savedProjects.length > 0 && !initialConfig && currentStepIndex === 0 && (
                                                 <Button type="button" size="lg" variant="outline" className="bg-accent/10 hover:bg-accent/20 border-accent/20 text-accent hover:text-accent" onClick={() => setWizardView('previous_projects')}>
                                                     Previous Projects
                                                 </Button>
