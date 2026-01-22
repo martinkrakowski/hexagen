@@ -299,7 +299,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                 {activeStepDefinition.description && <p className="text-muted-foreground font-light mt-1 mb-6">{activeStepDefinition.description}</p>}
                             </div>
 
-                            <div className="p-8 pt-6 flex-1 overflow-y-auto">
+                            <div className="p-8 pt-6 flex-1 overflow-y-auto min-h-[300px]">
                                 {activeStepDefinition.id === 'project_type' && (
                                     <div className="space-y-4">
                                       <label className={cn("flex items-start gap-4 p-4 rounded-lg border-2 border-accent bg-accent/10")}>
