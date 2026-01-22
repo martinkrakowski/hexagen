@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { type FC, useEffect } from 'react';
-import { Eye, Edit, Trash2 } from 'lucide-react';
+import { Eye, Edit, Trash2, RotateCcw } from 'lucide-react';
 import {
   Tooltip,
   TooltipContent,
@@ -227,6 +227,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         },
         mode: "onChange",
     });
+    const { formState: { isDirty } } = form;
 
     const sortedProjects = React.useMemo(() => {
         return [...savedProjects].sort((a, b) => b.id.localeCompare(a.id));
@@ -517,12 +518,26 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                             <footer className="mt-auto flex items-center justify-between p-8 border-t border-gray-100 bg-white">
                                 {wizardView === 'steps' ? (
                                     <>
-                                        <div className="flex-1 flex justify-start">
+                                        <div className="flex-1 flex justify-start items-center">
                                             <div className="flex gap-2">
                                                 {visibleSteps.map((_, i) => (
                                                     <span key={i} className={cn("w-2.5 h-2.5 rounded-full", i === currentStepIndex ? 'bg-accent' : 'bg-muted')} />
                                                 ))}
                                             </div>
+                                            {isDirty && !projectId && (
+                                                <Button 
+                                                    type="button" 
+                                                    variant="ghost"
+                                                    className="ml-6 text-muted-foreground hover:text-foreground" 
+                                                    onClick={() => {
+                                                        form.reset(projectConfigSchema.parse({}));
+                                                        setCurrentStepIndex(0);
+                                                    }}
+                                                >
+                                                    <RotateCcw />
+                                                    Reset
+                                                </Button>
+                                            )}
                                         </div>
 
                                         <div className="flex items-center gap-2">
