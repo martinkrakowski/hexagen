@@ -241,6 +241,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     const handleBackFromPrevious = () => {
         onGoToNew();
         setWizardView('steps');
+        setCurrentStepIndex(0);
         if (!initialConfig) {
              form.reset(projectConfigSchema.parse({}));
         }
@@ -294,7 +295,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                     </p>
                                 </div>
                                 <div className={cn("flex-1 flex flex-col min-h-[300px] overflow-hidden")}>
-                                    <div className="space-y-4 overflow-y-auto px-8 py-2">
+                                    <div className="space-y-4 overflow-y-auto p-8 py-2">
                                         {activeStepDefinition.id === 'project_type' && (
                                             <div className="space-y-4">
                                               <label className={cn("flex items-start gap-4 p-4 rounded-lg border-2 border-accent bg-accent/10")}>
@@ -451,7 +452,13 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                      </div>
                                      <div className="flex-1 px-8 space-y-4 overflow-y-auto">
                                         {savedProjects.map((saved, index) => (
-                                            <div key={saved.id} className="flex items-center justify-between rounded-lg border bg-card p-4">
+                                            <div
+                                                key={saved.id}
+                                                className={cn(
+                                                    'flex items-center justify-between rounded-lg border bg-card p-4 overflow-hidden transition-all duration-500 ease-in-out max-h-40',
+                                                    saved.isDeleting && '!max-h-0 !p-0 !my-0 !border-0 opacity-0'
+                                                )}
+                                            >
                                                 <div className="flex items-center gap-4">
                                                     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground font-bold text-sm">{index + 1}</span>
                                                     <div>
@@ -574,3 +581,4 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     
 
     
+

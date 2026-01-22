@@ -43,6 +43,7 @@ export type SavedProject = {
   name: string;
   config: ProjectConfig;
   createdAt: string;
+  isDeleting?: boolean;
 };
 
 const generationSteps = [
@@ -318,10 +319,29 @@ export function CliTool() {
 
   const confirmDelete = () => {
     if (!deletingProject) return;
-    const updatedProjects = savedProjects.filter(p => p.id !== deletingProject.id);
-    setSavedProjects(updatedProjects);
-    updateLocalStorage(updatedProjects);
+
+    const projectToDeleteId = deletingProject.id;
+
+    // Mark the project for deletion to trigger the animation
+    setSavedProjects((prevProjects) =>
+      prevProjects.map((p) =>
+        p.id === projectToDeleteId ? { ...p, isDeleting: true } : p
+      )
+    );
+
+    // Close the dialog
     setDeletingProject(null);
+
+    // After a delay for the animation, remove the project from state and local storage
+    setTimeout(() => {
+      setSavedProjects((prevProjects) => {
+        const updatedProjects = prevProjects.filter(
+          (p) => p.id !== projectToDeleteId
+        );
+        updateLocalStorage(updatedProjects);
+        return updatedProjects;
+      });
+    }, 500); // This duration should match the animation duration
   };
 
   return (
