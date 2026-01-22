@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from 'react';
@@ -227,24 +228,20 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         mode: "onChange",
     });
 
-    useEffect(() => {
-        if (initialConfig) {
-            form.reset({
-                ...projectConfigSchema.parse({}),
-                ...initialConfig,
-            });
-        }
-    }, [initialConfig, form]);
-
     const handleEditProject = (project: SavedProject) => {
         handleEdit(project);
+        form.reset({
+            ...projectConfigSchema.parse({}),
+            ...project.config,
+        });
         setWizardView('steps');
         setCurrentStepIndex(0);
     }
-
+    
     const handleBackFromPrevious = () => {
         if (initialConfig) {
              onGoToNew();
+             form.reset(projectConfigSchema.parse({}));
         }
         setWizardView('steps');
     }
@@ -277,7 +274,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     };
 
     return (
-        <div className="w-full max-w-5xl mx-auto space-y-8 transition-all duration-300">
+        <div className="w-full max-w-5xl mx-auto transition-all duration-300">
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)}>
                     <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[800px] border-0">
@@ -301,7 +298,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
 
                             {wizardView === 'steps' ? (
                                 <div className={cn("flex-1 p-8 pt-0 flex flex-col min-h-[300px]")}>
-                                    <div className="space-y-4 overflow-y-auto pr-4">
+                                    <div className="space-y-4 overflow-y-auto px-4">
                                         {activeStepDefinition.id === 'project_type' && (
                                             <div className="space-y-4">
                                               <label className={cn("flex items-start gap-4 p-4 rounded-lg border-2 border-accent bg-accent/10")}>
@@ -546,3 +543,5 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
+
+    
