@@ -254,7 +254,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         setCurrentStepIndex(0);
       }, [initialConfig, form]);
       
-    const visibleSteps = React.useMemo(() => wizardSteps.filter(s => !s.condition || s.condition(form)), [form]);
+    const visibleSteps = React.useMemo(() => wizardSteps.filter(s => !s.condition || s.condition(form)), [form, withLlm, withBlockchain]);
     const activeStepDefinition = visibleSteps[currentStepIndex];
     const isLastStep = currentStepIndex === visibleSteps.length - 1;
     
@@ -514,5 +514,3 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
-
-    
