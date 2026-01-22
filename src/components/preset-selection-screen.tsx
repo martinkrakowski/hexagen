@@ -544,7 +544,10 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                     </>
                                 ) : (
                                     <div className="w-full flex justify-end">
-                                        <Button type="button" size="lg" onClick={onGoToNew}>
+                                        <Button type="button" size="lg" onClick={() => {
+                                            onGoToNew();
+                                            setWizardView('steps');
+                                        }}>
                                             Back
                                         </Button>
                                     </div>
@@ -561,3 +564,4 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     
 
     
+
