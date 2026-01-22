@@ -244,10 +244,10 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                     <FormControl>
                                                         <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-2">
                                                             {projectConfigSchema.shape.apiFramework._def.innerType.options.map((option: string) => (
-                                                              <div key={option} className="flex items-center space-x-3">
-                                                                <RadioGroupItem value={option} id={`api-${option}`} />
-                                                                <label htmlFor={`api-${option}`} className="font-normal cursor-pointer">{option}</label>
-                                                              </div>
+                                                                <div key={option} className="flex items-center space-x-3">
+                                                                    <RadioGroupItem value={option} id={`api-${option}`} />
+                                                                    <label htmlFor={`api-${option}`} className="font-normal cursor-pointer">{option}</label>
+                                                                </div>
                                                             ))}
                                                         </RadioGroup>
                                                     </FormControl>
