@@ -450,14 +450,17 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                         <p className="text-muted-foreground font-light mt-2 mb-6">View, edit, or delete your past configurations.</p>
                                      </div>
                                      <div className="flex-1 px-8 space-y-4 overflow-y-auto">
-                                        {savedProjects.map((saved) => (
+                                        {savedProjects.map((saved, index) => (
                                             <div key={saved.id} className="flex items-center justify-between rounded-lg border bg-card p-4">
-                                            <div>
-                                                <p className="font-semibold">{saved.name}</p>
-                                                <p className="text-sm text-muted-foreground">
-                                                Created: {saved.createdAt}
-                                                </p>
-                                            </div>
+                                                <div className="flex items-center gap-4">
+                                                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground font-bold text-sm">{index + 1}</span>
+                                                    <div>
+                                                        <p className="font-semibold">{saved.name}</p>
+                                                        <p className="text-sm text-muted-foreground">
+                                                        Created: {saved.createdAt}
+                                                        </p>
+                                                    </div>
+                                                </div>
                                             <div className="flex items-center gap-2">
                                                 <TooltipProvider>
                                                 <Tooltip>
