@@ -68,13 +68,13 @@ export type ProjectConfig = z.infer<typeof projectConfigSchema>;
 const projectAddons = [
   {
     id: 'withLlm' as const,
-    title: 'LLM hexagonal project',
-    description: 'Adds presets for multi-LLM integrations, orchestration, and specific provider ports.'
+    title: 'LLM-Optimized Hexagonal Project',
+    description: 'Add-on for multi-LLM apps. Adds provider-agnostic ports, orchestration, fallback/routing, and adapters for OpenAI, Grok, Claude, Gemini, Ollama, etc.'
   },
   {
     id: 'withBlockchain' as const,
-    title: 'Blockchain hexagonal project',
-    description: 'Adds presets for multi-chain apps, including contract interaction and event listening ports.'
+    title: 'Blockchain-Optimized Hexagonal Project',
+    description: 'Add-on for multi-chain apps. Adds chain-agnostic ports for reading/writing, events, contract calls, wallets, and RPCs. Presets for Ethereum, Solana, Cosmos, Aptos, and more.'
   }
 ];
 
@@ -326,8 +326,8 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                               <label className={cn("flex items-start gap-4 p-4 rounded-lg border-2 border-accent bg-accent/10")}>
                                                   <Checkbox checked disabled className="mt-1 opacity-50" />
                                                   <div className="grid gap-1.5 font-normal leading-normal flex-1">
-                                                    <div className="font-medium">All-purpose Hexagonal Project</div>
-                                                    <div className="text-sm text-muted-foreground font-light leading-relaxed">A general setup for any TypeScript app, with core adapters like Prisma and NestJS.</div>
+                                                    <div className="font-medium">Standard Hexagonal Monorepo</div>
+                                                    <div className="text-sm text-muted-foreground font-light leading-relaxed">General-purpose TypeScript monorepo with Yarn workspaces + Turborepo (fast builds & caching) and Vite (rapid dev & bundling). Includes Prisma, NestJS/Fastify, BullMQ, OpenTelemetry, and strict hexagonal boundaries.</div>
                                                   </div>
                                               </label>
         
@@ -557,8 +557,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                         <div className="flex items-center gap-2">
                                             {initialConfig && (
                                                 <Button type="button" variant="secondary" size="lg" onClick={() => {
-                                                    setWizardView('previous_projects');
-                                                    setCurrentStepIndex(0);
+                                                    handleBackFromPrevious();
                                                 }}>
                                                     Cancel
                                                 </Button>
@@ -631,5 +630,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
+
+    
 
     
