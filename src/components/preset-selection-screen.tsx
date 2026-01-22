@@ -464,7 +464,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                             <div
                                                 key={saved.id}
                                                 className={cn(
-                                                    'flex rounded-lg border bg-card overflow-hidden transition-all duration-500 ease-in-out',
+                                                    'flex rounded-lg border bg-card overflow-hidden transition-all duration-500 ease-in-out hover:border-muted-foreground/50',
                                                     saved.isDeleting && '!max-h-0 !p-0 !my-0 !border-0 opacity-0'
                                                 )}
                                             >
@@ -502,7 +502,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                         <TooltipProvider>
                                                         <Tooltip>
                                                             <TooltipTrigger asChild>
-                                                            <Button type="button" variant="destructive" size="icon" onClick={() => handleDelete(saved)}>
+                                                            <Button type="button" variant="destructive" size="icon" onClick={(e) => { e.preventDefault(); handleDelete(saved); }}>
                                                                 <Trash2 className="h-5 w-5" />
                                                             </Button>
                                                             </TooltipTrigger>
@@ -596,3 +596,4 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     
 
     
+
