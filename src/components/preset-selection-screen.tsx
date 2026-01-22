@@ -518,7 +518,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                 </Button>
                                             )}
                                             {isClient && savedProjects.length > 0 && !initialConfig && (
-                                                <Button type="button" variant="outline" className="bg-accent/10 hover:bg-accent/20 border-accent/20 text-accent" onClick={() => setWizardView('previous_projects')}>
+                                                <Button type="button" size="lg" variant="outline" className="bg-accent/10 hover:bg-accent/20 border-accent/20 text-accent hover:text-accent" onClick={() => setWizardView('previous_projects')}>
                                                     Previous Projects
                                                 </Button>
                                             )}
