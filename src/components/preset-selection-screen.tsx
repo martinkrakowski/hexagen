@@ -228,34 +228,33 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         mode: "onChange",
     });
 
-    useEffect(() => {
-        if (initialConfig) {
-            form.reset({
-                ...projectConfigSchema.parse({}),
-                ...initialConfig,
-            });
-        }
-    }, [initialConfig, form]);
-
-
-    const withLlm = form.watch("withLlm");
-    const withBlockchain = form.watch("withBlockchain");
-
     const handleEditProject = (project: SavedProject) => {
+        form.reset({
+            ...projectConfigSchema.parse({}),
+            ...project.config,
+        });
         handleEdit(project);
         setWizardView('steps');
     }
 
     const handleBackToWizard = () => {
-        onGoToNew();
         form.reset(projectConfigSchema.parse({}));
+        onGoToNew();
         setWizardView('steps');
     }
       
     const handleBackFromPrevious = () => {
+        // If coming from an edit flow, this will clear it.
+        // If coming from a new flow, it does nothing but switch views.
+        if (initialConfig) {
+          form.reset(projectConfigSchema.parse({}));
+        }
         onGoToNew();
         setWizardView('steps');
     }
+
+    const withLlm = form.watch("withLlm");
+    const withBlockchain = form.watch("withBlockchain");
 
     const visibleSteps = React.useMemo(() => wizardSteps.filter(s => !s.condition || s.condition(form)), [form, withLlm, withBlockchain]);
     const activeStepDefinition = visibleSteps[currentStepIndex];
@@ -293,7 +292,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                 <div className='p-8 pb-0 flex flex-col'>
                                     <div className="flex items-center gap-3">
                                         <h2 className="text-2xl font-light text-foreground">{activeStepDefinition.title}</h2>
-                                        {projectId && <Badge variant="secondary" className="font-normal">Editing</Badge>}
+                                        {projectId && <Badge variant="secondary" className="font-normal bg-accent/10 text-accent border-accent/20">Editing</Badge>}
                                     </div>
                                     {activeStepDefinition.description && <p className="text-muted-foreground font-light mt-2 mb-6">{activeStepDefinition.description}</p>}
                                 </div>
