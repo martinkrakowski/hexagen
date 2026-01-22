@@ -146,6 +146,23 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         mode: "onChange",
       });
 
+    const projectType = form.watch("projectType");
+    useEffect(() => {
+        if (initialConfig) return; 
+
+        const defaults = projectConfigSchema.parse({});
+        if (projectType === 'llm') {
+            form.setValue("useCases", "CreateTask, UpdateTaskStatus, GetUserTasks, DeleteTask, OrchestrateLlm");
+            form.setValue("externalApiPorts", "GoogleCalendar, Slack, LlmProvider, OpenAi, Anthropic, Grok");
+        } else if (projectType === 'blockchain') {
+            form.setValue("useCases", "CreateTask, UpdateTaskStatus, GetUserTasks, DeleteTask, ReadContractState, SubmitTransaction");
+            form.setValue("externalApiPorts", "GoogleCalendar, Slack, ChainReader, ChainWriter, Ethereum, Solana");
+        } else {
+            form.setValue("useCases", defaults.useCases);
+            form.setValue("externalApiPorts", defaults.externalApiPorts);
+        }
+    }, [projectType, form, initialConfig]);
+
     useEffect(() => {
         if (initialConfig) {
           form.reset({
@@ -193,7 +210,6 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                     name="projectType"
                                     render={({ field }) => (
                                       <FormItem className="space-y-3">
-                                        <FormLabel>Project Type</FormLabel>
                                         <FormControl>
                                           <RadioGroup
                                             onValueChange={field.onChange}
@@ -446,5 +462,3 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
-
-    

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 export default function Home() {
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
-      <header className="sticky top-0 z-50 flex h-14 shrink-0 items-center justify-between bg-blue-600 px-4 text-white sm:px-6">
+      <header className="sticky top-0 z-50 flex h-14 shrink-0 items-center justify-between bg-primary px-4 text-primary-foreground sm:px-6">
         <div className="flex items-center space-x-2">
             <Hexagon className="h-6 w-6" />
             <span className="font-bold font-headline">HexaGen UI</span>
