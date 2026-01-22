@@ -66,7 +66,7 @@ const projectAddons = [
   }
 ];
 
-const llmProviderOptions = ["OpenAI", "Anthropic", "Grok", "Gemini", "MistralAI"];
+const llmProviderOptions = ["OpenAI", "Anthropic", "Grok", "Gemini", "MistralAI", "Ollama", "Replicate"];
 const blockchainNetworkOptions = ["Ethereum", "Solana", "Cosmos", "Polygon", "Arbitrum"];
 
 const wizardSteps = [
@@ -161,7 +161,7 @@ const ClickableCardLabel = ({
           ? "border-primary bg-primary/10"
           : "border-input",
         !isDisabled && "cursor-pointer hover:bg-accent/50",
-        isDisabled && "bg-slate-50"
+        isDisabled && "bg-slate-50 cursor-not-allowed"
       )}
     >
       {children}
