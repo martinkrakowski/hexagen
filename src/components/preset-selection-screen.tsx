@@ -66,7 +66,31 @@ const projectAddons = [
   }
 ];
 
-const llmProviderOptions = ["OpenAI", "Anthropic", "Grok", "Gemini", "MistralAI", "Ollama", "Replicate"];
+const llmProviderOptions = [
+  "OpenAI",
+  "Anthropic",
+  "Grok",
+  "Gemini",
+  "MistralAI",
+  "Ollama",
+  "Replicate",
+  "llama.cpp",
+  "LocalAI",
+  "vLLM",
+  "LM Studio",
+  "GPT4All",
+  "Jan",
+  "AnythingLLM",
+  "llamafile",
+  "WebLLM",
+  "node-llama-cpp",
+  "llama-node",
+  "llamajs",
+  "Transformers.js",
+  "TensorRT-LLM",
+  "mistral.rs",
+  "LiteLLM",
+];
 const blockchainNetworkOptions = ["Ethereum", "Solana", "Cosmos", "Polygon", "Arbitrum"];
 
 const wizardSteps = [
@@ -125,7 +149,7 @@ const HexRocketIllustration = () => (
             <line x1="3.34" y1="7" x2="20.66" y2="7"/>
             <line x1="3.34" y1="17" x2="20.66" y2="17"/>
             <path d="M15.34,12l-6.68,3.8V8.2Z"/>
-            <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.54.96-1.64.96-2.52s-.25-1.98-.96-2.52c-1.5-1.26-2-5-2-5s3.74.5 5 2c.71.54.96 1.64.96 2.52s-.25-1.98-.96-2.52z" transform="translate(14, -8) scale(0.6) rotate(45)"/>
+            <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.54.96-1.64.96-2.52s-.25-1.98-.96-2.52c-1.5-1.26-2-5-2-5s3.74.5 5 2c.71.54.96 1.64.96-2.52s-.25-1.98-.96-2.52z" transform="translate(14, -8) scale(0.6) rotate(45)"/>
         </svg>
     </div>
 );
@@ -161,7 +185,7 @@ const ClickableCardLabel = ({
           ? "border-primary bg-primary/10"
           : "border-input",
         !isDisabled && "cursor-pointer hover:bg-accent/50",
-        isDisabled && "bg-slate-50 cursor-not-allowed"
+        isDisabled && "cursor-not-allowed"
       )}
     >
       {children}
@@ -230,7 +254,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         setCurrentStepIndex(0);
       }, [initialConfig, form]);
       
-    const visibleSteps = React.useMemo(() => wizardSteps.filter(s => !s.condition || s.condition(form)), [form, withLlm, withBlockchain]);
+    const visibleSteps = React.useMemo(() => wizardSteps.filter(s => !s.condition || s.condition(form)), [form]);
     const activeStepDefinition = visibleSteps[currentStepIndex];
     const isLastStep = currentStepIndex === visibleSteps.length - 1;
     
@@ -314,7 +338,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                           <FormLabel className="text-base">LLM Providers</FormLabel>
                                           <FormDescription>Select which providers to set up adapters for.</FormDescription>
                                         </div>
-                                        <div className="grid grid-cols-2 gap-4">
+                                        <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
                                         {llmProviderOptions.map((item) => (
                                           <FormField
                                             key={item}
@@ -490,3 +514,5 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
+
+    

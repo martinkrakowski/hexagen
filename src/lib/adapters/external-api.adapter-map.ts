@@ -20,4 +20,22 @@ export const externalApiAdapterMap: Record<string, { deps?: Record<string, strin
   'Cosmos': { deps: { '@cosmjs/stargate': '^0.32.3' } },
   'Polygon': { deps: { 'viem': '^2.10.9' } },
   'Arbitrum': { deps: { 'viem': '^2.10.9' } },
+  'llama.cpp': { deps: {} },
+  'LocalAI': { deps: {} },
+  'vLLM': { deps: {} },
+  'LM Studio': { deps: {} },
+  'GPT4All': { deps: { 'gpt4all': '^3.2.0' } },
+  'Jan': { deps: {} },
+  'AnythingLLM': { deps: {} },
+  'llamafile': { deps: {} },
+  'WebLLM': { deps: { '@mlc-ai/web-llm': '^0.2.47' } },
+  'node-llama-cpp': { deps: { 'node-llama-cpp': '^3.0.1' } },
+  'llama-node': { deps: { 'llama-node': '^1.1.0' } },
+  'llamajs': { deps: { 'llamajs': '^1.1.0' } },
+  'Transformers.js': { deps: { '@xenova/transformers': '^2.17.1' } },
+  'TensorRT-LLM': { deps: {} },
+  'mistral.rs': { deps: {} },
+  'LiteLLM': { deps: { 'litellm': '^1.38.6' } },
 };
+
+    
