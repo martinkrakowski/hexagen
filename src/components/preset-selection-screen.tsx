@@ -286,7 +286,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     return (
         <div className="w-full max-w-5xl mx-auto transition-all duration-300">
             <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)}>
+                <form onSubmit={(e) => e.preventDefault()}>
                     <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[800px] border-0">
                         <HexRocketIllustration />
                         <div className="w-full md:w-2/3 flex flex-col relative">
@@ -304,7 +304,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                     </p>
                                 </div>
                                 <div className={cn("flex-1 flex flex-col min-h-[300px] overflow-hidden")}>
-                                    <div className="space-y-4 overflow-y-auto px-8 py-2">
+                                    <div className="space-y-4 overflow-y-auto px-10 py-2">
                                         {activeStepDefinition.id === 'project_type' && (
                                             <div className="space-y-4">
                                               <label className={cn("flex items-start gap-4 p-4 rounded-lg border-2 border-accent bg-accent/10")}>
@@ -469,7 +469,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                 )}
                                             >
                                                 <div className="flex items-center gap-4">
-                                                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground font-bold text-sm">{index + 1}</span>
+                                                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-muted-foreground font-bold text-sm">{sortedProjects.length - index}</span>
                                                     <div>
                                                         <p className="font-semibold">{saved.name}</p>
                                                         <p className="text-sm text-muted-foreground">
@@ -501,7 +501,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                 <TooltipProvider>
                                                 <Tooltip>
                                                     <TooltipTrigger asChild>
-                                                    <Button type="button" variant="destructive" size="icon" onClick={(e) => { e.preventDefault(); handleDelete(saved); }}>
+                                                    <Button type="button" variant="destructive" size="icon" onClick={(e) => { handleDelete(saved); }}>
                                                         <Trash2 className="h-5 w-5" />
                                                     </Button>
                                                     </TooltipTrigger>
@@ -586,3 +586,5 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
+
+    
