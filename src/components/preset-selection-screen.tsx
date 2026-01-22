@@ -4,7 +4,7 @@
 import { Card } from '@/components/ui/card';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Button } from '@/components/ui/button';
-import { useState, type FC, useEffect } from 'react';
+import { type FC, useEffect } from 'react';
 import { Eye, Edit, Trash2 } from 'lucide-react';
 import { Wizard, useWizard } from 'react-use-wizard';
 import {
@@ -232,9 +232,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                     >
                                                         {projectTypes.map((pt) => (
                                                             <FormItem key={pt.value} className={cn( 'flex items-start space-x-4 border rounded-md p-4 transition-colors hover:bg-accent/50 cursor-pointer', field.value === pt.value ? 'border-primary bg-primary/10' : 'border-input' )}>
-                                                                <FormControl>
-                                                                    <RadioGroupItem value={pt.value} id={pt.value} className="mt-1" />
-                                                                </FormControl>
+                                                                <RadioGroupItem value={pt.value} id={pt.value} className="mt-1" />
                                                                 <FormLabel
                                                                     htmlFor={pt.value}
                                                                     className="grid gap-1.5 leading-normal font-normal w-full cursor-pointer"
@@ -273,9 +271,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                     <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-2">
                                                         {projectConfigSchema.shape.apiFramework._def.innerType.options.map((option: string) => (
                                                           <FormItem key={option} className="flex items-center space-x-3">
-                                                            <FormControl>
-                                                                <RadioGroupItem value={option} id={`api-${option}`} />
-                                                            </FormControl>
+                                                            <RadioGroupItem value={option} id={`api-${option}`} />
                                                             <FormLabel htmlFor={`api-${option}`} className="font-normal cursor-pointer">{option}</FormLabel>
                                                           </FormItem>
                                                         ))}
@@ -295,9 +291,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                     <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-2">
                                                         {projectConfigSchema.shape.uiFramework._def.innerType.options.map((option: string) => (
                                                             <FormItem key={option} className="flex items-center space-x-3">
-                                                                <FormControl>
-                                                                    <RadioGroupItem value={option} id={`ui-${option}`} />
-                                                                </FormControl>
+                                                                <RadioGroupItem value={option} id={`ui-${option}`} />
                                                                 <FormLabel htmlFor={`ui-${option}`} className="font-normal cursor-pointer">{option}</FormLabel>
                                                             </FormItem>
                                                         ))}
@@ -319,9 +313,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                     <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-2">
                                                         {projectConfigSchema.shape.persistenceAdapter._def.innerType.options.map((option: string) => (
                                                             <FormItem key={option} className="flex items-center space-x-3">
-                                                                <FormControl>
-                                                                    <RadioGroupItem value={option} id={`persistence-${option}`} />
-                                                                </FormControl>
+                                                                <RadioGroupItem value={option} id={`persistence-${option}`} />
                                                                 <FormLabel htmlFor={`persistence-${option}`} className="font-normal cursor-pointer">{option}</FormLabel>
                                                             </FormItem>
                                                         ))}
@@ -341,9 +333,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                     <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-2">
                                                         {projectConfigSchema.shape.messagingAdapter._def.innerType.options.map((option: string) => (
                                                             <FormItem key={option} className="flex items-center space-x-3">
-                                                                <FormControl>
-                                                                    <RadioGroupItem value={option} id={`messaging-${option}`} />
-                                                                </FormControl>
+                                                                <RadioGroupItem value={option} id={`messaging-${option}`} />
                                                                 <FormLabel htmlFor={`messaging-${option}`} className="font-normal cursor-pointer">{option}</FormLabel>
                                                             </FormItem>
                                                         ))}
@@ -365,9 +355,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                     <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-2">
                                                         {projectConfigSchema.shape.telemetryProvider._def.innerType.options.map((option: string) => (
                                                             <FormItem key={option} className="flex items-center space-x-3">
-                                                                <FormControl>
-                                                                    <RadioGroupItem value={option} id={`telemetry-${option}`} />
-                                                                </FormControl>
+                                                                <RadioGroupItem value={option} id={`telemetry-${option}`} />
                                                                 <FormLabel htmlFor={`telemetry-${option}`} className="font-normal cursor-pointer">{option}</FormLabel>
                                                             </FormItem>
                                                         ))}
