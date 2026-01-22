@@ -295,7 +295,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                     </p>
                                 </div>
                                 <div className={cn("flex-1 flex flex-col min-h-[300px] overflow-hidden")}>
-                                    <div className="space-y-4 overflow-y-auto p-8 py-2">
+                                    <div className="space-y-4 overflow-y-auto px-8 py-2">
                                         {activeStepDefinition.id === 'project_type' && (
                                             <div className="space-y-4">
                                               <label className={cn("flex items-start gap-4 p-4 rounded-lg border-2 border-accent bg-accent/10")}>
@@ -492,7 +492,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                 <TooltipProvider>
                                                 <Tooltip>
                                                     <TooltipTrigger asChild>
-                                                    <Button type="button" variant="destructive" size="icon" onClick={() => handleDelete(saved)}>
+                                                    <Button type="button" variant="destructive" size="icon" onClick={(e) => { e.preventDefault(); handleDelete(saved); }}>
                                                         <Trash2 className="h-5 w-5" />
                                                     </Button>
                                                     </TooltipTrigger>
@@ -505,7 +505,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                     </div>
                                 </div>
                             )}
-                            <footer className="mt-auto flex items-center justify-between p-8 border-t border-gray-100">
+                            <footer className="mt-auto flex items-center justify-between p-8 border-t border-gray-100 bg-white">
                                 {wizardView === 'steps' ? (
                                     <>
                                         <div className="flex gap-2">
@@ -564,7 +564,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                     </>
                                 ) : (
                                     <div className="w-full flex justify-end">
-                                        <Button type="button" size="lg" onClick={handleBackFromPrevious}>
+                                        <Button type="button" size="lg" variant="secondary" onClick={handleBackFromPrevious}>
                                             Back
                                         </Button>
                                     </div>
@@ -581,4 +581,3 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     
 
     
-
