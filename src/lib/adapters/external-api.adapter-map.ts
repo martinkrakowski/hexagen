@@ -5,6 +5,8 @@ export const externalApiAdapterMap: Record<string, { deps?: Record<string, strin
   'Grok': { deps: {} }, // Grok API access is typically via a generic http client
   'Gemini': { deps: { '@google/generative-ai': '^0.11.3' } },
   'MistralAI': { deps: { '@mistralai/mistralai': '^0.3.0' } },
+  'Ollama': { deps: { 'ollama': '^0.5.1' } },
+  'Replicate': { deps: { 'replicate': '^0.29.1' } },
   'GoogleCalendar': { deps: { 'googleapis': '^137.1.0' } },
   'Slack': { deps: { '@slack/web-api': '^7.2.0' } },
   'Stripe': { deps: { 'stripe': '^15.8.0' } },
@@ -19,3 +21,5 @@ export const externalApiAdapterMap: Record<string, { deps?: Record<string, strin
   'Polygon': { deps: { 'viem': '^2.10.9' } },
   'Arbitrum': { deps: { 'viem': '^2.10.9' } },
 };
+
+    

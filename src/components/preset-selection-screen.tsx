@@ -65,7 +65,7 @@ const projectAddons = [
   }
 ];
 
-const llmProviderOptions = ["OpenAI", "Anthropic", "Grok", "Gemini", "MistralAI"];
+const llmProviderOptions = ["OpenAI", "Anthropic", "Grok", "Gemini", "MistralAI", "Ollama", "Replicate"];
 const blockchainNetworkOptions = ["Ethereum", "Solana", "Cosmos", "Polygon", "Arbitrum"];
 
 const wizardSteps = [
@@ -470,3 +470,5 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
+
+    
