@@ -297,9 +297,9 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                 </p>
                             </div>
 
-                            <div className={cn("flex-1 p-8 pt-0 overflow-y-auto min-h-[300px]")}>
+                            <div className={cn("flex-1 p-8 pt-0 flex flex-col overflow-hidden min-h-[300px]")}>
                                 {wizardView === 'steps' ? (
-                                    <>
+                                    <div className="space-y-4 overflow-y-auto">
                                         {activeStepDefinition.id === 'project_type' && (
                                             <div className="space-y-4">
                                               <label className={cn("flex items-start gap-4 p-4 rounded-lg border-2 border-accent bg-accent/10")}>
@@ -445,9 +445,9 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                             <FormField control={form.control} name="telemetryProvider" render={({ field }) => ( <FormItem className="space-y-3"> <FormLabel>Telemetry</FormLabel> <FormDescription className="font-light">The tool for logging and tracing.</FormDescription> <FormControl> <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1"> {projectConfigSchema.shape.telemetryProvider._def.innerType.options.map((option: string) => ( <FormItem key={option} className="flex items-center space-x-3 space-y-0"> <FormControl> <RadioGroupItem value={option} id={`telemetry-${option}`} /> </FormControl> <FormLabel htmlFor={`telemetry-${option}`} className="font-normal cursor-pointer">{option}</FormLabel> </FormItem> ))} </RadioGroup> </FormControl> <FormMessage /> </FormItem> )}/>
                                             </div>
                                         )}
-                                    </>
+                                    </div>
                                 ) : (
-                                    <div className="space-y-4">
+                                    <div className="space-y-4 overflow-y-auto">
                                         {savedProjects.map((saved) => (
                                             <div key={saved.id} className="flex items-center justify-between rounded-lg border bg-card p-4">
                                             <div>
@@ -496,39 +496,34 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                             <footer className="mt-auto flex items-center justify-between p-8 border-t border-gray-100">
                                 {wizardView === 'steps' ? (
                                     <>
-                                        {/* LEFT SIDE */}
-                                        <div>
+                                        <div className="flex gap-2">
+                                            {visibleSteps.map((_, i) => (
+                                                <span key={i} className={cn("w-2.5 h-2.5 rounded-full", i === currentStepIndex ? 'bg-accent' : 'bg-muted')} />
+                                            ))}
+                                        </div>
+
+                                        <div className="flex items-center gap-2">
                                             {initialConfig && (
-                                                <Button type="button" variant="secondary" onClick={() => setWizardView('previous_projects')} size="lg">
+                                                <Button type="button" variant="secondary" size="lg" onClick={() => setWizardView('previous_projects')}>
                                                     Cancel
                                                 </Button>
                                             )}
-                                        </div>
-
-                                        {/* RIGHT SIDE */}
-                                        <div className="flex items-center gap-4">
-                                            <div className="flex gap-2">
-                                                {visibleSteps.map((_, i) => (
-                                                    <span key={i} className={cn("w-2.5 h-2.5 rounded-full", i === currentStepIndex ? 'bg-accent' : 'bg-muted')} />
-                                                ))}
-                                            </div>
-                                            <div className="flex items-center gap-2">
-                                                {currentStepIndex === 0 && !initialConfig && isClient && savedProjects.length > 0 && (
-                                                    <Button type="button" size="lg" variant="outline" className="bg-accent/10 hover:bg-accent/20 border-accent/20 text-accent hover:text-accent" onClick={() => setWizardView('previous_projects')}>
-                                                        Previous Projects
-                                                    </Button>
-                                                )}
-                                                
-                                                {currentStepIndex > 0 && (
-                                                    <Button type="button" variant="secondary" onClick={goToPrevStep} size="lg">
-                                                        Back
-                                                    </Button>
-                                                )}
-
-                                                <Button type="button" size="lg" onClick={goToNextStep}>
-                                                    {isLastStep ? (projectId ? "Update Project" : "Generate Project") : "Next"}
+                                            
+                                            {currentStepIndex === 0 && !initialConfig && isClient && savedProjects.length > 0 && (
+                                                <Button type="button" size="lg" variant="outline" className="bg-accent/10 hover:bg-accent/20 border-accent/20 text-accent hover:text-accent" onClick={() => setWizardView('previous_projects')}>
+                                                    Previous Projects
                                                 </Button>
-                                            </div>
+                                            )}
+                                            
+                                            {currentStepIndex > 0 && (
+                                                <Button type="button" variant="secondary" onClick={goToPrevStep} size="lg">
+                                                    Back
+                                                </Button>
+                                            )}
+
+                                            <Button type="button" size="lg" onClick={goToNextStep}>
+                                                {isLastStep ? (projectId ? "Update Project" : "Generate Project") : "Next"}
+                                            </Button>
                                         </div>
                                     </>
                                 ) : (
@@ -546,12 +541,3 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
-
-    
-
-    
-
-
-
-
-    
