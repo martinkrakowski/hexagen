@@ -3,7 +3,6 @@
 
 import * as React from 'react';
 import { Card } from '@/components/ui/card';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Button } from '@/components/ui/button';
 import { type FC, useEffect } from 'react';
 import { Eye, Edit, Trash2 } from 'lucide-react';
@@ -15,11 +14,9 @@ import {
 } from '@/components/ui/tooltip';
 import type { SavedProject } from './cli-tool';
 import { cn } from '@/lib/utils';
-
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-
 import {
   Form,
   FormControl,
@@ -31,9 +28,15 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+
 
 const projectConfigSchema = z.object({
-  projectType: z.enum(["all-purpose", "llm", "blockchain"]).default("all-purpose"),
+  withLlm: z.boolean().default(false),
+  withBlockchain: z.boolean().default(false),
+  llmProviders: z.array(z.string()).default([]),
+  blockchainNetworks: z.array(z.string()).default([]),
   rootName: z.string().min(2, { message: "Project name must be at least 2 characters." }).default("zen-task-manager"),
   workspaceScope: z.string().min(2, { message: "Organization scope must be at least 2 characters." }).default("zentask"),
   contextName: z.string().min(2, { message: "Context name must be at least 2 characters." }).default("task-management"),
@@ -49,12 +52,42 @@ const projectConfigSchema = z.object({
 
 export type ProjectConfig = z.infer<typeof projectConfigSchema>;
 
+const projectAddons = [
+  {
+    id: 'withLlm' as const,
+    title: 'LLM Hexagonal Project',
+    description: 'Adds presets for multi-LLM integrations, orchestration, and specific provider ports.'
+  },
+  {
+    id: 'withBlockchain' as const,
+    title: 'Blockchain Hexagonal Project',
+    description: 'Adds presets for multi-chain apps, including contract interaction and event listening ports.'
+  }
+];
+
+const llmProviderOptions = ["OpenAI", "Anthropic", "Grok", "Gemini", "MistralAI"];
+const blockchainNetworkOptions = ["Ethereum", "Solana", "Cosmos", "Polygon", "Arbitrum"];
+
 const wizardSteps = [
   {
     id: "project_type",
     title: "Project Type",
-    description: "What kind of hexagonal project would you like to generate?",
-    fields: ["projectType"],
+    description: "Start with a general-purpose project and add specialized components.",
+    fields: ["withLlm", "withBlockchain"],
+  },
+  {
+    id: "llm_config",
+    title: "LLM Provider Configuration",
+    description: "Choose the LLM providers you want to integrate. Ports and adapters will be generated.",
+    fields: ["llmProviders"],
+    condition: (form: ReturnType<typeof useForm<ProjectConfig>>) => form.getValues('withLlm'),
+  },
+  {
+    id: "blockchain_config",
+    title: "Blockchain Network Configuration",
+    description: "Choose the blockchain networks you want to support. Ports and adapters will be generated.",
+    fields: ["blockchainNetworks"],
+    condition: (form: ReturnType<typeof useForm<ProjectConfig>>) => form.getValues('withBlockchain'),
   },
   {
     id: "workspace",
@@ -81,24 +114,6 @@ const wizardSteps = [
     title: "Outbound Adapters (Observability)",
     fields: ["telemetryProvider"],
   },
-];
-
-const projectTypes = [
-    {
-        value: 'all-purpose',
-        title: 'All-purpose hexagonal project',
-        description: 'A general setup for any TypeScript app, with core adapters like Prisma and Fastify.'
-    },
-    {
-        value: 'llm',
-        title: 'LLM hexagonal project (choose LLMs)',
-        description: 'Optimized for multi-LLM integrations—select providers like OpenAI, Grok, or Claude during config.'
-    },
-    {
-        value: 'blockchain',
-        title: 'Blockchain hexagonal project (choose blockchains)',
-        description: 'Tailored for multi-chain apps—pick chains like Ethereum or Solana, with adapter presets.'
-    }
 ];
 
 const HexRocketIllustration = () => (
@@ -136,7 +151,8 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     initialConfig,
     projectId,
 }) => {
-    const [step, setStep] = React.useState(0);
+    const [currentStepIndex, setCurrentStepIndex] = React.useState(0);
+    
     const form = useForm<ProjectConfig>({
         resolver: zodResolver(projectConfigSchema),
         defaultValues: {
@@ -144,24 +160,32 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
           ...initialConfig,
         },
         mode: "onChange",
-      });
+    });
 
-    const projectType = form.watch("projectType");
+    const withLlm = form.watch("withLlm");
+    const withBlockchain = form.watch("withBlockchain");
+
     useEffect(() => {
         if (initialConfig) return; 
 
         const defaults = projectConfigSchema.parse({});
-        if (projectType === 'llm') {
-            form.setValue("useCases", "CreateTask, UpdateTaskStatus, GetUserTasks, DeleteTask, OrchestrateLlm");
-            form.setValue("externalApiPorts", "GoogleCalendar, Slack, LlmProvider, OpenAi, Anthropic, Grok");
-        } else if (projectType === 'blockchain') {
-            form.setValue("useCases", "CreateTask, UpdateTaskStatus, GetUserTasks, DeleteTask, ReadContractState, SubmitTransaction");
-            form.setValue("externalApiPorts", "GoogleCalendar, Slack, ChainReader, ChainWriter, Ethereum, Solana");
-        } else {
-            form.setValue("useCases", defaults.useCases);
-            form.setValue("externalApiPorts", defaults.externalApiPorts);
+        let useCases = new Set(defaults.useCases.split(',').map(s => s.trim()).filter(Boolean));
+        let externalApis = new Set(defaults.externalApiPorts.split(',').map(s => s.trim()).filter(Boolean));
+
+        if (withLlm) {
+            useCases.add('OrchestrateLlm');
+            externalApis.add('LlmProvider').add('OpenAi').add('Anthropic').add('Grok');
         }
-    }, [projectType, form, initialConfig]);
+
+        if (withBlockchain) {
+            useCases.add('ReadContractState').add('SubmitTransaction');
+            externalApis.add('ChainReader').add('ChainWriter').add('Ethereum').add('Solana');
+        }
+        
+        form.setValue("useCases", Array.from(useCases).join(', '));
+        form.setValue("externalApiPorts", Array.from(externalApis).join(', '));
+
+    }, [withLlm, withBlockchain, form, initialConfig]);
 
     useEffect(() => {
         if (initialConfig) {
@@ -172,24 +196,58 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         } else {
           form.reset(projectConfigSchema.parse({}))
         }
+        setCurrentStepIndex(0);
       }, [initialConfig, form]);
-
+      
+    const visibleSteps = React.useMemo(() => wizardSteps.filter(s => !s.condition || s.condition(form)), [form, withLlm, withBlockchain]);
+    const activeStepDefinition = visibleSteps[currentStepIndex];
+    const isLastStep = currentStepIndex === visibleSteps.length - 1;
+    
     function onSubmit(data: ProjectConfig) {
         onGenerate(data, projectId);
         form.reset(projectConfigSchema.parse({}));
     }
 
     const goToNextStep = async () => {
-        const fieldsToValidate = wizardSteps[step].fields as (keyof ProjectConfig)[];
+        const fieldsToValidate = activeStepDefinition.fields as (keyof ProjectConfig)[];
         const isValid = await form.trigger(fieldsToValidate);
         if (isValid) {
-            setStep((prev) => Math.min(prev + 1, wizardSteps.length - 1));
+            if (!isLastStep) {
+                setCurrentStepIndex((prev) => prev + 1);
+            } else {
+                form.handleSubmit(onSubmit)();
+            }
         }
     };
 
     const goToPrevStep = () => {
-        setStep((prev) => Math.max(prev - 1, 0));
+        setCurrentStepIndex((prev) => Math.max(prev - 1, 0));
     };
+
+    const CheckboxCard = ({ field, item }: { field: any, item: {id: "withLlm" | "withBlockchain", title: string, description: string}}) => (
+      <FormItem>
+        <FormLabel
+          htmlFor={item.id}
+          className={cn(
+            "flex items-start space-x-4 border rounded-md p-4 cursor-pointer transition-colors",
+            field.value ? "border-primary bg-primary/10" : "border-input hover:bg-accent/50"
+          )}
+        >
+          <FormControl>
+            <Checkbox
+              id={item.id}
+              checked={field.value}
+              onCheckedChange={field.onChange}
+              className="mt-1"
+            />
+          </FormControl>
+          <div className="grid gap-1.5 font-normal leading-normal cursor-pointer flex-1">
+            <div className="font-semibold">{item.title}</div>
+            <div className="text-sm text-muted-foreground">{item.description}</div>
+          </div>
+        </FormLabel>
+      </FormItem>
+    );
 
     return (
         <div className="w-full max-w-5xl mx-auto space-y-8">
@@ -199,57 +257,116 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                         <HexRocketIllustration />
                         <div className="w-full md:w-2/3 flex flex-col">
                             <div className='p-8 flex flex-col'>
-                                <h2 className="text-2xl font-bold font-headline mb-2">{wizardSteps[step].title}</h2>
-                                {wizardSteps[step].description && <p className="text-muted-foreground mb-6">{wizardSteps[step].description}</p>}
+                                <h2 className="text-2xl font-bold font-headline mb-2">{activeStepDefinition.title}</h2>
+                                {activeStepDefinition.description && <p className="text-muted-foreground mb-6">{activeStepDefinition.description}</p>}
                             </div>
 
                             <div className="p-8 pt-0 flex-1">
-                                {step === 0 && (
+                                {activeStepDefinition.id === 'project_type' && (
+                                    <div className="space-y-4">
+                                      <div className={cn("flex items-start space-x-4 border rounded-md p-4 bg-slate-50 opacity-70")}>
+                                          <Checkbox checked disabled className="mt-1" />
+                                          <div className="grid gap-1.5 font-normal leading-normal flex-1">
+                                            <div className="font-semibold">All-purpose Hexagonal Project</div>
+                                            <div className="text-sm text-muted-foreground">A general setup for any TypeScript app, with core adapters like Prisma and NestJS.</div>
+                                          </div>
+                                      </div>
+
+                                      {projectAddons.map(item => (
+                                        <FormField
+                                          key={item.id}
+                                          control={form.control}
+                                          name={item.id}
+                                          render={({ field }) => <CheckboxCard field={field} item={item} />}
+                                        />
+                                      ))}
+                                    </div>
+                                )}
+                                {activeStepDefinition.id === 'llm_config' && (
                                   <FormField
                                     control={form.control}
-                                    name="projectType"
-                                    render={({ field }) => (
-                                      <FormItem className="space-y-3">
-                                        <FormControl>
-                                          <RadioGroup
-                                            onValueChange={field.onChange}
-                                            defaultValue={field.value}
-                                            className="space-y-4"
-                                          >
-                                            {projectTypes.map((pt) => (
-                                              <FormItem
-                                                key={pt.value}
-                                                className={cn(
-                                                  "flex items-start space-x-4 border rounded-md p-4 cursor-pointer transition-colors",
-                                                  field.value === pt.value ? "border-primary bg-primary/10" : "border-input hover:bg-accent/50"
-                                                )}
-                                              >
+                                    name="llmProviders"
+                                    render={() => (
+                                      <FormItem>
+                                        <div className="mb-4">
+                                          <FormLabel className="text-base">LLM Providers</FormLabel>
+                                          <FormDescription>Select which providers to set up adapters for.</FormDescription>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-4">
+                                        {llmProviderOptions.map((item) => (
+                                          <FormField
+                                            key={item}
+                                            control={form.control}
+                                            name="llmProviders"
+                                            render={({ field }) => (
+                                              <FormItem key={item} className="flex flex-row items-start space-x-3 space-y-0">
                                                 <FormControl>
-                                                  <RadioGroupItem value={pt.value} id={pt.value} className="mt-1" />
+                                                  <Checkbox
+                                                    checked={field.value?.includes(item)}
+                                                    onCheckedChange={(checked) => {
+                                                      return checked
+                                                        ? field.onChange([...(field.value || []), item])
+                                                        : field.onChange(field.value?.filter((value) => value !== item))
+                                                    }}
+                                                  />
                                                 </FormControl>
-                                                <FormLabel
-                                                  htmlFor={pt.value}
-                                                  className="grid gap-1.5 font-normal leading-normal cursor-pointer flex-1"
-                                                >
-                                                  <div className="font-semibold">{pt.title}</div>
-                                                  <div className="text-sm text-muted-foreground">{pt.description}</div>
-                                                </FormLabel>
+                                                <FormLabel className="font-normal">{item}</FormLabel>
                                               </FormItem>
-                                            ))}
-                                          </RadioGroup>
-                                        </FormControl>
+                                            )}
+                                          />
+                                        ))}
+                                        </div>
                                         <FormMessage />
                                       </FormItem>
                                     )}
                                   />
                                 )}
-                                {step === 1 && (
+                                {activeStepDefinition.id === 'blockchain_config' && (
+                                  <FormField
+                                    control={form.control}
+                                    name="blockchainNetworks"
+                                    render={() => (
+                                      <FormItem>
+                                        <div className="mb-4">
+                                          <FormLabel className="text-base">Blockchain Networks</FormLabel>
+                                          <FormDescription>Select which networks to set up adapters for.</FormDescription>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-4">
+                                        {blockchainNetworkOptions.map((item) => (
+                                          <FormField
+                                            key={item}
+                                            control={form.control}
+                                            name="blockchainNetworks"
+                                            render={({ field }) => (
+                                              <FormItem key={item} className="flex flex-row items-start space-x-3 space-y-0">
+                                                <FormControl>
+                                                  <Checkbox
+                                                    checked={field.value?.includes(item)}
+                                                    onCheckedChange={(checked) => {
+                                                      return checked
+                                                        ? field.onChange([...(field.value || []), item])
+                                                        : field.onChange(field.value?.filter((value) => value !== item))
+                                                    }}
+                                                  />
+                                                </FormControl>
+                                                <FormLabel className="font-normal">{item}</FormLabel>
+                                              </FormItem>
+                                            )}
+                                          />
+                                        ))}
+                                        </div>
+                                        <FormMessage />
+                                      </FormItem>
+                                    )}
+                                  />
+                                )}
+                                {activeStepDefinition.id === 'workspace' && (
                                     <div className="space-y-6">
                                         <FormField control={form.control} name="rootName" render={({ field }) => ( <FormItem> <FormLabel>Project Name</FormLabel> <FormControl> <Input placeholder="my-awesome-project" {...field} /> </FormControl> <FormDescription>This will be the name of your root folder and in your package.json.</FormDescription> <FormMessage /> </FormItem> )}/>
                                         <FormField control={form.control} name="workspaceScope" render={({ field }) => ( <FormItem> <FormLabel>Workspace Scope</FormLabel> <FormControl> <Input placeholder="acme" {...field} /> </FormControl> <FormDescription>The @namespace used for internal packages in your monorepo.</FormDescription> <FormMessage /> </FormItem> )}/>
                                     </div>
                                 )}
-                                {step === 2 && (
+                                {activeStepDefinition.id === 'core' && (
                                     <div className="space-y-4">
                                         <FormField control={form.control} name="contextName" render={({ field }) => ( <FormItem> <FormLabel>Bounded Context Name</FormLabel> <FormControl> <Input placeholder="e.g., Ordering, Identity" {...field} /> </FormControl> <FormDescription>The primary vertical slice or domain of your project.</FormDescription> <FormMessage /> </FormItem> )}/>
                                         <FormField control={form.control} name="entities" render={({ field }) => ( <FormItem> <FormLabel>Core Entities</FormLabel> <FormControl> <Textarea placeholder="e.g., Order, Product, Customer" {...field} /> </FormControl> <FormDescription>A comma-separated list of the main domain objects in your context.</FormDescription> <FormMessage /> </FormItem> )}/>
@@ -257,150 +374,39 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                         <FormField control={form.control} name="externalApiPorts" render={({ field }) => ( <FormItem> <FormLabel>External API Ports</FormLabel> <FormControl> <Textarea placeholder="e.g., Stripe, SendGrid, GoogleMaps" {...field} /> </FormControl> <FormDescription>A comma-separated list of external services to create outbound ports for.</FormDescription> <FormMessage /> </FormItem> )}/>
                                     </div>
                                 )}
-                                {step === 3 && (
+                                {activeStepDefinition.id === 'drivers' && (
                                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                        <FormField
-                                            control={form.control}
-                                            name="apiFramework"
-                                            render={({ field }) => (
-                                                <FormItem className="space-y-3">
-                                                    <FormLabel>API Framework</FormLabel>
-                                                    <FormDescription>The driver for your API.</FormDescription>
-                                                    <FormControl>
-                                                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
-                                                            {projectConfigSchema.shape.apiFramework._def.innerType.options.map((option: string) => (
-                                                                <FormItem key={option} className="flex items-center space-x-3 space-y-0">
-                                                                    <FormControl>
-                                                                        <RadioGroupItem value={option} id={`api-${option}`} />
-                                                                    </FormControl>
-                                                                    <FormLabel htmlFor={`api-${option}`} className="font-normal cursor-pointer">{option}</FormLabel>
-                                                                </FormItem>
-                                                            ))}
-                                                        </RadioGroup>
-                                                    </FormControl>
-                                                    <FormMessage />
-                                                </FormItem>
-                                        )}/>
-                                        <FormField
-                                            control={form.control}
-                                            name="uiFramework"
-                                            render={({ field }) => (
-                                                <FormItem className="space-y-3">
-                                                    <FormLabel>UI Framework</FormLabel>
-                                                    <FormDescription>The driver for your user interface.</FormDescription>
-                                                    <FormControl>
-                                                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
-                                                            {projectConfigSchema.shape.uiFramework._def.innerType.options.map((option: string) => (
-                                                                <FormItem key={option} className="flex items-center space-x-3 space-y-0">
-                                                                     <FormControl>
-                                                                        <RadioGroupItem value={option} id={`ui-${option}`} />
-                                                                    </FormControl>
-                                                                    <FormLabel htmlFor={`ui-${option}`} className="font-normal cursor-pointer">{option}</FormLabel>
-                                                                </FormItem>
-                                                            ))}
-                                                        </RadioGroup>
-                                                    </FormControl>
-                                                    <FormMessage />
-                                                </FormItem>
-                                        )}/>
+                                        <FormField control={form.control} name="apiFramework" render={({ field }) => ( <FormItem className="space-y-3"> <FormLabel>API Framework</FormLabel> <FormDescription>The driver for your API.</FormDescription> <FormControl> <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1"> {projectConfigSchema.shape.apiFramework._def.innerType.options.map((option: string) => ( <FormItem key={option} className="flex items-center space-x-3 space-y-0"> <FormControl> <RadioGroupItem value={option} id={`api-${option}`} /> </FormControl> <FormLabel htmlFor={`api-${option}`} className="font-normal cursor-pointer">{option}</FormLabel> </FormItem> ))} </RadioGroup> </FormControl> <FormMessage /> </FormItem> )}/>
+                                        <FormField control={form.control} name="uiFramework" render={({ field }) => ( <FormItem className="space-y-3"> <FormLabel>UI Framework</FormLabel> <FormDescription>The driver for your user interface.</FormDescription> <FormControl> <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1"> {projectConfigSchema.shape.uiFramework._def.innerType.options.map((option: string) => ( <FormItem key={option} className="flex items-center space-x-3 space-y-0"> <FormControl> <RadioGroupItem value={option} id={`ui-${option}`} /> </FormControl> <FormLabel htmlFor={`ui-${option}`} className="font-normal cursor-pointer">{option}</FormLabel> </FormItem> ))} </RadioGroup> </FormControl> <FormMessage /> </FormItem> )}/>
                                     </div>
                                 )}
-                                {step === 4 && (
+                                {activeStepDefinition.id === 'data_messaging_adapters' && (
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                        <FormField
-                                            control={form.control}
-                                            name="persistenceAdapter"
-                                            render={({ field }) => (
-                                                <FormItem className="space-y-3">
-                                                    <FormLabel>Persistence</FormLabel>
-                                                    <FormDescription>The ORM or query builder for data access.</FormDescription>
-                                                    <FormControl>
-                                                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
-                                                            {projectConfigSchema.shape.persistenceAdapter._def.innerType.options.map((option: string) => (
-                                                                <FormItem key={option} className="flex items-center space-x-3 space-y-0">
-                                                                    <FormControl>
-                                                                        <RadioGroupItem value={option} id={`persistence-${option}`} />
-                                                                    </FormControl>
-                                                                    <FormLabel htmlFor={`persistence-${option}`} className="font-normal cursor-pointer">{option}</FormLabel>
-                                                                </FormItem>
-                                                            ))}
-                                                        </RadioGroup>
-                                                    </FormControl>
-                                                    <FormMessage />
-                                                </FormItem>
-                                        )}/>
-                                        <FormField
-                                            control={form.control}
-                                            name="messagingAdapter"
-                                            render={({ field }) => (
-                                                <FormItem className="space-y-3">
-                                                    <FormLabel>Messaging / Queue</FormLabel>
-                                                    <FormDescription>The library for managing background jobs.</FormDescription>
-                                                    <FormControl>
-                                                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
-                                                            {projectConfigSchema.shape.messagingAdapter._def.innerType.options.map((option: string) => (
-                                                                <FormItem key={option} className="flex items-center space-x-3 space-y-0">
-                                                                    <FormControl>
-                                                                        <RadioGroupItem value={option} id={`messaging-${option}`} />
-                                                                    </FormControl>
-                                                                    <FormLabel htmlFor={`messaging-${option}`} className="font-normal cursor-pointer">{option}</FormLabel>
-                                                                </FormItem>
-                                                            ))}
-                                                        </RadioGroup>
-                                                    </FormControl>
-                                                    <FormMessage />
-                                                </FormItem>
-                                        )}/>
+                                        <FormField control={form.control} name="persistenceAdapter" render={({ field }) => ( <FormItem className="space-y-3"> <FormLabel>Persistence</FormLabel> <FormDescription>The ORM or query builder for data access.</FormDescription> <FormControl> <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1"> {projectConfigSchema.shape.persistenceAdapter._def.innerType.options.map((option: string) => ( <FormItem key={option} className="flex items-center space-x-3 space-y-0"> <FormControl> <RadioGroupItem value={option} id={`persistence-${option}`} /> </FormControl> <FormLabel htmlFor={`persistence-${option}`} className="font-normal cursor-pointer">{option}</FormLabel> </FormItem> ))} </RadioGroup> </FormControl> <FormMessage /> </FormItem> )}/>
+                                        <FormField control={form.control} name="messagingAdapter" render={({ field }) => ( <FormItem className="space-y-3"> <FormLabel>Messaging / Queue</FormLabel> <FormDescription>The library for managing background jobs.</FormDescription> <FormControl> <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1"> {projectConfigSchema.shape.messagingAdapter._def.innerType.options.map((option: string) => ( <FormItem key={option} className="flex items-center space-x-3 space-y-0"> <FormControl> <RadioGroupItem value={option} id={`messaging-${option}`} /> </FormControl> <FormLabel htmlFor={`messaging-${option}`} className="font-normal cursor-pointer">{option}</FormLabel> </FormItem> ))} </RadioGroup> </FormControl> <FormMessage /> </FormItem> )}/>
                                     </div>
                                 )}
-                                {step === 5 && (
+                                {activeStepDefinition.id === 'observability_adapter' && (
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                    <FormField
-                                            control={form.control}
-                                            name="telemetryProvider"
-                                            render={({ field }) => (
-                                                <FormItem className="space-y-3">
-                                                    <FormLabel>Telemetry</FormLabel>
-                                                    <FormDescription>The tool for logging and tracing.</FormDescription>
-                                                    <FormControl>
-                                                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
-                                                            {projectConfigSchema.shape.telemetryProvider._def.innerType.options.map((option: string) => (
-                                                                <FormItem key={option} className="flex items-center space-x-3 space-y-0">
-                                                                    <FormControl>
-                                                                        <RadioGroupItem value={option} id={`telemetry-${option}`} />
-                                                                    </FormControl>
-                                                                    <FormLabel htmlFor={`telemetry-${option}`} className="font-normal cursor-pointer">{option}</FormLabel>
-                                                                </FormItem>
-                                                            ))}
-                                                        </RadioGroup>
-                                                    </FormControl>
-                                                    <FormMessage />
-                                                </FormItem>
-                                        )}/>
+                                    <FormField control={form.control} name="telemetryProvider" render={({ field }) => ( <FormItem className="space-y-3"> <FormLabel>Telemetry</FormLabel> <FormDescription>The tool for logging and tracing.</FormDescription> <FormControl> <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1"> {projectConfigSchema.shape.telemetryProvider._def.innerType.options.map((option: string) => ( <FormItem key={option} className="flex items-center space-x-3 space-y-0"> <FormControl> <RadioGroupItem value={option} id={`telemetry-${option}`} /> </FormControl> <FormLabel htmlFor={`telemetry-${option}`} className="font-normal cursor-pointer">{option}</FormLabel> </FormItem> ))} </RadioGroup> </FormControl> <FormMessage /> </FormItem> )}/>
                                     </div>
                                 )}
                             </div>
                             <div className="flex justify-between items-center p-4 bg-slate-50 border-t">
                                 <div className="flex space-x-2 items-center">
-                                    {wizardSteps.map((_, i) => (
-                                        <span key={i} className={`w-2 h-2 rounded-full ${i === step ? 'bg-primary' : 'bg-muted'}`} />
+                                    {visibleSteps.map((_, i) => (
+                                        <span key={i} className={`w-2 h-2 rounded-full ${i === currentStepIndex ? 'bg-primary' : 'bg-muted'}`} />
                                     ))}
                                 </div>
                                 <div className="flex gap-2">
-                                    {step > 0 && (
+                                    {currentStepIndex > 0 && (
                                         <Button type="button" variant="outline" onClick={goToPrevStep}>
                                             Back
                                         </Button>
                                     )}
-                                    {step < wizardSteps.length - 1 ? (
-                                        <Button type="button" onClick={goToNextStep}>
-                                            Next
-                                        </Button>
-                                    ) : (
-                                        <Button type="submit">
-                                            {projectId ? "Update Project" : "Generate Project"}
-                                        </Button>
-                                    )}
+                                    <Button type="button" onClick={goToNextStep}>
+                                        {isLastStep ? (projectId ? "Update Project" : "Generate Project") : "Next"}
+                                    </Button>
                                 </div>
                             </div>
                         </div>
@@ -462,3 +468,5 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
+
+    
