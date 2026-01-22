@@ -124,7 +124,7 @@ export function ArchitectureGraph({ config }: ArchitectureGraphProps) {
   ]
 
   return (
-    <div className="bg-[#111827] text-gray-300 p-4 md:p-8 w-full min-h-full font-sans overflow-auto">
+    <div className="bg-[#111827] text-gray-300 p-4 md:p-8 w-full min-h-full font-sans">
       <div className="text-center mb-12">
         <h2 className="text-3xl font-bold font-headline text-white">Hexagonal Architecture: <span className="text-purple-400">{rootName}</span></h2>
       </div>

@@ -134,7 +134,7 @@ const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleRes
         </div>
       </div>
 
-      <Tabs defaultValue="files" className="w-full flex-1 flex flex-col">
+      <Tabs defaultValue="files" className="w-full flex-1 flex flex-col min-h-0">
           <div className="p-2 border-b">
               <TabsList className="grid w-full grid-cols-2 max-w-lg mx-auto">
                   <TabsTrigger value="files"><FileCode2 />File Explorer</TabsTrigger>
