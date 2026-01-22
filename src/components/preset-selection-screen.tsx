@@ -231,28 +231,6 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     const withLlm = form.watch("withLlm");
     const withBlockchain = form.watch("withBlockchain");
 
-    useEffect(() => {
-        if (initialConfig) return; 
-
-        const defaults = projectConfigSchema.parse({});
-        let useCases = new Set(defaults.useCases.split(',').map(s => s.trim()).filter(Boolean));
-        let externalApis = new Set((defaults.externalApiPorts || '').split(',').map(s => s.trim()).filter(Boolean));
-
-        if (withLlm) {
-            useCases.add('OrchestrateLlm');
-            externalApis.add('LlmProvider');
-        }
-
-        if (withBlockchain) {
-            useCases.add('ReadContractState').add('SubmitTransaction');
-            externalApis.add('ChainReader').add('ChainWriter');
-        }
-        
-        form.setValue("useCases", Array.from(useCases).join(', '));
-        form.setValue("externalApiPorts", Array.from(externalApis).join(', '));
-
-    }, [withLlm, withBlockchain, form, initialConfig]);
-    
     const handleEditProject = (project: SavedProject) => {
         handleEdit(project);
         form.reset({
@@ -260,6 +238,14 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
           ...project.config,
         });
         setCurrentStepIndex(0);
+        setWizardView('steps');
+    }
+
+    const handleBackToWizard = () => {
+        if (initialConfig) {
+            form.reset(projectConfigSchema.parse({}));
+        }
+        onGoToNew();
         setWizardView('steps');
     }
       
@@ -289,7 +275,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     };
 
     return (
-        <div className="w-full max-w-5xl mx-auto space-y-8">
+        <div className="w-full max-w-5xl mx-auto space-y-8 transition-all duration-300">
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)}>
                     <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[600px] border-0">
@@ -541,13 +527,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                     </>
                                 ) : (
                                     <div className="w-full flex justify-end">
-                                        <Button type="button" size="lg" onClick={() => {
-                                            if (initialConfig) {
-                                                form.reset(projectConfigSchema.parse({}));
-                                            }
-                                            onGoToNew();
-                                            setWizardView('steps');
-                                        }}>
+                                        <Button type="button" size="lg" onClick={handleBackToWizard}>
                                             Back
                                         </Button>
                                     </div>

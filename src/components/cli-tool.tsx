@@ -35,6 +35,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArchitectureGraph } from "@/components/architecture-graph";
 import { PresetSelectionScreen } from "@/components/preset-selection-screen";
+import { cn } from "@/lib/utils";
 
 
 export type SavedProject = {
@@ -62,7 +63,7 @@ const generationSteps = [
 
 
 const GeneratingState = ({ progress, currentStep }: { progress: number; currentStep: string }) => (
-  <div className="flex items-center justify-center h-full">
+  <div className="flex items-center justify-center">
     <Card className="overflow-hidden w-full max-w-lg">
       <CardHeader>
         <div className="flex items-center justify-center space-x-4">
@@ -324,7 +325,10 @@ export function CliTool() {
   };
 
   return (
-    <section className="w-full h-full flex flex-col p-4 sm:p-6 md:p-8">
+    <section className={cn(
+      "w-full h-full flex p-4 sm:p-6 md:p-8 transition-all duration-300",
+      isGenerated ? "flex-col" : "items-center justify-center"
+    )}>
       {!isGenerated && !isGenerating && (
         <PresetSelectionScreen
           onGenerate={handleGenerate}
