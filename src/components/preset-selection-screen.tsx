@@ -239,11 +239,11 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     }
     
     const handleBackFromPrevious = () => {
+        onGoToNew();
+        setWizardView('steps');
         if (initialConfig) {
-             onGoToNew();
              form.reset(projectConfigSchema.parse({}));
         }
-        setWizardView('steps');
     }
 
     const withLlm = form.watch("withLlm");
@@ -280,24 +280,20 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                     <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[800px] border-0">
                         <HexRocketIllustration />
                         <div className="w-full md:w-2/3 flex flex-col relative">
-                            <div className='p-8 pb-0 flex flex-col'>
-                                <div className="flex items-center gap-3">
-                                    <h2 className="text-2xl font-light text-foreground">
-                                        {wizardView === 'steps' && activeStepDefinition
-                                            ? activeStepDefinition.title
-                                            : 'Previously Generated Projects'}
-                                    </h2>
-                                    {wizardView === 'steps' && projectId && <Badge variant="outline" className="font-normal bg-accent/10 text-accent border-accent/20">Editing</Badge>}
-                                </div>
-                                <p className="text-muted-foreground font-light mt-2 mb-6">
-                                    {wizardView === 'steps' && activeStepDefinition
-                                        ? activeStepDefinition.description
-                                        : 'View, edit, or delete your past configurations.'}
-                                </p>
-                            </div>
-
                             {wizardView === 'steps' ? (
-                                <div className={cn("flex-1 p-8 pt-0 flex flex-col min-h-[300px]")}>
+                                <>
+                                <div className='p-8 pb-0 flex flex-col'>
+                                    <div className="flex items-center gap-3">
+                                        <h2 className="text-2xl font-light text-foreground">
+                                            {activeStepDefinition.title}
+                                        </h2>
+                                        {projectId && <Badge variant="outline" className="font-normal bg-accent/10 text-accent border-accent/20">Editing</Badge>}
+                                    </div>
+                                    <p className="text-muted-foreground font-light mt-2 mb-6">
+                                        {activeStepDefinition.description}
+                                    </p>
+                                </div>
+                                <div className={cn("flex-1 px-4 flex flex-col min-h-[300px]")}>
                                     <div className="space-y-4 overflow-y-auto px-4">
                                         {activeStepDefinition.id === 'project_type' && (
                                             <div className="space-y-4">
@@ -446,9 +442,13 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                         )}
                                     </div>
                                 </div>
-
+                                </>
                             ) : (
                                 <div className="flex-1 flex flex-col overflow-hidden">
+                                     <div className='p-8 pb-0 flex flex-col'>
+                                        <h2 className="text-2xl font-light text-foreground">Previously Generated Projects</h2>
+                                        <p className="text-muted-foreground font-light mt-2 mb-6">View, edit, or delete your past configurations.</p>
+                                     </div>
                                      <div className="flex-1 px-8 space-y-4 overflow-y-auto">
                                         {savedProjects.map((saved) => (
                                             <div key={saved.id} className="flex items-center justify-between rounded-lg border bg-card p-4">
@@ -506,20 +506,23 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
 
                                         <div className="flex items-center gap-2">
                                             {initialConfig && (
-                                                <Button type="button" variant="secondary" size="lg" onClick={() => setWizardView('previous_projects')}>
+                                                <Button type="button" variant="secondary" size="lg" onClick={() => {
+                                                    setWizardView('previous_projects');
+                                                    setCurrentStepIndex(0);
+                                                }}>
                                                     Cancel
-                                                </Button>
-                                            )}
-                                            
-                                            {currentStepIndex === 0 && !initialConfig && isClient && savedProjects.length > 0 && (
-                                                <Button type="button" size="lg" variant="outline" className="bg-accent/10 hover:bg-accent/20 border-accent/20 text-accent hover:text-accent" onClick={() => setWizardView('previous_projects')}>
-                                                    Previous Projects
                                                 </Button>
                                             )}
                                             
                                             {currentStepIndex > 0 && (
                                                 <Button type="button" variant="secondary" onClick={goToPrevStep} size="lg">
                                                     Back
+                                                </Button>
+                                            )}
+                                            
+                                            {currentStepIndex === 0 && !initialConfig && isClient && savedProjects.length > 0 && (
+                                                <Button type="button" size="lg" variant="outline" className="bg-accent/10 hover:bg-accent/20 border-accent/20 text-accent hover:text-accent" onClick={() => setWizardView('previous_projects')}>
+                                                    Previous Projects
                                                 </Button>
                                             )}
 
