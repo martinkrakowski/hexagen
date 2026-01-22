@@ -50,12 +50,12 @@ const projectConfigSchema = z.object({
   withBlockchain: z.boolean().default(false),
   llmProviders: z.array(z.string()).default([]),
   blockchainNetworks: z.array(z.string()).default([]),
-  rootName: z.string().min(2, { message: "Project name must be at least 2 characters." }).default("zen-task-manager"),
-  workspaceScope: z.string().min(2, { message: "Organization scope must be at least 2 characters." }).default("zentask"),
-  contextName: z.string().min(2, { message: "Context name must be at least 2 characters." }).default("task-management"),
-  entities: z.string().min(2, { message: "Please define at least one entity." }).default("Task, Category, User, Tag"),
-  useCases: z.string().min(2, { message: "Please define at least one use case." }).default("CreateTask, UpdateTaskStatus, GetUserTasks, DeleteTask"),
-  externalApiPorts: z.string().optional().default("GoogleCalendar, Slack"),
+  rootName: z.string().min(2, { message: "Project name must be at least 2 characters." }),
+  workspaceScope: z.string().min(2, { message: "Organization scope must be at least 2 characters." }),
+  contextName: z.string().min(2, { message: "Context name must be at least 2 characters." }),
+  entities: z.string().min(2, { message: "Please define at least one entity." }),
+  useCases: z.string().min(2, { message: "Please define at least one use case." }),
+  externalApiPorts: z.string().optional().default(""),
   persistenceAdapter: z.enum(["Prisma", "TypeORM", "Mongoose", "Drizzle"]).default("Prisma"),
   messagingAdapter: z.enum(["BullMQ", "Temporal", "RabbitMQ"]).default("BullMQ"),
   telemetryProvider: z.enum(["OpenTelemetry", "Prometheus", "Winston"]).default("OpenTelemetry"),
@@ -64,6 +64,24 @@ const projectConfigSchema = z.object({
 });
 
 export type ProjectConfig = z.infer<typeof projectConfigSchema>;
+
+const emptyFormValues: ProjectConfig = {
+  withLlm: false,
+  withBlockchain: false,
+  llmProviders: [],
+  blockchainNetworks: [],
+  rootName: "",
+  workspaceScope: "",
+  contextName: "",
+  entities: "",
+  useCases: "",
+  externalApiPorts: "",
+  persistenceAdapter: "Prisma",
+  messagingAdapter: "BullMQ",
+  telemetryProvider: "OpenTelemetry",
+  apiFramework: "NestJS",
+  uiFramework: "Next.js",
+};
 
 const projectAddons = [
   {
@@ -233,9 +251,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     
     const form = useForm<ProjectConfig>({
         resolver: zodResolver(projectConfigSchema),
-        defaultValues: {
-          ...projectConfigSchema.parse({}),
-        },
+        defaultValues: emptyFormValues,
         mode: "onChange",
     });
     const { formState: { isDirty } } = form;
@@ -247,13 +263,13 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     useEffect(() => {
         if (initialConfig) {
             form.reset({
-                ...projectConfigSchema.parse({}),
+                ...emptyFormValues,
                 ...initialConfig,
             });
             setWizardView('steps');
             setCurrentStepIndex(0);
         }
-    }, [initialConfig, form]);
+    }, [initialConfig, form.reset]);
 
     const handleEditProject = (project: SavedProject) => {
         handleEdit(project);
@@ -263,7 +279,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         onGoToNew();
         setWizardView('steps');
         setCurrentStepIndex(0);
-        form.reset(projectConfigSchema.parse({}));
+        form.reset(emptyFormValues);
     }
 
     const handleCancelEdit = () => {
@@ -299,7 +315,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     };
 
     const handleConfirmReset = () => {
-        form.reset(projectConfigSchema.parse({}));
+        form.reset(emptyFormValues);
         setCurrentStepIndex(0);
         setShowResetConfirm(false);
     };
@@ -639,3 +655,4 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     
 
     
+
