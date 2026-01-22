@@ -241,7 +241,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     const handleBackFromPrevious = () => {
         onGoToNew();
         setWizardView('steps');
-        if (initialConfig) {
+        if (!initialConfig) {
              form.reset(projectConfigSchema.parse({}));
         }
     }
@@ -293,8 +293,8 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                         {activeStepDefinition.description}
                                     </p>
                                 </div>
-                                <div className={cn("flex-1 px-4 flex flex-col min-h-[300px]")}>
-                                    <div className="space-y-4 overflow-y-auto px-4">
+                                <div className={cn("flex-1 flex flex-col min-h-[300px] overflow-hidden")}>
+                                    <div className="space-y-4 overflow-y-auto px-8">
                                         {activeStepDefinition.id === 'project_type' && (
                                             <div className="space-y-4">
                                               <label className={cn("flex items-start gap-4 p-4 rounded-lg border-2 border-accent bg-accent/10")}>
@@ -520,10 +520,31 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                 </Button>
                                             )}
                                             
-                                            {currentStepIndex === 0 && !initialConfig && isClient && savedProjects.length > 0 && (
-                                                <Button type="button" size="lg" variant="outline" className="bg-accent/10 hover:bg-accent/20 border-accent/20 text-accent hover:text-accent" onClick={() => setWizardView('previous_projects')}>
-                                                    Previous Projects
-                                                </Button>
+                                            {currentStepIndex === 0 && !initialConfig && isClient && (
+                                                <TooltipProvider>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            {/* The wrapper div is necessary for the tooltip to appear on a disabled button */}
+                                                            <div>
+                                                                <Button
+                                                                    type="button"
+                                                                    size="lg"
+                                                                    variant="outline"
+                                                                    className="bg-accent/10 hover:bg-accent/20 border-accent/20 text-accent hover:text-accent"
+                                                                    disabled={savedProjects.length === 0}
+                                                                    onClick={() => setWizardView('previous_projects')}
+                                                                >
+                                                                    Previous Projects
+                                                                </Button>
+                                                            </div>
+                                                        </TooltipTrigger>
+                                                        {savedProjects.length === 0 && (
+                                                            <TooltipContent>
+                                                                <p>No previously saved projects</p>
+                                                            </TooltipContent>
+                                                        )}
+                                                    </Tooltip>
+                                                </TooltipProvider>
                                             )}
 
                                             <Button type="button" size="lg" onClick={goToNextStep}>
@@ -546,5 +567,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
+
+    
 
     
