@@ -4,18 +4,12 @@
 import * as React from "react";
 import {
   FileCode2,
-  Rocket,
-  Wrench,
   Package,
   Terminal,
   Download,
   Home,
   FileText,
   Settings,
-  History,
-  Edit,
-  Trash2,
-  Eye,
   LayoutGrid,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,7 +22,7 @@ import { CodeViewer } from "@/components/code-viewer";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { ProjectWizard, type ProjectConfig } from "@/components/project-wizard";
+import type { ProjectConfig } from './preset-selection-screen';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -41,9 +35,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArchitectureGraph } from "@/components/architecture-graph";
+import { PresetSelectionScreen } from "@/components/preset-selection-screen";
 
 
-type SavedProject = {
+export type SavedProject = {
   id: string;
   name: string;
   config: ProjectConfig;
@@ -66,109 +61,24 @@ const generationSteps = [
   "Finalizing project structure...",
 ];
 
-const InitialState = ({ setIsWizardOpen, isClient, savedProjects, handleView, handleEdit, handleDelete }: {
-  setIsWizardOpen: (isOpen: boolean) => void;
-  isClient: boolean;
-  savedProjects: SavedProject[];
-  handleView: (project: SavedProject) => void;
-  handleEdit: (project: SavedProject) => void;
-  handleDelete: (project: SavedProject) => void;
-}) => (
-  <div className="space-y-8">
-    <Card className="overflow-hidden">
-      <CardContent className="p-8 md:p-12 text-center">
-        <div className="flex justify-center items-center mb-6">
-          <div className="relative">
-            <Rocket className="h-16 w-16 text-primary" />
-            <Wrench className="h-8 w-8 text-accent absolute -bottom-2 -right-2 transform rotate-12" />
-          </div>
-        </div>
-        <h2 className="text-2xl font-bold font-headline mb-2">Ready to build?</h2>
-        <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-          Click the button below to launch the wizard and configure your project structure.
-        </p>
-        <Button size="lg" onClick={() => setIsWizardOpen(true)}>
-          <Settings className="mr-2 h-5 w-5" />
-          Configure & Generate Project
-        </Button>
-      </CardContent>
-    </Card>
-
-    {isClient && savedProjects.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <History className="h-6 w-6" />
-              Previously Generated Projects
-            </CardTitle>
-            <CardDescription>
-              View, edit, or delete your past configurations.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {savedProjects.map((saved) => (
-                <div key={saved.id} className="flex items-center justify-between rounded-lg border p-4">
-                  <div>
-                    <p className="font-semibold">{saved.name}</p>
-                    <p className="text-sm text-muted-foreground">
-                      Created: {saved.createdAt}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button variant="ghost" size="icon" onClick={() => handleView(saved)}>
-                            <Eye className="h-5 w-5" />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent><p>View Project</p></TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button variant="ghost" size="icon" onClick={() => handleEdit(saved)}>
-                            <Edit className="h-5 w-5" />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent><p>Edit Config</p></TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button variant="destructive" size="icon" onClick={() => handleDelete(saved)}>
-                            <Trash2 className="h-5 w-5" />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent><p>Delete Project</p></TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-  </div>
-);
 
 const GeneratingState = ({ progress, currentStep }: { progress: number; currentStep: string }) => (
-  <Card className="overflow-hidden">
-    <CardContent className="p-8 md:p-12">
-      <div className="flex items-center justify-center space-x-4 mb-4">
-        <Terminal className="h-8 w-8 text-primary animate-pulse" />
-        <h2 className="text-2xl font-bold font-headline">Generating Project...</h2>
-      </div>
-      <Progress value={progress} className="w-full mb-2" />
-      <p className="text-center text-muted-foreground text-sm h-5">
-        {currentStep}
-      </p>
-    </CardContent>
-  </Card>
+  <div className="flex items-center justify-center h-full">
+    <Card className="overflow-hidden w-full max-w-lg">
+      <CardHeader>
+        <div className="flex items-center justify-center space-x-4">
+          <Terminal className="h-8 w-8 text-primary animate-pulse" />
+          <CardTitle>Generating Project...</CardTitle>
+        </div>
+      </CardHeader>
+      <CardContent className="p-8 md:p-12 pt-0">
+        <Progress value={progress} className="w-full mb-2" />
+        <p className="text-center text-muted-foreground text-sm h-5">
+          {currentStep}
+        </p>
+      </CardContent>
+    </Card>
+  </div>
 );
 
 const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleReset, setSelectedFile, selectedFile, activeConfig }: {
@@ -266,11 +176,10 @@ export function CliTool() {
   const [progress, setProgress] = React.useState(0);
   const [currentStep, setCurrentStep] = React.useState("");
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
-  const [isWizardOpen, setIsWizardOpen] = React.useState(false);
   const [project, setProject] = React.useState<Folder | null>(null);
   const [activeConfig, setActiveConfig] = React.useState<ProjectConfig | null>(null);
 
-  // New state for local storage feature
+  // State for local storage and editing feature
   const [savedProjects, setSavedProjects] = React.useState<SavedProject[]>([]);
   const [editingProject, setEditingProject] = React.useState<SavedProject | null>(null);
   const [deletingProject, setDeletingProject] = React.useState<SavedProject | null>(null);
@@ -302,9 +211,8 @@ export function CliTool() {
     setProject(generatedProject);
     setActiveConfig(config);
     
-    setIsWizardOpen(false);
-    setIsGenerating(true);
     setEditingProject(null);
+    setIsGenerating(true);
 
     let step = 0;
     const interval = setInterval(() => {
@@ -387,6 +295,7 @@ export function CliTool() {
     setSelectedFile(null);
     setProject(null);
     setActiveConfig(null);
+    setEditingProject(null);
   };
   
   const handleView = (project: SavedProject) => {
@@ -395,7 +304,8 @@ export function CliTool() {
   
   const handleEdit = (project: SavedProject) => {
     setEditingProject(project);
-    setIsWizardOpen(true);
+    setIsGenerated(false);
+    setIsGenerating(false);
   };
 
   const handleDelete = (project: SavedProject) => {
@@ -411,10 +321,12 @@ export function CliTool() {
   };
 
   return (
-    <section className="w-full h-full">
+    <section className="w-full h-full overflow-y-auto p-4 sm:p-6 md:p-8">
       {!isGenerated && !isGenerating && (
-        <InitialState
-          setIsWizardOpen={setIsWizardOpen}
+        <PresetSelectionScreen
+          onGenerate={handleGenerate}
+          initialConfig={editingProject?.config}
+          projectId={editingProject?.id}
           isClient={isClient}
           savedProjects={savedProjects}
           handleView={handleView}
@@ -436,18 +348,6 @@ export function CliTool() {
           activeConfig={activeConfig}
         />
       )}
-      <ProjectWizard
-        isOpen={isWizardOpen}
-        onOpenChange={(open) => {
-          if (!open) {
-            setEditingProject(null);
-          }
-          setIsWizardOpen(open);
-        }}
-        onGenerate={handleGenerate}
-        initialConfig={editingProject?.config}
-        projectId={editingProject?.id}
-      />
       <AlertDialog open={!!deletingProject} onOpenChange={() => setDeletingProject(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -465,3 +365,5 @@ export function CliTool() {
     </section>
   );
 }
+
+    

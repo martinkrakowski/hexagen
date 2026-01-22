@@ -1,5 +1,5 @@
 import type { ProjectConfig } from '@/components/project-wizard';
-import { persistenceAdapterMap, messagingAdapterMap, telemetryProviderMap } from '@/lib/adapters';
+import { persistenceAdapterMap, messagingAdapterMap, telemetryProviderMap, externalApiAdapterMap } from '@/lib/adapters';
 import type { Naming, Folder } from '../types';
 import { folder, json, basePkg, tsconfig } from '../utils/structure';
 import { f } from '../utils/structure';
@@ -84,21 +84,25 @@ export const generateAdapterPackages = (config: ProjectConfig, n: Naming): Folde
   );
 
   // External API packages
-  const externalPkgs = externalApiNames.map(name =>
-    folder(
+  const externalPkgs = externalApiNames.map(name => {
+    const adapterInfo = externalApiAdapterMap[name] || {};
+    const deps = adapterInfo.deps || {};
+    const devDeps = adapterInfo.devDeps || {};
+
+    return folder(
       `adapters-${n.kebab(name)}`,
       folder(
         'src',
         f('index.ts', `export * from './${n.kebab(name)}.adapter';`),
         f(
           `${n.kebab(name)}.adapter.ts`,
-          `import type { I${n.pascal(name)}Port } from '${n.corePkg()}/application';\n\nexport class ${n.pascal(name)}Adapter implements I${n.pascal(name)}Port {\n  // TODO: implement adapter methods\n}\n`
+          `import type { I${n.pascal(name)}Port } from '${n.corePkg()}/application';\n\nexport class ${n.pascal(name)}Adapter implements I${n.pascal(name)}Port {\n  // TODO: implement adapter methods for ${name}\n}\n`
         )
       ),
-      json('package.json', basePkg(n.adapter(name), { [n.corePkg()]: 'workspace:*' })),
+      json('package.json', basePkg(n.adapter(name), { [n.corePkg()]: 'workspace:*', ...deps }, devDeps)),
       json('tsconfig.json', tsconfig(coreRef))
     )
-  );
+  });
 
   return [persistencePkg, messagingPkg, telemetryPkg, ...externalPkgs];
 };

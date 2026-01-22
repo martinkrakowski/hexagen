@@ -28,7 +28,7 @@ export const CodeViewer: React.FC<CodeViewerProps> = ({ file }) => {
     }
   }, [hasCopied]);
 
-  const onCopy = () => {
+  const onCopy = async () => {
     const showSuccessToast = () => {
       setHasCopied(true);
       toast({
@@ -48,7 +48,11 @@ export const CodeViewer: React.FC<CodeViewerProps> = ({ file }) => {
       });
     };
 
-    const fallbackCopy = () => {
+    try {
+      await navigator.clipboard.writeText(file.content);
+      showSuccessToast();
+    } catch (err) {
+      console.warn("Clipboard API failed, falling back to legacy method.", err);
       const textArea = document.createElement("textarea");
       textArea.value = file.content;
       
@@ -68,20 +72,11 @@ export const CodeViewer: React.FC<CodeViewerProps> = ({ file }) => {
         } else {
           showFailureToast();
         }
-      } catch (err) {
-        showFailureToast(err);
+      } catch (fallbackErr) {
+        showFailureToast(fallbackErr);
       }
       
       document.body.removeChild(textArea);
-    };
-
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(file.content).then(showSuccessToast, (err) => {
-        // If the modern API fails (e.g. due to permissions), try the fallback.
-        fallbackCopy();
-      });
-    } else {
-      fallbackCopy();
     }
   };
 
