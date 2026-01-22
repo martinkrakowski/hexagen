@@ -9,8 +9,8 @@ import {
   Download,
   Home,
   FileText,
-  Settings,
   LayoutGrid,
+  Wand2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,6 +36,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArchitectureGraph } from "@/components/architecture-graph";
 import { PresetSelectionScreen } from "@/components/preset-selection-screen";
+import { AiAssistant } from "@/components/ai-assistant";
 
 
 export type SavedProject = {
@@ -137,9 +138,10 @@ const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleRes
 
       <Tabs defaultValue="files" className="w-full flex-1 flex flex-col">
           <div className="p-2 border-b">
-              <TabsList className="grid w-full grid-cols-2 max-w-lg mx-auto">
+              <TabsList className="grid w-full grid-cols-3 max-w-lg mx-auto">
                   <TabsTrigger value="files"><FileCode2 />File Explorer</TabsTrigger>
                   <TabsTrigger value="graph"><LayoutGrid />Architecture Graph</TabsTrigger>
+                  <TabsTrigger value="ai"><Wand2 />AI Assistant</TabsTrigger>
               </TabsList>
           </div>
 
@@ -165,6 +167,9 @@ const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleRes
           </TabsContent>
           <TabsContent value="graph" className="overflow-auto data-[state=active]:flex-1">
               {activeConfig && <ArchitectureGraph config={activeConfig} />}
+          </TabsContent>
+          <TabsContent value="ai" className="overflow-auto data-[state=active]:flex-1">
+              <AiAssistant />
           </TabsContent>
       </Tabs>
   </Card>
@@ -365,5 +370,3 @@ export function CliTool() {
     </section>
   );
 }
-
-    
