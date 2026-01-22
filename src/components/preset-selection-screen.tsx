@@ -251,9 +251,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         onGoToNew();
         setWizardView('steps');
         setCurrentStepIndex(0);
-        if (!initialConfig) {
-             form.reset(projectConfigSchema.parse({}));
-        }
+        form.reset(projectConfigSchema.parse({}));
     }
 
     const withLlm = form.watch("withLlm");
@@ -543,7 +541,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                 </Button>
                                             )}
                                             
-                                            {currentStepIndex === 0 && !initialConfig && isClient && (
+                                            {currentStepIndex === 0 && !initialConfig && (
                                                 <TooltipProvider>
                                                     <Tooltip>
                                                         <TooltipTrigger asChild>
@@ -554,14 +552,14 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                                     size="lg"
                                                                     variant="outline"
                                                                     className="bg-accent/10 hover:bg-accent/20 border-accent/20 text-accent hover:text-accent"
-                                                                    disabled={savedProjects.length === 0}
+                                                                    disabled={!isClient || savedProjects.length === 0}
                                                                     onClick={() => setWizardView('previous_projects')}
                                                                 >
                                                                     Previous Projects
                                                                 </Button>
                                                             </div>
                                                         </TooltipTrigger>
-                                                        {savedProjects.length === 0 && (
+                                                        {(!isClient || savedProjects.length === 0) && (
                                                             <TooltipContent>
                                                                 <p>No previously saved projects</p>
                                                             </TooltipContent>
@@ -590,10 +588,3 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
-
-    
-
-    
-
-    
-
