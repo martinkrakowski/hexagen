@@ -31,6 +31,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import Image from 'next/image';
 
 
 const projectConfigSchema = z.object({
@@ -153,14 +154,13 @@ const wizardSteps = [
 
 const HexRocketIllustration = () => (
     <div className="hidden md:flex md:w-1/3 bg-gray-50 items-center justify-center p-8 border-r border-gray-100">
-        <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="text-primary opacity-80 -rotate-45">
-            <path d="M12,22a10,10,0,0,0,8.66-5H3.34A10,10,0,0,0,12,22Z"/>
-            <path d="M12,2a10,10,0,0,1,8.66,5H3.34A10,10,0,0,1,12,2Z"/>
-            <line x1="3.34" y1="7" x2="20.66" y2="7"/>
-            <line x1="3.34" y1="17" x2="20.66" y2="17"/>
-            <path d="M15.34,12l-6.68,3.8V8.2Z"/>
-            <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.54.96-1.64.96-2.52s-.25-1.98-.96-2.52c-1.5-1.26-2-5-2-5s3.74.5 5 2c.71.54.96 1.64.96-2.52s-.25-1.98-.96-2.52z" transform="translate(14, -8) scale(0.6) rotate(45)"/>
-        </svg>
+        <Image
+            src="https://bd449392-d8ac-45c7-94f6-80714184053a-00-35rqfdtmrndqs.picard.replit.dev/@fs/home/runner/workspace/attached_assets/generated_images/ubuntu_installer_style_rocket_illustration.png"
+            alt="HexaGen Rocket Illustration"
+            width={280}
+            height={280}
+            className="mix-blend-multiply opacity-90"
+        />
     </div>
 );
 
@@ -302,13 +302,13 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                             <div className="p-8 pt-6 flex-1 overflow-y-auto">
                                 {activeStepDefinition.id === 'project_type' && (
                                     <div className="space-y-4">
-                                      <div className={cn("flex items-start gap-4 p-4 rounded-lg border-2 border-accent bg-accent/10")}>
+                                      <label className={cn("flex items-start gap-4 p-4 rounded-lg border-2 border-accent bg-accent/10")}>
                                           <Checkbox checked disabled className="mt-1 opacity-50" />
                                           <div className="grid gap-1.5 font-normal leading-normal flex-1">
                                             <div className="font-medium">All-purpose Hexagonal Project</div>
                                             <div className="text-sm text-muted-foreground font-light leading-relaxed">A general setup for any TypeScript app, with core adapters like Prisma and NestJS.</div>
                                           </div>
-                                      </div>
+                                      </label>
 
                                       {projectAddons.map(item => (
                                         <FormField
@@ -522,4 +522,3 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
-

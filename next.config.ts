@@ -28,6 +28,12 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'bd449392-d8ac-45c7-94f6-80714184053a-00-35rqfdtmrndqs.picard.replit.dev',
+        port: '',
+        pathname: '/**',
+      },
     ],
   },
 };
