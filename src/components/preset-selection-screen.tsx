@@ -287,14 +287,14 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                         <h2 className="text-2xl font-light text-foreground">
                                             {activeStepDefinition.title}
                                         </h2>
-                                        {projectId && <Badge variant="outline" className="font-normal bg-accent/10 text-accent border-accent/20">Editing</Badge>}
+                                        {projectId && <Badge variant="outline" className="font-normal bg-accent/10 text-accent-foreground border-accent/20">Editing</Badge>}
                                     </div>
                                     <p className="text-muted-foreground font-light mt-2 mb-6">
                                         {activeStepDefinition.description}
                                     </p>
                                 </div>
                                 <div className={cn("flex-1 flex flex-col min-h-[300px] overflow-hidden")}>
-                                    <div className="space-y-4 overflow-y-auto px-8">
+                                    <div className="space-y-4 overflow-y-auto px-8 py-2">
                                         {activeStepDefinition.id === 'project_type' && (
                                             <div className="space-y-4">
                                               <label className={cn("flex items-start gap-4 p-4 rounded-lg border-2 border-accent bg-accent/10")}>
@@ -462,7 +462,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                 <TooltipProvider>
                                                 <Tooltip>
                                                     <TooltipTrigger asChild>
-                                                    <Button variant="ghost" size="icon" onClick={() => handleView(saved)}>
+                                                    <Button type="button" variant="ghost" size="icon" onClick={() => handleView(saved)}>
                                                         <Eye className="h-5 w-5" />
                                                     </Button>
                                                     </TooltipTrigger>
@@ -472,7 +472,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                 <TooltipProvider>
                                                 <Tooltip>
                                                     <TooltipTrigger asChild>
-                                                    <Button variant="ghost" size="icon" onClick={() => handleEditProject(saved)}>
+                                                    <Button type="button" variant="ghost" size="icon" onClick={() => handleEditProject(saved)}>
                                                         <Edit className="h-5 w-5" />
                                                     </Button>
                                                     </TooltipTrigger>
@@ -482,7 +482,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                 <TooltipProvider>
                                                 <Tooltip>
                                                     <TooltipTrigger asChild>
-                                                    <Button variant="destructive" size="icon" onClick={() => handleDelete(saved)}>
+                                                    <Button type="button" variant="destructive" size="icon" onClick={() => handleDelete(saved)}>
                                                         <Trash2 className="h-5 w-5" />
                                                     </Button>
                                                     </TooltipTrigger>
