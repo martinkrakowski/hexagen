@@ -170,16 +170,18 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
 
         const defaults = projectConfigSchema.parse({});
         let useCases = new Set(defaults.useCases.split(',').map(s => s.trim()).filter(Boolean));
-        let externalApis = new Set(defaults.externalApiPorts.split(',').map(s => s.trim()).filter(Boolean));
+        let externalApis = new Set((defaults.externalApiPorts || '').split(',').map(s => s.trim()).filter(Boolean));
 
         if (withLlm) {
             useCases.add('OrchestrateLlm');
-            externalApis.add('LlmProvider').add('OpenAi').add('Anthropic').add('Grok');
+            externalApis.add('LlmProvider');
+            llmProviderOptions.forEach(p => externalApis.add(p));
         }
 
         if (withBlockchain) {
             useCases.add('ReadContractState').add('SubmitTransaction');
-            externalApis.add('ChainReader').add('ChainWriter').add('Ethereum').add('Solana');
+            externalApis.add('ChainReader').add('ChainWriter');
+            blockchainNetworkOptions.forEach(p => externalApis.add(p));
         }
         
         form.setValue("useCases", Array.from(useCases).join(', '));
@@ -468,5 +470,3 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
-
-    
