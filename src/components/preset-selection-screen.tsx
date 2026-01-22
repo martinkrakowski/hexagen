@@ -28,6 +28,16 @@ import {
   FormMessage,
   useFormField,
 } from "@/components/ui/form";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -219,6 +229,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
 }) => {
     const [currentStepIndex, setCurrentStepIndex] = React.useState(0);
     const [wizardView, setWizardView] = React.useState<'steps' | 'previous_projects'>('steps');
+    const [showResetConfirm, setShowResetConfirm] = React.useState(false);
     
     const form = useForm<ProjectConfig>({
         resolver: zodResolver(projectConfigSchema),
@@ -280,6 +291,12 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
 
     const goToPrevStep = () => {
         setCurrentStepIndex((prev) => Math.max(prev - 1, 0));
+    };
+
+    const handleConfirmReset = () => {
+        form.reset(projectConfigSchema.parse({}));
+        setCurrentStepIndex(0);
+        setShowResetConfirm(false);
     };
 
     return (
@@ -528,11 +545,8 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                 <Button 
                                                     type="button" 
                                                     variant="ghost"
-                                                    className="ml-6 text-muted-foreground hover:text-foreground" 
-                                                    onClick={() => {
-                                                        form.reset(projectConfigSchema.parse({}));
-                                                        setCurrentStepIndex(0);
-                                                    }}
+                                                    className="ml-6 text-muted-foreground hover:bg-transparent hover:text-foreground" 
+                                                    onClick={() => setShowResetConfirm(true)}
                                                 >
                                                     <RotateCcw />
                                                     Reset
@@ -600,6 +614,22 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                     </Card>
                 </form>
             </Form>
+            <AlertDialog open={showResetConfirm} onOpenChange={setShowResetConfirm}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Reset Configuration?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This will discard all your current selections and return you to the first step. This action cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleConfirmReset}>Reset</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 }
+
+    

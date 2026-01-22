@@ -345,38 +345,41 @@ export function CliTool() {
   };
 
   return (
-    <section className={cn(
-      "w-full h-full flex p-4 sm:p-6 md:p-8 transition-all duration-300",
-      !isGenerated && !isGenerating && "items-center justify-center",
-       isGenerating ? "items-center justify-center" : "flex-col"
-    )}>
-      {!isGenerated && !isGenerating && (
-        <PresetSelectionScreen
-          onGenerate={handleGenerate}
-          initialConfig={editingProject?.config}
-          projectId={editingProject?.id}
-          isClient={isClient}
-          savedProjects={savedProjects}
-          handleView={handleView}
-          handleEdit={handleEdit}
-          handleDelete={handleDelete}
-          onGoToNew={handleGoToNew}
-        />
-      )}
-      {isGenerating && (
-        <GeneratingState progress={progress} currentStep={currentStep} />
-      )}
-      {isGenerated && (
-        <GeneratedState
-          project={project}
-          handleDownloadYaml={handleDownloadYaml}
-          handleDownload={handleDownload}
-          handleReset={handleReset}
-          setSelectedFile={setSelectedFile}
-          selectedFile={selectedFile}
-          activeConfig={activeConfig}
-        />
-      )}
+    <>
+      <section className={cn(
+        "w-full h-full flex p-4 sm:p-6 md:p-8 transition-all duration-300",
+        !isGenerated && !isGenerating && "items-center justify-center",
+         isGenerating ? "items-center justify-center" : "flex-col"
+      )}>
+        {!isGenerated && !isGenerating && (
+          <PresetSelectionScreen
+            onGenerate={handleGenerate}
+            initialConfig={editingProject?.config}
+            projectId={editingProject?.id}
+            isClient={isClient}
+            savedProjects={savedProjects}
+            handleView={handleView}
+            handleEdit={handleEdit}
+            handleDelete={handleDelete}
+            onGoToNew={handleGoToNew}
+          />
+        )}
+        {isGenerating && (
+          <GeneratingState progress={progress} currentStep={currentStep} />
+        )}
+        {isGenerated && (
+          <GeneratedState
+            project={project}
+            handleDownloadYaml={handleDownloadYaml}
+            handleDownload={handleDownload}
+            handleReset={handleReset}
+            setSelectedFile={setSelectedFile}
+            selectedFile={selectedFile}
+            activeConfig={activeConfig}
+          />
+        )}
+      </section>
+
       <AlertDialog open={!!deletingProject} onOpenChange={(open) => !open && setDeletingProject(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -391,6 +394,8 @@ export function CliTool() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </section>
+    </>
   );
 }
+
+    
