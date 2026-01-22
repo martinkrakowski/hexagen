@@ -304,7 +304,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                     </p>
                                 </div>
                                 <div className={cn("flex-1 flex flex-col min-h-[300px] overflow-hidden")}>
-                                    <div className="space-y-4 overflow-y-auto px-10 py-2">
+                                    <div className="space-y-6 overflow-y-auto px-10 py-4">
                                         {activeStepDefinition.id === 'project_type' && (
                                             <div className="space-y-4">
                                               <label className={cn("flex items-start gap-4 p-4 rounded-lg border-2 border-accent bg-accent/10")}>
@@ -468,7 +468,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                     saved.isDeleting && '!max-h-0 !p-0 !my-0 !border-0 opacity-0'
                                                 )}
                                             >
-                                                <div className="flex w-10 items-center justify-center bg-muted text-muted-foreground font-light text-[9px]">
+                                                <div className="flex w-10 items-center justify-center bg-secondary text-muted-foreground font-light text-[9px]">
                                                     {sortedProjects.length - index}
                                                 </div>
                                                 <div className="flex flex-1 items-center justify-between p-4">
@@ -502,7 +502,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                         <TooltipProvider>
                                                         <Tooltip>
                                                             <TooltipTrigger asChild>
-                                                            <Button type="button" variant="destructive" size="icon" onClick={(e) => { e.preventDefault(); handleDelete(saved); }}>
+                                                            <Button type="button" variant="destructive" size="icon" onClick={() => handleDelete(saved)}>
                                                                 <Trash2 className="h-5 w-5" />
                                                             </Button>
                                                             </TooltipTrigger>
