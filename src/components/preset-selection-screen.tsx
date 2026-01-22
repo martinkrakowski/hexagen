@@ -293,7 +293,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         <div className="w-full max-w-5xl mx-auto space-y-8">
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)}>
-                    <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[800px] border-0">
+                    <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[600px] border-0">
                         <HexRocketIllustration />
                         <div className="w-full md:w-2/3 flex flex-col relative">
                             {wizardView === 'steps' && activeStepDefinition && (
@@ -455,8 +455,8 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                 ) : (
                                     <div className="space-y-4">
                                         <div className='text-center mb-6'>
-                                            <h3 className="text-xl font-bold font-headline">Revisit a Past Project</h3>
-                                            <p className="text-muted-foreground">Select a project to view, edit, or delete.</p>
+                                            <h3 className="text-xl font-bold font-headline">Previously Generated Projects</h3>
+                                            <p className="text-muted-foreground">View, edit, or delete your past configurations.</p>
                                         </div>
                                         {savedProjects.map((saved) => (
                                             <div key={saved.id} className="flex items-center justify-between rounded-lg border bg-card p-4">
@@ -542,3 +542,5 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
+
+    
