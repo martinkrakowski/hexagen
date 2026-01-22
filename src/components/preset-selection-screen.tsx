@@ -253,17 +253,15 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
 
     }, [withLlm, withBlockchain, form, initialConfig]);
     
-    // This effect now only handles loading an "edit" session into the form.
-    // It no longer resets the form for the "new" project flow.
-    useEffect(() => {
-      if (initialConfig) {
+    const handleEditProject = (project: SavedProject) => {
+        handleEdit(project);
         form.reset({
           ...projectConfigSchema.parse({}),
-          ...initialConfig,
+          ...project.config,
         });
         setCurrentStepIndex(0);
-      }
-    }, [initialConfig, form]);
+        setWizardView('steps');
+    }
       
     const visibleSteps = React.useMemo(() => wizardSteps.filter(s => !s.condition || s.condition(form)), [form, withLlm, withBlockchain]);
     const activeStepDefinition = visibleSteps[currentStepIndex];
@@ -485,10 +483,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                     <TooltipProvider>
                                                     <Tooltip>
                                                         <TooltipTrigger asChild>
-                                                        <Button variant="ghost" size="icon" onClick={() => {
-                                                            handleEdit(saved);
-                                                            setWizardView('steps');
-                                                        }}>
+                                                        <Button variant="ghost" size="icon" onClick={() => handleEditProject(saved)}>
                                                             <Edit className="h-5 w-5" />
                                                         </Button>
                                                         </TooltipTrigger>
@@ -522,14 +517,14 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                         </div>
                                         <div className="flex gap-2">
                                             {currentStepIndex > 0 && (
-                                                <Button type="button" variant="outline" onClick={goToPrevStep} size="lg">
+                                                <Button type="button" variant="secondary" onClick={goToPrevStep} size="lg">
                                                     Back
                                                 </Button>
                                             )}
                                             
                                             {currentStepIndex === 0 && initialConfig && (
-                                                <Button type="button" variant="outline" onClick={() => setWizardView('previous_projects')} size="lg">
-                                                    Back to Previous Projects
+                                                <Button type="button" variant="secondary" onClick={() => setWizardView('previous_projects')} size="lg">
+                                                    Cancel
                                                 </Button>
                                             )}
 
@@ -547,7 +542,6 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                 ) : (
                                     <div className="w-full flex justify-end">
                                         <Button type="button" size="lg" onClick={() => {
-                                            // If we were editing, reset the form to a blank state. Otherwise, preserve it.
                                             if (initialConfig) {
                                                 form.reset(projectConfigSchema.parse({}));
                                             }
@@ -566,5 +560,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
+
+    
 
     
