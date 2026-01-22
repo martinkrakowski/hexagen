@@ -231,16 +231,16 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                         className="space-y-4"
                                                     >
                                                         {projectTypes.map((pt) => (
-                                                            <div key={pt.value} className={cn( 'flex items-start space-x-4 border rounded-md p-4 transition-colors hover:bg-accent/50 cursor-pointer', field.value === pt.value ? 'border-primary bg-primary/10' : 'border-input' )}>
+                                                            <label
+                                                                key={pt.value}
+                                                                htmlFor={pt.value}
+                                                                className={cn( 'flex items-start space-x-4 border rounded-md p-4 transition-colors hover:bg-accent/50 cursor-pointer', field.value === pt.value ? 'border-primary bg-primary/10' : 'border-input' )}>
                                                                 <RadioGroupItem value={pt.value} id={pt.value} className="mt-1" />
-                                                                <label
-                                                                    htmlFor={pt.value}
-                                                                    className="grid gap-1.5 leading-normal font-normal w-full cursor-pointer"
-                                                                >
+                                                                <div className="grid gap-1.5 leading-normal font-normal w-full">
                                                                     <p className="font-semibold">{pt.title}</p>
                                                                     <p className="text-sm text-muted-foreground">{pt.description}</p>
-                                                                </label>
-                                                            </div>
+                                                                </div>
+                                                            </label>
                                                         ))}
                                                     </RadioGroup>
                                                 </FormControl>
