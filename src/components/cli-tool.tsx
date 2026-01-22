@@ -321,7 +321,6 @@ export function CliTool() {
     const updatedProjects = savedProjects.filter(p => p.id !== deletingProject.id);
     setSavedProjects(updatedProjects);
     updateLocalStorage(updatedProjects);
-    setDeletingProject(null);
   };
 
   return (
@@ -356,7 +355,7 @@ export function CliTool() {
           activeConfig={activeConfig}
         />
       )}
-      <AlertDialog open={!!deletingProject} onOpenChange={() => setDeletingProject(null)}>
+      <AlertDialog open={!!deletingProject} onOpenChange={(isOpen) => !isOpen && setDeletingProject(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
@@ -365,8 +364,8 @@ export function CliTool() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel type="button" onClick={() => setDeletingProject(null)}>Cancel</AlertDialogCancel>
-            <AlertDialogAction type="button" onClick={confirmDelete}>Delete</AlertDialogAction>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete}>Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
