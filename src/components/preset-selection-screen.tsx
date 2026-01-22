@@ -252,19 +252,18 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         form.setValue("externalApiPorts", Array.from(externalApis).join(', '));
 
     }, [withLlm, withBlockchain, form, initialConfig]);
-
+    
+    // This effect now only handles loading an "edit" session into the form.
+    // It no longer resets the form for the "new" project flow.
     useEffect(() => {
-        if (initialConfig) {
-          form.reset({
-            ...projectConfigSchema.parse({}),
-            ...initialConfig,
-          });
-        } else {
-          form.reset(projectConfigSchema.parse({}))
-        }
+      if (initialConfig) {
+        form.reset({
+          ...projectConfigSchema.parse({}),
+          ...initialConfig,
+        });
         setCurrentStepIndex(0);
-        setWizardView('steps');
-      }, [initialConfig, form]);
+      }
+    }, [initialConfig, form]);
       
     const visibleSteps = React.useMemo(() => wizardSteps.filter(s => !s.condition || s.condition(form)), [form, withLlm, withBlockchain]);
     const activeStepDefinition = visibleSteps[currentStepIndex];
@@ -295,7 +294,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         <div className="w-full max-w-5xl mx-auto space-y-8">
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)}>
-                    <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[800px] border-0">
+                    <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[600px] border-0">
                         <HexRocketIllustration />
                         <div className="w-full md:w-2/3 flex flex-col relative">
                             {wizardView === 'steps' && activeStepDefinition && (
@@ -486,7 +485,10 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                     <TooltipProvider>
                                                     <Tooltip>
                                                         <TooltipTrigger asChild>
-                                                        <Button variant="ghost" size="icon" onClick={() => handleEdit(saved)}>
+                                                        <Button variant="ghost" size="icon" onClick={() => {
+                                                            handleEdit(saved);
+                                                            setWizardView('steps');
+                                                        }}>
                                                             <Edit className="h-5 w-5" />
                                                         </Button>
                                                         </TooltipTrigger>
@@ -545,6 +547,10 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                 ) : (
                                     <div className="w-full flex justify-end">
                                         <Button type="button" size="lg" onClick={() => {
+                                            // If we were editing, reset the form to a blank state. Otherwise, preserve it.
+                                            if (initialConfig) {
+                                                form.reset(projectConfigSchema.parse({}));
+                                            }
                                             onGoToNew();
                                             setWizardView('steps');
                                         }}>
@@ -562,6 +568,3 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
 }
 
     
-
-    
-
