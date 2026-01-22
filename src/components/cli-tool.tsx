@@ -321,12 +321,14 @@ export function CliTool() {
     const updatedProjects = savedProjects.filter(p => p.id !== deletingProject.id);
     setSavedProjects(updatedProjects);
     updateLocalStorage(updatedProjects);
+    setDeletingProject(null);
   };
 
   return (
     <section className={cn(
       "w-full h-full flex p-4 sm:p-6 md:p-8 transition-all duration-300",
-      isGenerated ? "flex-col" : "items-center justify-center"
+      !isGenerated && !isGenerating && "items-center justify-center",
+       isGenerating ? "items-center justify-center" : "flex-col"
     )}>
       {!isGenerated && !isGenerating && (
         <PresetSelectionScreen
