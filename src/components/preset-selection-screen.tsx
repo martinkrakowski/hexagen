@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from 'react';
@@ -224,25 +223,28 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         resolver: zodResolver(projectConfigSchema),
         defaultValues: {
           ...projectConfigSchema.parse({}),
-          ...initialConfig,
         },
         mode: "onChange",
     });
 
+    useEffect(() => {
+        if (initialConfig) {
+            form.reset({
+                ...projectConfigSchema.parse({}),
+                ...initialConfig,
+            });
+        }
+    }, [initialConfig, form]);
+
     const handleEditProject = (project: SavedProject) => {
         handleEdit(project);
-        form.reset({
-          ...projectConfigSchema.parse({}),
-          ...project.config,
-        });
-        setCurrentStepIndex(0);
         setWizardView('steps');
+        setCurrentStepIndex(0);
     }
 
     const handleBackFromPrevious = () => {
-        if (initialConfig) { // If we were editing, going back should reset to a new form
+        if (initialConfig) {
              onGoToNew();
-             form.reset(projectConfigSchema.parse({}));
         }
         setWizardView('steps');
     }
@@ -288,7 +290,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                             ? activeStepDefinition.title
                                             : 'Previously Generated Projects'}
                                     </h2>
-                                    {wizardView === 'steps' && projectId && <Badge variant="secondary" className="font-normal bg-accent/10 text-accent border-accent/20">Editing</Badge>}
+                                    {wizardView === 'steps' && projectId && <Badge variant="outline" className="font-normal bg-accent/10 text-accent border-accent/20">Editing</Badge>}
                                 </div>
                                 <p className="text-muted-foreground font-light mt-2 mb-6">
                                     {wizardView === 'steps' && activeStepDefinition
@@ -297,9 +299,9 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                 </p>
                             </div>
 
-                            <div className={cn("flex-1 p-8 pt-0 flex flex-col overflow-hidden min-h-[300px]")}>
-                                {wizardView === 'steps' ? (
-                                    <div className="space-y-4 overflow-y-auto">
+                            {wizardView === 'steps' ? (
+                                <div className={cn("flex-1 p-8 pt-0 flex flex-col min-h-[300px]")}>
+                                    <div className="space-y-4 overflow-y-auto pr-4">
                                         {activeStepDefinition.id === 'project_type' && (
                                             <div className="space-y-4">
                                               <label className={cn("flex items-start gap-4 p-4 rounded-lg border-2 border-accent bg-accent/10")}>
@@ -446,8 +448,11 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                             </div>
                                         )}
                                     </div>
-                                ) : (
-                                    <div className="space-y-4 overflow-y-auto">
+                                </div>
+
+                            ) : (
+                                <div className="flex-1 flex flex-col overflow-hidden">
+                                     <div className="flex-1 px-8 space-y-4 overflow-y-auto">
                                         {savedProjects.map((saved) => (
                                             <div key={saved.id} className="flex items-center justify-between rounded-lg border bg-card p-4">
                                             <div>
@@ -491,8 +496,8 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                             </div>
                                         ))}
                                     </div>
-                                )}
-                            </div>
+                                </div>
+                            )}
                             <footer className="mt-auto flex items-center justify-between p-8 border-t border-gray-100">
                                 {wizardView === 'steps' ? (
                                     <>
