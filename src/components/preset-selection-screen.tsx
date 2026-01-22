@@ -266,6 +266,11 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         form.reset(projectConfigSchema.parse({}));
     }
 
+    const handleCancelEdit = () => {
+        onGoToNew();
+        setWizardView('previous_projects');
+    };
+
     const withLlm = form.watch("withLlm");
     const withBlockchain = form.watch("withBlockchain");
 
@@ -556,9 +561,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
 
                                         <div className="flex items-center gap-2">
                                             {initialConfig && (
-                                                <Button type="button" variant="secondary" size="lg" onClick={() => {
-                                                    handleBackFromPrevious();
-                                                }}>
+                                                <Button type="button" variant="secondary" size="lg" onClick={handleCancelEdit}>
                                                     Cancel
                                                 </Button>
                                             )}
@@ -630,6 +633,8 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
+
+    
 
     
 
