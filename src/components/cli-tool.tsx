@@ -307,6 +307,10 @@ export function CliTool() {
     setIsGenerating(false);
   };
 
+  const handleGoToNew = () => {
+    setEditingProject(null);
+  };
+
   const handleDelete = (project: SavedProject) => {
     setDeletingProject(project);
   };
@@ -331,6 +335,7 @@ export function CliTool() {
           handleView={handleView}
           handleEdit={handleEdit}
           handleDelete={handleDelete}
+          onGoToNew={handleGoToNew}
         />
       )}
       {isGenerating && (
