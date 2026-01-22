@@ -293,7 +293,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         <div className="w-full max-w-5xl mx-auto space-y-8">
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)}>
-                    <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[800px] border-0">
+                    <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[600px] border-0">
                         <HexRocketIllustration />
                         <div className="w-full md:w-2/3 flex flex-col relative">
                             {wizardView === 'steps' && activeStepDefinition && (
@@ -522,11 +522,19 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                                     Back
                                                 </Button>
                                             )}
-                                            {isClient && savedProjects.length > 0 && !initialConfig && currentStepIndex === 0 && (
+                                            
+                                            {currentStepIndex === 0 && initialConfig && (
+                                                <Button type="button" variant="outline" onClick={() => setWizardView('previous_projects')} size="lg">
+                                                    Back to Previous Projects
+                                                </Button>
+                                            )}
+
+                                            {currentStepIndex === 0 && !initialConfig && isClient && savedProjects.length > 0 && (
                                                 <Button type="button" size="lg" variant="outline" className="bg-accent/10 hover:bg-accent/20 border-accent/20 text-accent hover:text-accent" onClick={() => setWizardView('previous_projects')}>
                                                     Previous Projects
                                                 </Button>
                                             )}
+
                                             <Button type="button" size="lg" onClick={goToNextStep}>
                                                 {isLastStep ? (projectId ? "Update Project" : "Generate Project") : "Next"}
                                             </Button>
@@ -547,5 +555,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
+
+    
 
     
