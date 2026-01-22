@@ -4,6 +4,7 @@
 import * as React from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { type FC, useEffect } from 'react';
 import { Eye, Edit, Trash2 } from 'lucide-react';
 import {
@@ -223,32 +224,39 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         resolver: zodResolver(projectConfigSchema),
         defaultValues: {
           ...projectConfigSchema.parse({}),
-          ...initialConfig,
         },
         mode: "onChange",
     });
+
+    useEffect(() => {
+        if (initialConfig) {
+            form.reset({
+                ...projectConfigSchema.parse({}),
+                ...initialConfig,
+            });
+        }
+    }, [initialConfig, form]);
+
 
     const withLlm = form.watch("withLlm");
     const withBlockchain = form.watch("withBlockchain");
 
     const handleEditProject = (project: SavedProject) => {
         handleEdit(project);
-        form.reset({
-          ...projectConfigSchema.parse({}),
-          ...project.config,
-        });
-        setCurrentStepIndex(0);
         setWizardView('steps');
     }
 
     const handleBackToWizard = () => {
-        if (initialConfig) {
-            form.reset(projectConfigSchema.parse({}));
-        }
         onGoToNew();
+        form.reset(projectConfigSchema.parse({}));
         setWizardView('steps');
     }
       
+    const handleBackFromPrevious = () => {
+        onGoToNew();
+        setWizardView('steps');
+    }
+
     const visibleSteps = React.useMemo(() => wizardSteps.filter(s => !s.condition || s.condition(form)), [form, withLlm, withBlockchain]);
     const activeStepDefinition = visibleSteps[currentStepIndex];
     const isLastStep = currentStepIndex === visibleSteps.length - 1;
@@ -283,8 +291,11 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                         <div className="w-full md:w-2/3 flex flex-col relative">
                             {wizardView === 'steps' && activeStepDefinition && (
                                 <div className='p-8 pb-0 flex flex-col'>
-                                    <h2 className="text-2xl font-light text-foreground mb-2">{activeStepDefinition.title}</h2>
-                                    {activeStepDefinition.description && <p className="text-muted-foreground font-light mt-1 mb-6">{activeStepDefinition.description}</p>}
+                                    <div className="flex items-center gap-3">
+                                        <h2 className="text-2xl font-light text-foreground">{activeStepDefinition.title}</h2>
+                                        {projectId && <Badge variant="secondary" className="font-normal">Editing</Badge>}
+                                    </div>
+                                    {activeStepDefinition.description && <p className="text-muted-foreground font-light mt-2 mb-6">{activeStepDefinition.description}</p>}
                                 </div>
                             )}
 
@@ -527,7 +538,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                     </>
                                 ) : (
                                     <div className="w-full flex justify-end">
-                                        <Button type="button" size="lg" onClick={handleBackToWizard}>
+                                        <Button type="button" size="lg" onClick={handleBackFromPrevious}>
                                             Back
                                         </Button>
                                     </div>
@@ -544,3 +555,4 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     
 
     
+
