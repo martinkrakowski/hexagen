@@ -228,14 +228,23 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         mode: "onChange",
     });
 
+    const sortedProjects = React.useMemo(() => {
+        return [...savedProjects].sort((a, b) => b.id.localeCompare(a.id));
+    }, [savedProjects]);
+
+    useEffect(() => {
+        if (initialConfig) {
+            form.reset({
+                ...projectConfigSchema.parse({}),
+                ...initialConfig,
+            });
+            setWizardView('steps');
+            setCurrentStepIndex(0);
+        }
+    }, [initialConfig, form]);
+
     const handleEditProject = (project: SavedProject) => {
         handleEdit(project);
-        form.reset({
-            ...projectConfigSchema.parse({}),
-            ...project.config,
-        });
-        setWizardView('steps');
-        setCurrentStepIndex(0);
     }
     
     const handleBackFromPrevious = () => {
@@ -451,7 +460,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
                                         <p className="text-muted-foreground font-light mt-2 mb-6">View, edit, or delete your past configurations.</p>
                                      </div>
                                      <div className="flex-1 px-8 space-y-4 overflow-y-auto">
-                                        {savedProjects.map((saved, index) => (
+                                        {sortedProjects.map((saved, index) => (
                                             <div
                                                 key={saved.id}
                                                 className={cn(
@@ -577,7 +586,3 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         </div>
     );
 }
-
-    
-
-    
