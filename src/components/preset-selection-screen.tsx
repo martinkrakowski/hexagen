@@ -293,7 +293,7 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
         <div className="w-full max-w-5xl mx-auto space-y-8">
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)}>
-                    <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[600px] border-0">
+                    <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[800px] border-0">
                         <HexRocketIllustration />
                         <div className="w-full md:w-2/3 flex flex-col relative">
                             {wizardView === 'steps' && activeStepDefinition && (
