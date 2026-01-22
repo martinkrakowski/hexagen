@@ -10,7 +10,6 @@ import {
   Home,
   FileText,
   LayoutGrid,
-  Wand2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,7 +35,6 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArchitectureGraph } from "@/components/architecture-graph";
 import { PresetSelectionScreen } from "@/components/preset-selection-screen";
-import { AiAssistant } from "@/components/ai-assistant";
 
 
 export type SavedProject = {
@@ -91,7 +89,7 @@ const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleRes
   selectedFile: File | null;
   activeConfig: ProjectConfig | null;
 }) => (
-  <Card className="w-full h-full flex flex-col shadow-2xl shadow-primary/10">
+  <Card className="w-full flex-1 flex flex-col shadow-2xl shadow-primary/10 overflow-hidden">
      <div className="p-4 border-b sticky top-0 bg-card/80 backdrop-blur-sm z-10 flex justify-between items-center">
         <h3 className="font-bold font-headline flex items-center gap-2">
           <Package /> {project?.name}
@@ -138,20 +136,19 @@ const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleRes
 
       <Tabs defaultValue="files" className="w-full flex-1 flex flex-col">
           <div className="p-2 border-b">
-              <TabsList className="grid w-full grid-cols-3 max-w-lg mx-auto">
+              <TabsList className="grid w-full grid-cols-2 max-w-lg mx-auto">
                   <TabsTrigger value="files"><FileCode2 />File Explorer</TabsTrigger>
                   <TabsTrigger value="graph"><LayoutGrid />Architecture Graph</TabsTrigger>
-                  <TabsTrigger value="ai"><Wand2 />AI Assistant</TabsTrigger>
               </TabsList>
           </div>
 
           <TabsContent value="files" className="overflow-hidden data-[state=active]:flex data-[state=active]:flex-1 data-[state=active]:flex-col data-[state=active]:md:flex-row">
-              <div className="md:w-1/3 lg:w-1/4 border-r overflow-y-auto h-full">
+              <div className="md:w-1/3 lg:w-1/4 border-r overflow-y-auto h-72 md:h-full flex-shrink-0">
                   <div className="p-2">
                   {project && <FileTree data={project} onSelectFile={setSelectedFile} selectedFile={selectedFile} />}
                   </div>
               </div>
-              <div className="md:w-2/3 lg:w-3/4 flex flex-col h-full">
+              <div className="md:w-2/3 lg:w-3/4 flex flex-col flex-1 min-h-0">
                   {selectedFile ? (
                   <CodeViewer file={selectedFile} />
                   ) : (
@@ -167,9 +164,6 @@ const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleRes
           </TabsContent>
           <TabsContent value="graph" className="overflow-auto data-[state=active]:flex-1">
               {activeConfig && <ArchitectureGraph config={activeConfig} />}
-          </TabsContent>
-          <TabsContent value="ai" className="overflow-auto data-[state=active]:flex-1">
-              <AiAssistant />
           </TabsContent>
       </Tabs>
   </Card>
@@ -326,7 +320,7 @@ export function CliTool() {
   };
 
   return (
-    <section className="w-full h-full overflow-y-auto p-4 sm:p-6 md:p-8">
+    <section className="w-full h-full flex flex-col p-4 sm:p-6 md:p-8">
       {!isGenerated && !isGenerating && (
         <PresetSelectionScreen
           onGenerate={handleGenerate}
