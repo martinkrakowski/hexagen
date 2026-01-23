@@ -7,7 +7,7 @@ import {
   Package,
   Terminal,
   Download,
-  Home,
+  FolderPlus,
   FileText,
   LayoutGrid,
 } from "lucide-react";
@@ -91,8 +91,8 @@ const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleRes
   selectedFile: File | null;
   activeConfig: ProjectConfig | null;
 }) => (
-  <div className="w-full h-full flex flex-col bg-card overflow-hidden">
-   <div className="p-4 border-b sticky top-0 bg-card/80 backdrop-blur-sm z-10 flex justify-between items-center">
+  <div className="w-full h-full flex flex-col overflow-hidden">
+   <div className="p-4 border-b sticky top-0 bg-background/80 backdrop-blur-sm z-10 flex justify-between items-center">
       <h3 className="font-bold font-headline flex items-center gap-2">
         <Package /> {project?.name}
       </h3>
@@ -125,7 +125,7 @@ const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleRes
             <Tooltip>
                 <TooltipTrigger asChild>
                     <Button variant="ghost" size="icon" onClick={handleReset}>
-                        <Home className="h-5 w-5" />
+                        <FolderPlus className="h-5 w-5" />
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -398,5 +398,3 @@ export function CliTool() {
     </>
   );
 }
-
-    
