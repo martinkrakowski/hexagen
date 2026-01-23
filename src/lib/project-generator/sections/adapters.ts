@@ -9,8 +9,8 @@ import { f } from '../utils/structure';
  */
 export const generateAdapterPackages = (config: ProjectConfig, n: Naming): Folder[] => {
   const { entities, persistenceAdapter, messagingAdapter, telemetryProvider, externalApiPorts } = config;
-  const entityNames = entities.split(',').map(e => e.trim()).filter(Boolean);
-  const externalApiNames = (externalApiPorts || '').split(',').map(p => p.trim()).filter(Boolean);
+  const entityNames = entities;
+  const externalApiNames = externalApiPorts || [];
 
   const persistence = persistenceAdapterMap[persistenceAdapter];
   const messaging = messagingAdapterMap[messagingAdapter];

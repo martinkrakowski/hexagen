@@ -20,9 +20,9 @@ export const generateArchitectureYaml = (config: ProjectConfig, n: Naming): File
     uiFramework,
   } = config;
 
-  const entityList = entities.split(',').map(e => e.trim()).filter(Boolean);
-  const useCaseList = useCases.split(',').map(u => u.trim()).filter(Boolean);
-  const externalApiList = (externalApiPorts || '').split(',').map(p => p.trim()).filter(Boolean);
+  const entityList = entities;
+  const useCaseList = useCases;
+  const externalApiList = externalApiPorts || [];
 
   const outboundPorts = [
     ...entityList.map(e => `${n.pascal(e)}Repository`),

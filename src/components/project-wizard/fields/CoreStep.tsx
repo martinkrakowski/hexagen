@@ -11,44 +11,59 @@ import {
   FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { useEffect } from "react";
+import type { ProjectConfig } from "../config";
+import { blockchainNetworkOptions, llmProviderOptions } from "../config";
+import { TagInput } from "@/components/ui/tag-input";
 
 export const CoreStep = () => {
-  const form = useFormContext();
-  const withLlm = form.watch('withLlm');
-  const withBlockchain = form.watch('withBlockchain');
+  const form = useFormContext<ProjectConfig>();
+  const { watch, setValue, getValues } = form;
+
+  const withLlm = watch('withLlm');
+  const withBlockchain = watch('withBlockchain');
+  const llmProviders = watch('llmProviders');
+  const blockchainNetworks = watch('blockchainNetworks');
+
+  useEffect(() => {
+    const selectedProviderPorts = [
+      ...(llmProviders || []),
+      ...(blockchainNetworks || []),
+    ];
+
+    const currentPorts = getValues('externalApiPorts') || [];
+    
+    // Identify which of the current ports were manually added by the user.
+    const manualPorts = (currentPorts || []).filter(port => 
+      !llmProviderOptions.includes(port) && !blockchainNetworkOptions.includes(port)
+    );
+
+    const newPortSet = new Set([...manualPorts, ...selectedProviderPorts]);
+    const newPorts = Array.from(newPortSet);
+
+    // Only update if there's a change to avoid re-renders
+    if (JSON.stringify(newPorts.sort()) !== JSON.stringify(currentPorts.sort())) {
+        setValue('externalApiPorts', newPorts, { shouldDirty: true, shouldValidate: true });
+    }
+  }, [llmProviders, blockchainNetworks, setValue, getValues, withLlm, withBlockchain]);
 
   const getEntityPlaceholder = () => {
     const examples = ['Order', 'Product', 'Customer'];
-    if (withLlm) {
-      examples.unshift('Prompt', 'ChatSession');
-    }
-    if (withBlockchain) {
-      examples.unshift('Transaction', 'Wallet');
-    }
-    return `e.g., ${examples.join(', ')}`;
+    if (withLlm) examples.unshift('Prompt', 'ChatSession');
+    if (withBlockchain) examples.unshift('Transaction', 'Wallet');
+    return `e.g., ${examples[0]}`;
   };
 
   const getUseCasePlaceholder = () => {
     const examples = ['CreateOrder', 'GetOrderDetails'];
-    if (withLlm) {
-      examples.unshift('GenerateText', 'AnalyzeImage');
-    }
-    if (withBlockchain) {
-      examples.unshift('SubmitTransaction', 'GetWalletBalance');
-    }
-    return `e.g., ${examples.join(', ')}`;
+    if (withLlm) examples.unshift('GenerateText', 'AnalyzeImage');
+    if (withBlockchain) examples.unshift('SubmitTransaction', 'GetWalletBalance');
+    return `e.g., ${examples[0]}`;
   };
 
   const getExternalApiPlaceholder = () => {
     const examples = ['Stripe', 'SendGrid'];
-    if (withLlm) {
-      examples.push('OpenAI', 'Anthropic');
-    }
-    if (withBlockchain) {
-      examples.push('Ethereum', 'Solana');
-    }
-    return `e.g., ${examples.join(', ')}`;
+    return `e.g., ${examples[0]}`;
   };
 
   return (
@@ -76,10 +91,15 @@ export const CoreStep = () => {
           <FormItem>
             <FormLabel>Core Entities</FormLabel>
             <FormControl>
-              <Textarea placeholder={getEntityPlaceholder()} {...field} />
+              <TagInput
+                {...field}
+                placeholder={getEntityPlaceholder()}
+                onChange={(tags) => field.onChange(tags)}
+                value={field.value || []}
+              />
             </FormControl>
             <FormDescription className="font-light">
-              A comma-separated list of the main domain objects in your context.
+              The main domain objects. Press Enter to add a new tag.
             </FormDescription>
             <FormMessage />
           </FormItem>
@@ -92,10 +112,15 @@ export const CoreStep = () => {
           <FormItem>
             <FormLabel>Use Cases</FormLabel>
             <FormControl>
-              <Textarea placeholder={getUseCasePlaceholder()} {...field} />
+              <TagInput
+                {...field}
+                placeholder={getUseCasePlaceholder()}
+                onChange={(tags) => field.onChange(tags)}
+                value={field.value || []}
+              />
             </FormControl>
             <FormDescription className="font-light">
-              A comma-separated list of the application's use cases (inbound ports).
+              The application's inbound ports. Press Enter to add a new tag.
             </FormDescription>
             <FormMessage />
           </FormItem>
@@ -108,10 +133,15 @@ export const CoreStep = () => {
           <FormItem>
             <FormLabel>External API Ports</FormLabel>
             <FormControl>
-              <Textarea placeholder={getExternalApiPlaceholder()} {...field} />
+               <TagInput
+                {...field}
+                placeholder={getExternalApiPlaceholder()}
+                onChange={(tags) => field.onChange(tags)}
+                value={field.value || []}
+              />
             </FormControl>
             <FormDescription className="font-light">
-              A comma-separated list of external services to create outbound ports for.
+              Outbound ports for external services (e.g., Stripe, SendGrid). Selections from previous steps are auto-added.
             </FormDescription>
             <FormMessage />
           </FormItem>
