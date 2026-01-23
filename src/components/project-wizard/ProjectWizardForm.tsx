@@ -3,7 +3,6 @@
 import * as React from 'react';
 import { Form } from "@/components/ui/form";
 import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import type { ProjectConfig } from './config';
 import type { SavedProject } from '@/hooks/use-project-generator';
 import { useProjectWizard } from '@/hooks/use-project-wizard';
@@ -17,6 +16,8 @@ import { DriversStep } from './fields/DriversStep';
 import { AdaptersStep } from './fields/AdaptersStep';
 import { HexRocketIllustration } from './HexRocketIllustration';
 import { WizardFooter } from './WizardFooter';
+import { WizardHeader } from './WizardHeader';
+import { WizardStepContent } from './WizardStepContent';
 
 interface ProjectWizardFormProps {
   onGenerate: (config: ProjectConfig, id?: string) => void;
@@ -37,24 +38,6 @@ const stepComponentMap: Record<string, React.FC> = {
   drivers: DriversStep,
   adapters: AdaptersStep,
 };
-
-const WizardHeader = ({ title, description, projectId }: { title: string; description: string; projectId?: string }) => (
-    <div className='p-8 pb-0 flex flex-col'>
-      <div className="flex items-center gap-3">
-        <h2 className="text-2xl font-light text-foreground">{title}</h2>
-        {projectId && <Badge variant="outline" className="font-normal bg-accent/10 text-accent border-accent/20">Editing</Badge>}
-      </div>
-      <p className="text-muted-foreground font-light mt-2 mb-6">{description}</p>
-    </div>
-);
-
-const WizardStepContent = ({ ActiveStepComponent }: { ActiveStepComponent: React.FC }) => (
-    <div className="flex-1 flex flex-col min-h-[300px] overflow-hidden">
-        <div className="space-y-6 overflow-y-auto px-10 py-4">
-            {ActiveStepComponent && <ActiveStepComponent />}
-        </div>
-    </div>
-);
 
 export const ProjectWizardForm: React.FC<ProjectWizardFormProps> = ({
   onGenerate,
