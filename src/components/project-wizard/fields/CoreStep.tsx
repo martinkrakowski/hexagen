@@ -22,7 +22,7 @@ import { TagInput } from "@/components/ui/tag-input";
 
 export const CoreStep = () => {
   const form = useFormContext<ProjectConfig>();
-  const { watch, setValue } = form;
+  const { watch, setValue, getValues } = form;
 
   const withLlm = watch('withLlm');
   const withBlockchain = watch('withBlockchain');
@@ -31,7 +31,6 @@ export const CoreStep = () => {
   const persistenceAdapter = watch('persistenceAdapter');
   const messagingAdapter = watch('messagingAdapter');
   const telemetryProvider = watch('telemetryProvider');
-  const externalApiPorts = watch('externalApiPorts');
   
   const autoSelectedPorts = useMemo(() => [
     persistenceAdapter,
@@ -42,7 +41,9 @@ export const CoreStep = () => {
   ].filter(Boolean), [persistenceAdapter, messagingAdapter, telemetryProvider, llmProviders, blockchainNetworks]);
 
   useEffect(() => {
-    const currentPorts = Array.isArray(externalApiPorts) ? externalApiPorts : [];
+    // This ensures we don't accidentally receive a non-array value.
+    const currentPorts = getValues('externalApiPorts');
+    const portArray = Array.isArray(currentPorts) ? currentPorts : [];
     
     const allAutoOptions = [
       ...llmProviderOptions,
@@ -52,18 +53,19 @@ export const CoreStep = () => {
       ...telemetryProviderOptions,
     ];
     
-    const manualPorts = currentPorts.filter(port => !allAutoOptions.includes(port));
+    // Identify which of the current ports were manually added by the user.
+    const manualPorts = portArray.filter(port => !allAutoOptions.includes(port as any));
 
     const newPortSet = new Set([...manualPorts, ...autoSelectedPorts]);
     const newPorts = Array.from(newPortSet);
 
-    const sortedCurrentPorts = [...currentPorts].sort();
+    const sortedCurrentPorts = [...portArray].sort();
     const sortedNewPorts = [...newPorts].sort();
 
     if (JSON.stringify(sortedNewPorts) !== JSON.stringify(sortedCurrentPorts)) {
         setValue('externalApiPorts', newPorts, { shouldDirty: true, shouldValidate: true });
     }
-  }, [autoSelectedPorts, externalApiPorts, setValue]);
+  }, [autoSelectedPorts, setValue, getValues]);
 
   const getEntityPlaceholder = () => {
     const examples = ['Order', 'Product', 'Customer'];
