@@ -44,8 +44,7 @@ const stepComponentMap: Record<string, React.FC> = {
   workspace: WorkspaceStep,
   core: CoreStep,
   drivers: DriversStep,
-  data_messaging_adapters: AdaptersStep,
-  observability_adapter: AdaptersStep, // Re-use for the last step
+  adapters: AdaptersStep,
 };
 
 export const ProjectWizardForm: React.FC<ProjectWizardFormProps> = ({

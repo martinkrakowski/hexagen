@@ -107,15 +107,9 @@ export const wizardSteps = [
     fields: ["apiFramework", "uiFramework"],
   },
   {
-    id: "data_messaging_adapters",
-    title: "Outbound Adapters (Data & Messaging)",
-    description: "Choose implementations for data persistence and background jobs.",
-    fields: ["persistenceAdapter", "messagingAdapter"],
-  },
-  {
-    id: "observability_adapter",
-    title: "Outbound Adapters (Observability)",
-    description: "Select a tool for application logging, tracing, and monitoring.",
-    fields: ["telemetryProvider"],
+    id: "adapters",
+    title: "Outbound Adapters",
+    description: "Choose implementations for data persistence, messaging, and observability.",
+    fields: ["persistenceAdapter", "messagingAdapter", "telemetryProvider"],
   },
 ];
