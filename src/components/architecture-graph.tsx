@@ -144,12 +144,13 @@ export function ArchitectureGraph({ config }: { config: ProjectConfig | null }) 
             <h1 className="text-center text-3xl font-bold font-headline mb-4">Architecture: <span className="text-purple-400">{rootName}</span></h1>
             <p className="text-center text-white/50 mb-16">Visualizing the flow of control in a hexagonal system.</p>
 
-            <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1.5fr_auto_1fr] gap-8 items-center">
-              <div className="space-y-6">
+            <div className="flex items-center justify-center gap-8">
+              {/* Drivers Column */}
+              <div className="w-[320px] space-y-6">
                 <SectionTitle>Drivers</SectionTitle>
                 {drivers.map((driver, i) => (
+                  <div key={driver.name} className="grid grid-cols-[1fr_auto] gap-8 items-center">
                     <AdapterNode
-                      key={driver.name}
                       icon={ICON_MAP[driver.name] || <Code />}
                       title={driver.name}
                       subtitle={driver.type}
@@ -157,16 +158,13 @@ export function ArchitectureGraph({ config }: { config: ProjectConfig | null }) 
                       color="blue"
                       delay={i}
                     />
-                ))}
-              </div>
-              
-              <div className="hidden lg:flex flex-col items-center justify-around h-full">
-                {drivers.map((driver, i) => (
-                  <DataArrow key={driver.name} delay={i} />
+                    <DataArrow delay={i} />
+                  </div>
                 ))}
               </div>
 
-              <div className="relative flex justify-center">
+              {/* Core Hexagon */}
+              <div className="relative flex justify-center px-8">
                 <div className="absolute inset-0 bg-purple-500/20 blur-3xl" />
                 <div className="relative bg-[#1E293B]/50 border border-purple-500/30 rounded-[2rem] p-6 w-[420px] backdrop-blur-xl">
                   <SectionTitle>Core Hexagon</SectionTitle>
@@ -213,26 +211,27 @@ export function ArchitectureGraph({ config }: { config: ProjectConfig | null }) 
                 </div>
               </div>
 
-              <div className="hidden lg:flex flex-col items-center justify-around h-full">
-                {drivenAdapters.map((adapter, i) => <DataArrow key={adapter.name || i} delay={i + drivers.length} />)}
-              </div>
-
-              <div className="space-y-6">
+              {/* Driven Adapters Column */}
+              <div className="w-[320px] space-y-6">
                 <SectionTitle>Driven Adapters</SectionTitle>
                  {drivenAdapters.map((adapter, i) => {
                     let icon = ICON_MAP[adapter.name] || ICON_MAP['DefaultExternal'];
                     if (adapter.type === 'LLM Provider') icon = ICON_MAP['DefaultLLM'];
                     if (adapter.type === 'Blockchain Network') icon = ICON_MAP['DefaultBlockchain'];
                     
-                    return (<AdapterNode
-                      key={adapter.name}
-                      icon={icon}
-                      title={adapter.name}
-                      subtitle={adapter.type}
-                      tags={adapter.tags}
-                      color="emerald"
-                      delay={i + drivers.length}
-                    />)
+                    return (
+                    <div key={adapter.name} className="grid grid-cols-[auto_1fr] gap-8 items-center">
+                        <DataArrow delay={i + drivers.length} />
+                        <AdapterNode
+                          icon={icon}
+                          title={adapter.name}
+                          subtitle={adapter.type}
+                          tags={adapter.tags}
+                          color="emerald"
+                          delay={i + drivers.length}
+                        />
+                    </div>
+                    )
                 })}
               </div>
             </div>
