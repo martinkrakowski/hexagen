@@ -35,8 +35,14 @@ export const PresetSelectionScreen: React.FC<PresetSelectionScreenProps> = ({
     project,
     onCancelEditFromGenerated,
 }) => {
-    const [wizardView, setWizardView] = React.useState<'steps' | 'previous_projects'>(savedProjects.length > 0 && !initialConfig ? 'previous_projects' : 'steps');
+    const [wizardView, setWizardView] = React.useState<'steps' | 'previous_projects'>('steps');
     
+    React.useEffect(() => {
+        if (initialConfig) {
+            setWizardView('steps');
+        }
+    }, [initialConfig]);
+
     const handleEditProject = (project: SavedProject) => {
         handleEdit(project);
     }
