@@ -5,13 +5,13 @@ import { Form } from "@/components/ui/form";
 import { Card } from '@/components/ui/card';
 import type { ProjectConfig } from './config';
 import {
-  apiFrameworkOptions,
-  blockchainNetworkOptions,
-  llmProviderOptions,
-  messagingAdapterOptions,
-  persistenceAdapterOptions,
-  telemetryProviderOptions,
-  uiFrameworkOptions,
+    apiFrameworkOptions,
+    blockchainNetworkOptions,
+    llmProviderOptions,
+    messagingAdapterOptions,
+    persistenceAdapterOptions,
+    telemetryProviderOptions,
+    uiFrameworkOptions,
 } from './config';
 import type { SavedProject } from '@/hooks/use-project-generator';
 import { useProjectWizard } from '@/hooks/use-project-wizard';
@@ -151,7 +151,7 @@ export const ProjectWizardForm: React.FC<ProjectWizardFormProps> = ({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmNavigation}>Yes, Navigate</AlertDialogAction>
+            <AlertDialogAction onClick={handleConfirmNavigation} variant="default">Yes, Navigate</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
