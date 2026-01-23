@@ -2,10 +2,10 @@
 "use client";
 
 import * as React from 'react';
-import type { SavedProject } from './cli-tool';
 import { ProjectWizardForm } from './project-wizard/ProjectWizardForm';
 import { PreviousProjectsList } from './project-wizard/PreviousProjectsList';
 import type { ProjectConfig } from './project-wizard/config';
+import type { SavedProject } from '@/hooks/use-project-generator';
 
 interface PresetSelectionScreenProps {
   onGenerate: (config: ProjectConfig, id?: string) => void;

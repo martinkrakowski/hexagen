@@ -11,9 +11,9 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import type { SavedProject } from '@/components/cli-tool';
 import { cn } from '@/lib/utils';
 import { HexRocketIllustration } from './HexRocketIllustration';
+import type { SavedProject } from '@/hooks/use-project-generator';
 
 interface PreviousProjectsListProps {
   isClient: boolean;
@@ -39,7 +39,7 @@ export const PreviousProjectsList: React.FC<PreviousProjectsListProps> = ({
 
   return (
     <div className="w-full max-w-5xl mx-auto transition-all duration-300">
-      <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[800px] border-0 bg-card">
+      <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[800px] bg-card">
         <HexRocketIllustration />
         <div className="w-full md:w-2/3 flex flex-col relative">
           <div className="flex-1 flex flex-col overflow-hidden">
