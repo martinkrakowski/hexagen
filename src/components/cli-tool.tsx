@@ -94,7 +94,7 @@ const GeneratingState = ({ progress, currentStep }: { progress: number; currentS
           
           <Progress value={progress} className="w-full h-2 bg-muted/50 border [&>div]:bg-primary [&>div]:shadow-[0_0_10px_hsla(var(--primary),0.3)]" />
           
-          <p className="text-sm text-muted-foreground font-light italic h-5">
+          <p className="text-sm text-muted-foreground font-light h-5">
             {currentStep}
           </p>
         </div>
@@ -253,9 +253,9 @@ export function CliTool() {
         setTimeout(() => {
           setIsGenerating(false);
           setIsGenerated(true);
-        }, 500);
+        }, 100);
       }
-    }, 200);
+    }, 100);
   };
 
   const handleGenerate = (config: ProjectConfig, id?: string) => {
