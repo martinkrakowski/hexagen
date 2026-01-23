@@ -2,16 +2,6 @@
 "use client";
 
 import * as React from 'react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import type { SavedProject } from './cli-tool';
 import { ProjectWizardForm } from './project-wizard/ProjectWizardForm';
 import { PreviousProjectsList } from './project-wizard/PreviousProjectsList';
