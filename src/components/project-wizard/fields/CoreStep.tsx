@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useFormContext } from "react-hook-form";
@@ -14,6 +15,42 @@ import { Textarea } from "@/components/ui/textarea";
 
 export const CoreStep = () => {
   const form = useFormContext();
+  const withLlm = form.watch('withLlm');
+  const withBlockchain = form.watch('withBlockchain');
+
+  const getEntityPlaceholder = () => {
+    const examples = ['Order', 'Product', 'Customer'];
+    if (withLlm) {
+      examples.unshift('Prompt', 'ChatSession');
+    }
+    if (withBlockchain) {
+      examples.unshift('Transaction', 'Wallet');
+    }
+    return `e.g., ${examples.join(', ')}`;
+  };
+
+  const getUseCasePlaceholder = () => {
+    const examples = ['CreateOrder', 'GetOrderDetails'];
+    if (withLlm) {
+      examples.unshift('GenerateText', 'AnalyzeImage');
+    }
+    if (withBlockchain) {
+      examples.unshift('SubmitTransaction', 'GetWalletBalance');
+    }
+    return `e.g., ${examples.join(', ')}`;
+  };
+
+  const getExternalApiPlaceholder = () => {
+    const examples = ['Stripe', 'SendGrid'];
+    if (withLlm) {
+      examples.push('OpenAI', 'Anthropic');
+    }
+    if (withBlockchain) {
+      examples.push('Ethereum', 'Solana');
+    }
+    return `e.g., ${examples.join(', ')}`;
+  };
+
   return (
     <div className="space-y-4">
       <FormField
@@ -23,7 +60,7 @@ export const CoreStep = () => {
           <FormItem>
             <FormLabel>Bounded Context Name</FormLabel>
             <FormControl>
-              <Input placeholder="e.g., Ordering, Identity" {...field} />
+              <Input placeholder="e.g., Ordering, Identity, Agent" {...field} />
             </FormControl>
             <FormDescription className="font-light">
               The primary vertical slice or domain of your project.
@@ -39,7 +76,7 @@ export const CoreStep = () => {
           <FormItem>
             <FormLabel>Core Entities</FormLabel>
             <FormControl>
-              <Textarea placeholder="e.g., Order, Product, Customer" {...field} />
+              <Textarea placeholder={getEntityPlaceholder()} {...field} />
             </FormControl>
             <FormDescription className="font-light">
               A comma-separated list of the main domain objects in your context.
@@ -55,7 +92,7 @@ export const CoreStep = () => {
           <FormItem>
             <FormLabel>Use Cases</FormLabel>
             <FormControl>
-              <Textarea placeholder="e.g., CreateOrder, GetOrder, AddOrderItem" {...field} />
+              <Textarea placeholder={getUseCasePlaceholder()} {...field} />
             </FormControl>
             <FormDescription className="font-light">
               A comma-separated list of the application's use cases (inbound ports).
@@ -71,7 +108,7 @@ export const CoreStep = () => {
           <FormItem>
             <FormLabel>External API Ports</FormLabel>
             <FormControl>
-              <Textarea placeholder="e.g., Stripe, SendGrid, GoogleMaps" {...field} />
+              <Textarea placeholder={getExternalApiPlaceholder()} {...field} />
             </FormControl>
             <FormDescription className="font-light">
               A comma-separated list of external services to create outbound ports for.
