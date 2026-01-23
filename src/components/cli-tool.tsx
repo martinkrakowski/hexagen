@@ -67,11 +67,11 @@ const generationSteps = [
 
 
 const GeneratingState = ({ progress, currentStep }: { progress: number; currentStep: string }) => (
-    <Card className="max-w-2xl rounded-xl bg-white p-0 shadow-2xl overflow-hidden relative border border-gray-100">
+    <Card className="max-w-2xl rounded-xl bg-card p-0 shadow-2xl overflow-hidden relative border">
       <div
         className="absolute inset-0 z-0"
         style={{
-          backgroundImage: 'radial-gradient(circle at center, rgba(37, 99, 235, 0.03) 1px, transparent 1px)',
+          backgroundImage: 'radial-gradient(circle at center, rgba(var(--primary-rgb), 0.03) 1px, transparent 1px)',
           backgroundSize: '24px 24px',
         }}
       />
@@ -88,13 +88,13 @@ const GeneratingState = ({ progress, currentStep }: { progress: number; currentS
   
         <div className="flex flex-col items-center text-center gap-4 w-full max-w-md">
           <div className="flex items-center gap-3">
-            <Terminal className="h-8 w-8 text-blue-600" strokeWidth={1.5} />
-            <h2 className="text-3xl font-light tracking-tight text-gray-800">Generating Project...</h2>
+            <Terminal className="h-8 w-8 text-primary" strokeWidth={1.5} />
+            <h2 className="text-3xl font-light tracking-tight text-foreground">Generating Project...</h2>
           </div>
           
-          <Progress value={progress} className="w-full h-2 bg-gray-100 border [&>div]:bg-blue-600 [&>div]:shadow-[0_0_10px_rgba(37,99,235,0.3)]" />
+          <Progress value={progress} className="w-full h-2 bg-muted/50 border [&>div]:bg-primary [&>div]:shadow-[0_0_10px_hsla(var(--primary),0.3)]" />
           
-          <p className="text-sm text-gray-400 font-light italic h-5">
+          <p className="text-sm text-muted-foreground font-light italic h-5">
             {currentStep}
           </p>
         </div>
@@ -111,7 +111,7 @@ const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleRes
   selectedFile: File | null;
   activeConfig: ProjectConfig | null;
 }) => (
-  <div className="w-full h-full flex flex-col overflow-hidden">
+  <div className="w-full h-full flex flex-col overflow-hidden bg-card">
    <div className="p-4 border-b sticky top-0 bg-card/80 backdrop-blur-sm z-10 flex justify-between items-center">
       <h3 className="font-bold font-headline flex items-center gap-2">
         <Package /> {project?.name}
