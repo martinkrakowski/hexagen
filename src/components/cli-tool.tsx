@@ -91,85 +91,83 @@ const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleRes
   selectedFile: File | null;
   activeConfig: ProjectConfig | null;
 }) => (
-  <div className="w-full h-full grid grid-cols-1 md:grid-cols-2 gap-6">
-    <Card className="w-full flex-1 flex flex-col shadow-2xl shadow-primary/10 overflow-hidden">
-     <div className="p-4 border-b sticky top-0 bg-card/80 backdrop-blur-sm z-10 flex justify-between items-center">
-        <h3 className="font-bold font-headline flex items-center gap-2">
-          <Package /> {project?.name}
-        </h3>
-        <div className="flex items-center gap-1">
-          <TooltipProvider>
-              <Tooltip>
-                  <TooltipTrigger asChild>
-                      <Button variant="ghost" size="icon" onClick={handleDownloadYaml}>
-                          <FileText className="h-5 w-5" />
-                      </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                      <p>Download Architecture (YAML)</p>
-                  </TooltipContent>
-              </Tooltip>
-          </TooltipProvider>
-          <TooltipProvider>
-              <Tooltip>
-                  <TooltipTrigger asChild>
-                      <Button variant="ghost" size="icon" onClick={handleDownload}>
-                          <Download className="h-5 w-5" />
-                      </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                      <p>Download Project (.zip)</p>
-                  </TooltipContent>
-              </Tooltip>
-          </TooltipProvider>
-          <TooltipProvider>
-              <Tooltip>
-                  <TooltipTrigger asChild>
-                      <Button variant="ghost" size="icon" onClick={handleReset}>
-                          <Home className="h-5 w-5" />
-                      </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                      <p>New Project</p>
-                  </TooltipContent>
-              </Tooltip>
-          </TooltipProvider>
-        </div>
+  <div className="w-full h-full flex flex-col bg-card overflow-hidden">
+   <div className="p-4 border-b sticky top-0 bg-card/80 backdrop-blur-sm z-10 flex justify-between items-center">
+      <h3 className="font-bold font-headline flex items-center gap-2">
+        <Package /> {project?.name}
+      </h3>
+      <div className="flex items-center gap-1">
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon" onClick={handleDownloadYaml}>
+                        <FileText className="h-5 w-5" />
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Download Architecture (YAML)</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon" onClick={handleDownload}>
+                        <Download className="h-5 w-5" />
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Download Project (.zip)</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon" onClick={handleReset}>
+                        <Home className="h-5 w-5" />
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>New Project</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
       </div>
+    </div>
 
-      <Tabs defaultValue="files" className="w-full flex-1 flex flex-col min-h-0">
-          <div className="p-2 border-b">
-              <TabsList className="grid w-full grid-cols-2 max-w-lg mx-auto">
-                  <TabsTrigger value="files"><FileCode2 />File Explorer</TabsTrigger>
-                  <TabsTrigger value="graph"><LayoutGrid />Architecture Graph</TabsTrigger>
-              </TabsList>
-          </div>
+    <Tabs defaultValue="files" className="w-full flex-1 flex flex-col min-h-0">
+        <div className="p-2 border-b">
+            <TabsList className="grid w-full grid-cols-2 max-w-lg mx-auto">
+                <TabsTrigger value="files"><FileCode2 />File Explorer</TabsTrigger>
+                <TabsTrigger value="graph"><LayoutGrid />Architecture Graph</TabsTrigger>
+            </TabsList>
+        </div>
 
-          <TabsContent value="files" className="overflow-hidden data-[state=active]:flex data-[state=active]:flex-1 data-[state=active]:flex-col data-[state=active]:md:flex-row">
-              <div className="md:w-1/3 lg:w-1/4 border-r overflow-y-auto h-72 md:h-full flex-shrink-0">
-                  <div className="p-2">
-                  {project && <FileTree data={project} onSelectFile={setSelectedFile} selectedFile={selectedFile} />}
-                  </div>
-              </div>
-              <div className="md:w-2/3 lg:w-3/4 flex flex-col flex-1 min-h-0">
-                  {selectedFile ? (
-                  <CodeViewer file={selectedFile} />
-                  ) : (
-                  <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-muted/20 h-full">
-                      <FileCode2 className="h-16 w-16 text-muted-foreground/50 mb-4" />
-                      <h3 className="text-xl font-bold font-headline text-muted-foreground">Select a file to view its content</h3>
-                      <p className="text-muted-foreground max-w-sm">
-                      Navigate the project structure on the left and click on any file to see what the generator has created for you.
-                      </p>
-                  </div>
-                  )}
-              </div>
-          </TabsContent>
-          <TabsContent value="graph" className="overflow-auto data-[state=active]:flex-1">
-              {activeConfig && <ArchitectureGraph config={activeConfig} />}
-          </TabsContent>
-      </Tabs>
-    </Card>
+        <TabsContent value="files" className="overflow-hidden data-[state=active]:flex data-[state=active]:flex-1 data-[state=active]:flex-col data-[state=active]:md:flex-row">
+            <div className="md:w-1/3 lg:w-1/4 border-r overflow-y-auto h-72 md:h-full flex-shrink-0">
+                <div className="p-2">
+                {project && <FileTree data={project} onSelectFile={setSelectedFile} selectedFile={selectedFile} />}
+                </div>
+            </div>
+            <div className="md:w-2/3 lg:w-3/4 flex flex-col flex-1 min-h-0">
+                {selectedFile ? (
+                <CodeViewer file={selectedFile} />
+                ) : (
+                <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-muted/20 h-full">
+                    <FileCode2 className="h-16 w-16 text-muted-foreground/50 mb-4" />
+                    <h3 className="text-xl font-bold font-headline text-muted-foreground">Select a file to view its content</h3>
+                    <p className="text-muted-foreground max-w-sm">
+                    Navigate the project structure on the left and click on any file to see what the generator has created for you.
+                    </p>
+                </div>
+                )}
+            </div>
+        </TabsContent>
+        <TabsContent value="graph" className="overflow-auto data-[state=active]:flex-1">
+            {activeConfig && <ArchitectureGraph config={activeConfig} />}
+        </TabsContent>
+    </Tabs>
   </div>
 );
 
@@ -349,9 +347,10 @@ export function CliTool() {
   return (
     <>
       <section className={cn(
-        "w-full h-full flex p-4 sm:p-6 md:p-8 transition-all duration-300",
-        !isGenerated && !isGenerating && "items-center justify-center",
-         isGenerating ? "items-center justify-center" : "flex-col"
+        "w-full h-full flex transition-all duration-300",
+        isGenerated
+          ? "flex-col"
+          : "items-center justify-center p-4 sm:p-6 md:p-8"
       )}>
         {!isGenerated && !isGenerating && (
           <PresetSelectionScreen
