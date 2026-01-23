@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from 'react';
@@ -88,27 +89,15 @@ export const WizardFooter: React.FC<WizardFooterProps> = ({
                 </Button>
             )}
             {currentStepIndex === 0 && !initialConfig && (
-                <TooltipProvider delayDuration={0}>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <div>
-                                <Button
-                                    type="button"
-                                    size="lg"
-                                    variant="outline"
-                                    className="bg-accent/10 hover:bg-accent/20 border-accent/20 text-accent hover:text-accent"
-                                    disabled={!isClient || savedProjects.length === 0}
-                                    onClick={onShowPrevious}
-                                >
-                                    Previous Projects
-                                </Button>
-                            </div>
-                        </TooltipTrigger>
-                        {(!isClient || savedProjects.length === 0) && (
-                            <TooltipContent><p>No previously saved projects</p></TooltipContent>
-                        )}
-                    </Tooltip>
-                </TooltipProvider>
+                <Button
+                    type="button"
+                    size="lg"
+                    variant="outline"
+                    className="bg-accent/10 hover:bg-accent/20 border-accent/20 text-accent hover:text-accent"
+                    onClick={onShowPrevious}
+                >
+                    Previous Projects
+                </Button>
             )}
             <Button type="button" size="lg" onClick={goToNextStep}>
                 {isLastStep ? (projectId ? "Update Project" : "Generate Project") : "Next"}
