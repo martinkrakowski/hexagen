@@ -11,10 +11,11 @@ interface TagInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   onChange: (value: string[]) => void;
   readOnlyTags?: string[];
   max?: number;
+  onReadOnlyTagClick?: (tag: string) => void;
 }
 
 export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
-  ({ className, value, onChange, readOnlyTags, max, ...props }, ref) => {
+  ({ className, value, onChange, readOnlyTags, max, onReadOnlyTagClick, ...props }, ref) => {
     const [inputValue, setInputValue] = React.useState("");
     const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -68,7 +69,12 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
         {tags.map((tag) => {
             const isReadOnly = readOnly.includes(tag);
             return (
-                <Badge key={tag} variant="secondary" className={cn("gap-1.5", isReadOnly ? "pl-2 pr-2" : "pr-1.5")}>
+                <Badge 
+                  key={tag} 
+                  variant="secondary" 
+                  className={cn("gap-1.5", isReadOnly ? "pl-2 pr-2 cursor-pointer hover:bg-muted/80" : "pr-1.5")}
+                  onClick={isReadOnly ? (e) => { e.stopPropagation(); onReadOnlyTagClick?.(tag); } : undefined}
+                >
                     {isReadOnly && <Lock className="h-3 w-3" />}
                     {tag}
                     {!isReadOnly && (
