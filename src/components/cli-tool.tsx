@@ -3,6 +3,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import {
   FileCode2,
   Package,
@@ -66,19 +67,40 @@ const generationSteps = [
 
 
 const GeneratingState = ({ progress, currentStep }: { progress: number; currentStep: string }) => (
-  <Card className="overflow-hidden w-full max-w-lg bg-card border-width-1 border-orange-200">
-      <div className="p-8 md:p-12">
-        <div className="flex items-center justify-center space-x-4 mb-8">
-          <Terminal className="h-8 w-8 text-primary animate-pulse" />
-          <h2 className="text-2xl font-light text-foreground">Generating Project...</h2>
+    <Card className="max-w-2xl rounded-xl bg-white p-0 shadow-2xl overflow-hidden relative border border-gray-100">
+      <div
+        className="absolute inset-0 z-0"
+        style={{
+          backgroundImage: 'radial-gradient(circle at center, rgba(37, 99, 235, 0.03) 1px, transparent 1px)',
+          backgroundSize: '24px 24px',
+        }}
+      />
+      <div className="flex flex-col items-center gap-8 p-12 relative z-10">
+        <div className="h-80 flex items-center justify-center">
+          <Image
+            src="/images/rocket-illustration.png"
+            alt="Generating Project..."
+            width={280}
+            height={280}
+            className="animate-breathe mix-blend-multiply"
+          />
         </div>
-        <Progress value={progress} className="w-full mb-2" />
-        <p className="text-center text-muted-foreground font-light text-sm h-5">
-          {currentStep}
-        </p>
+  
+        <div className="flex flex-col items-center text-center gap-4 w-full max-w-md">
+          <div className="flex items-center gap-3">
+            <Terminal className="h-8 w-8 text-blue-600" strokeWidth={1.5} />
+            <h2 className="text-3xl font-light tracking-tight text-gray-800">Generating Project...</h2>
+          </div>
+          
+          <Progress value={progress} className="w-full h-2 bg-gray-100 border [&>div]:bg-blue-600 [&>div]:shadow-[0_0_10px_rgba(37,99,235,0.3)]" />
+          
+          <p className="text-sm text-gray-400 font-light italic h-5">
+            {currentStep}
+          </p>
+        </div>
       </div>
-  </Card>
-);
+    </Card>
+  );
 
 const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleReset, setSelectedFile, selectedFile, activeConfig }: {
   project: Folder | null;
@@ -352,7 +374,7 @@ export function CliTool() {
     <>
       <section className={cn(
         "w-full h-full flex transition-all duration-300",
-        isGenerated ? "" : "items-center justify-center p-4 sm:p-6 md:p-8"
+        (isGenerating || !isGenerated) && "items-center justify-center p-4 sm:p-6 md:p-8"
       )}>
         {!isGenerated && !isGenerating && (
           <PresetSelectionScreen
