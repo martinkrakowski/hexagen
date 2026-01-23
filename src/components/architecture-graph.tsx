@@ -2,7 +2,6 @@
 "use client";
 
 import * as React from 'react';
-import { motion } from 'framer-motion';
 import {
   Server, Monitor, GitBranch, Layers, Briefcase, ArrowRight, Database, Rabbit, Zap, Package, BrainCircuit, Code
 } from 'lucide-react';
@@ -19,16 +18,16 @@ const ICON_MAP: Record<string, React.ReactNode> = {
   'BullMQ': <Rabbit />, 'Temporal': <Rabbit />, 'RabbitMQ': <Rabbit />,
   'OpenTelemetry': <GitBranch />, 'Prometheus': <GitBranch />, 'Winston': <GitBranch />,
   'DefaultExternal': <Zap />,
-  'DefaultLLM': <BrainCircuit />,
+  'DefaultLlm': <BrainCircuit />,
   'DefaultBlockchain': <Package />
 };
 
 const SectionTitle = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="text-center font-mono text-xs uppercase tracking-widest text-white/40 mb-6">{children}</h2>
+  <h2 className="text-center font-mono text-xs uppercase tracking-widest text-gray-400 mb-8">{children}</h2>
 );
 
 const TechTag = ({ children }: { children: React.ReactNode }) => (
-  <div className="text-[10px] bg-white/5 text-white/50 px-2 py-0.5 rounded-full">{children}</div>
+  <div className="text-[10px] bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full font-medium">{children}</div>
 );
 
 const AdapterNode = ({
@@ -36,33 +35,23 @@ const AdapterNode = ({
   title,
   subtitle,
   tags,
-  color,
-  delay = 0
 }: {
   icon: React.ReactNode;
   title: string;
   subtitle: string;
   tags: string[];
-  color: 'blue' | 'emerald';
-  delay?: number;
 }) => {
-  const colorClass = color === 'blue' ? 'border-blue-500/50' : 'border-emerald-500/50';
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: delay * 0.1 }}
-      whileHover={{ y: -5 }}
-      className={cn("bg-[#1E293B]/60 border border-white/10 rounded-2xl p-4 shadow-xl backdrop-blur-lg w-full max-w-xs mx-auto", colorClass)}
+    <div
+      className={cn("bg-white rounded-3xl p-5 shadow-xl border border-gray-200/50 w-full max-w-xs mx-auto")}
     >
       <div className="flex items-start gap-4">
-        <div className="bg-white/5 p-2 rounded-lg text-white/80">
+        <div className="bg-gray-50 p-3 rounded-2xl text-gray-600">
           {icon}
         </div>
         <div className="flex-1">
-          <p className="text-[10px] uppercase font-mono tracking-wider text-white/40">{subtitle}</p>
-          <h3 className="font-bold text-white text-sm">{title}</h3>
+          <p className="text-[10px] uppercase font-semibold tracking-wider text-gray-400">{subtitle}</p>
+          <h3 className="font-bold text-gray-800 text-base">{title}</h3>
         </div>
       </div>
       {tags.length > 0 && (
@@ -70,21 +59,21 @@ const AdapterNode = ({
           {tags.map(tag => <TechTag key={tag}>{tag}</TechTag>)}
         </div>
       )}
-    </motion.div>
+    </div>
   );
 };
 
-const DataArrow = ({ delay }: { delay: number }) => (
+const DataArrow = () => (
     <ArrowRight
-      className="text-emerald-400/50 animate-pulse"
-      style={{ animationDelay: `${delay * 150}ms` }}
+      className="text-emerald-400/80 animate-pulse"
+      size={20}
     />
 );
 
 const CorePortTag = ({ children, color, icon }: { children: React.ReactNode; color: 'blue' | 'emerald'; icon: React.ReactNode }) => {
-    const bgClass = color === 'blue' ? 'bg-blue-500/10 text-blue-400' : 'bg-emerald-500/10 text-emerald-400';
+    const bgClass = color === 'blue' ? 'bg-blue-50 text-blue-700' : 'bg-emerald-50 text-emerald-700';
     return (
-        <div className={cn("flex items-center gap-1.5 font-mono text-[10px] px-2 py-1 rounded-md", bgClass)}>
+        <div className={cn("flex items-center gap-1.5 font-mono text-xs px-2.5 py-1.5 rounded-lg font-semibold shadow-sm", bgClass)}>
             {icon}
             {children}
         </div>
@@ -92,15 +81,15 @@ const CorePortTag = ({ children, color, icon }: { children: React.ReactNode; col
 }
 
 const Legend = () => (
-    <div className="absolute bottom-10 left-1/2 -translate-x-1/2 bg-[#1E293B]/80 backdrop-blur-md border border-white/10 rounded-2xl px-6 py-3 shadow-2xl">
-        <div className="flex items-center gap-6 text-xs text-white/60">
-            <div className="flex items-center gap-2">
+    <div className="absolute bottom-10 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-md border border-gray-200/50 rounded-[2rem] px-8 py-4 shadow-lg">
+        <div className="flex items-center gap-8 text-xs text-gray-500 font-medium">
+            <div className="flex items-center gap-2.5">
                 <div className="w-3 h-3 rounded-full bg-blue-500" /> Primary Adapters
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
                 <div className="w-3 h-3 rounded-full bg-purple-500" /> Core Hexagon
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
                 <div className="w-3 h-3 rounded-full bg-emerald-500" /> Secondary Adapters
             </div>
         </div>
@@ -136,68 +125,66 @@ export function ArchitectureGraph({ config }: { config: ProjectConfig | null }) 
     ].filter(a => a.name);
 
     return (
-      <div className="relative bg-[#020617] text-white p-8 md:p-16 min-h-full overflow-hidden font-sans">
-        <div className="absolute inset-0 z-0 bg-[#0F172A] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]" />
-        <div className="absolute inset-0 z-0 opacity-[0.05] [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:40px_40px]" />
+      <div className="relative bg-gray-50 text-gray-800 p-8 md:p-16 min-h-full overflow-hidden font-sans">
+        <div className="absolute inset-0 z-0 bg-gray-50 [mask-image:radial-gradient(ellipse_at_center,theme(colors.gray.100)_20%,transparent_80%)]" />
+        <div className="absolute inset-0 z-0 opacity-[0.03] [background-image:linear-gradient(to_right,hsl(var(--primary))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--primary))_1px,transparent_1px)] [background-size:40px_40px]" />
         
         <div className="relative z-10 max-w-7xl mx-auto">
-            <h1 className="text-center text-3xl font-bold font-headline mb-4">Architecture: <span className="text-purple-400">{rootName}</span></h1>
-            <p className="text-center text-white/50 mb-16">Visualizing the flow of control in a hexagonal system.</p>
+            <h1 className="text-center text-4xl font-light tracking-tighter mb-4">Architecture: <span className="text-blue-600 font-medium">{rootName}</span></h1>
+            <p className="text-center text-gray-500 mb-20">Visualizing the flow of control in a hexagonal system.</p>
 
-            <div className="flex items-center justify-center gap-8">
+            <div className="flex items-start justify-center gap-10">
               {/* Drivers Column */}
               <div className="w-[320px] space-y-6">
-                <SectionTitle>Drivers</SectionTitle>
+                <SectionTitle>Primary Adapters (Drivers)</SectionTitle>
                 {drivers.map((driver, i) => (
-                  <div key={driver.name} className="grid grid-cols-[1fr_auto] gap-8 items-center">
+                  <div key={driver.name + i} className="grid grid-cols-[1fr_auto] gap-6 items-center">
                     <AdapterNode
                       icon={ICON_MAP[driver.name] || <Code />}
                       title={driver.name}
                       subtitle={driver.type}
                       tags={driver.tags}
-                      color="blue"
-                      delay={i}
                     />
-                    <DataArrow delay={i} />
+                    <DataArrow />
                   </div>
                 ))}
               </div>
 
               {/* Core Hexagon */}
-              <div className="relative flex justify-center px-8">
-                <div className="absolute inset-0 bg-purple-500/20 blur-3xl" />
-                <div className="relative bg-[#1E293B]/50 border border-purple-500/30 rounded-[2rem] p-6 w-[420px] backdrop-blur-xl">
+              <div className="relative flex justify-center px-8 mt-8">
+                <div className="absolute inset-0 bg-blue-500/10 blur-[100px] rounded-full" />
+                <div className="relative bg-white/80 border border-gray-200/50 rounded-[2.5rem] p-8 w-[460px] shadow-2xl backdrop-blur-lg">
                   <SectionTitle>Core Hexagon</SectionTitle>
-                  <div className="flex items-center gap-2 justify-center mb-4">
-                      <div className="bg-purple-500/20 p-2 rounded-lg text-purple-300">
-                          <Package />
+                  <div className="flex items-center gap-3 justify-center mb-6">
+                      <div className="bg-purple-500/10 p-3 rounded-2xl text-purple-600">
+                          <Package size={20}/>
                       </div>
                       <div>
-                          <p className="text-xs uppercase font-mono text-purple-300/60">Bounded Context</p>
-                          <h3 className="font-bold text-purple-200">{contextName}</h3>
+                          <p className="text-xs uppercase font-semibold text-purple-400">Bounded Context</p>
+                          <h3 className="font-bold text-purple-800 text-lg">{contextName}</h3>
                       </div>
                   </div>
                   
                   <div className="grid grid-cols-2 gap-4 mt-6">
-                      <div className="bg-[#0F172A] rounded-lg p-3 space-y-2">
-                        <h4 className="font-bold text-sm text-white/80 flex items-center gap-2"><Layers size={14}/> Domain</h4>
-                        {entityList.map(e => <p key={e} className="text-xs text-white/60 pl-2 border-l-2 border-white/10">{e}</p>)}
+                      <div className="bg-gray-50 rounded-2xl p-4 space-y-2 border border-gray-200/80">
+                        <h4 className="font-bold text-sm text-gray-700 flex items-center gap-2"><Layers size={14}/> Domain</h4>
+                        {entityList.map(e => <p key={e} className="text-xs text-gray-500 pl-2 border-l-2 border-gray-200 shadow-sm font-mono bg-white/50 py-1 rounded-r-md">{e}</p>)}
                       </div>
-                      <div className="bg-[#0F172A] rounded-lg p-3 space-y-2">
-                        <h4 className="font-bold text-sm text-white/80 flex items-center gap-2"><Briefcase size={14}/> Application</h4>
-                        {useCaseList.map(uc => <p key={uc} className="text-xs text-white/60 pl-2 border-l-2 border-white/10">{uc}</p>)}
+                      <div className="bg-gray-50 rounded-2xl p-4 space-y-2 border border-gray-200/80">
+                        <h4 className="font-bold text-sm text-gray-700 flex items-center gap-2"><Briefcase size={14}/> Application</h4>
+                        {useCaseList.map(uc => <p key={uc} className="text-xs text-gray-500 pl-2 border-l-2 border-gray-200 shadow-sm font-mono bg-white/50 py-1 rounded-r-md">{uc}</p>)}
                       </div>
                   </div>
 
-                  <div className="mt-4 space-y-3">
+                  <div className="mt-6 space-y-4">
                       <div>
-                        <h4 className="font-mono text-[10px] text-white/40 mb-2">INBOUND PORTS (API)</h4>
+                        <h4 className="font-mono text-xs text-gray-400 mb-3 uppercase font-bold tracking-[0.15em]">Inbound Ports (API)</h4>
                         <div className="flex flex-wrap gap-2">
                             {useCaseList.map(uc => <CorePortTag key={uc} color="blue" icon={<ArrowRight size={12}/>}>{`I${uc}Port`}</CorePortTag>)}
                         </div>
                       </div>
                        <div>
-                        <h4 className="font-mono text-[10px] text-white/40 mb-2">OUTBOUND PORTS (SPI)</h4>
+                        <h4 className="font-mono text-xs text-gray-400 mb-3 uppercase font-bold tracking-[0.15em]">Outbound Ports (SPI)</h4>
                         <div className="flex flex-wrap gap-2">
                             {entityList.map(e => <CorePortTag key={e} color="emerald" icon={<ArrowRight size={12}/>}>{`I${e}Repository`}</CorePortTag>)}
                             <CorePortTag color="emerald" icon={<ArrowRight size={12}/>}>IMessagingPort</CorePortTag>
@@ -213,24 +200,22 @@ export function ArchitectureGraph({ config }: { config: ProjectConfig | null }) 
 
               {/* Driven Adapters Column */}
               <div className="w-[320px] space-y-6">
-                <SectionTitle>Driven Adapters</SectionTitle>
+                <SectionTitle>Secondary Adapters (Driven)</SectionTitle>
                  {drivenAdapters.map((adapter, i) => {
                     let icon = ICON_MAP[adapter.name] || ICON_MAP['DefaultExternal'];
-                    if (adapter.type === 'LLM Provider') icon = ICON_MAP['DefaultLLM'];
+                    if (adapter.type === 'LLM Provider') icon = ICON_MAP['DefaultLlm'];
                     if (adapter.type === 'Blockchain Network') icon = ICON_MAP['DefaultBlockchain'];
                     
                     return (
-                    <div key={adapter.name} className="grid grid-cols-[auto_1fr] gap-8 items-center">
-                        <DataArrow delay={i + drivers.length} />
-                        <AdapterNode
-                          icon={icon}
-                          title={adapter.name}
-                          subtitle={adapter.type}
-                          tags={adapter.tags}
-                          color="emerald"
-                          delay={i + drivers.length}
-                        />
-                    </div>
+                      <div key={adapter.name + i} className="grid grid-cols-[auto_1fr] gap-6 items-center">
+                          <DataArrow />
+                          <AdapterNode
+                            icon={icon}
+                            title={adapter.name}
+                            subtitle={adapter.type}
+                            tags={adapter.tags}
+                          />
+                      </div>
                     )
                 })}
               </div>
