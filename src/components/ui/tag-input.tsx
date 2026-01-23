@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { X } from "lucide-react";
+import { Lock, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -9,10 +9,12 @@ import { cn } from "@/lib/utils";
 interface TagInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   value: string[];
   onChange: (value: string[]) => void;
+  readOnlyTags?: string[];
+  max?: number;
 }
 
 export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
-  ({ className, value, onChange, ...props }, ref) => {
+  ({ className, value, onChange, readOnlyTags, max, ...props }, ref) => {
     const [inputValue, setInputValue] = React.useState("");
     const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -26,11 +28,20 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
         const newTag = inputValue.trim();
         const currentTags = Array.isArray(value) ? value : [];
         if (newTag && !currentTags.includes(newTag)) {
+          if (max && currentTags.length >= max) {
+            // Optionally notify user about max tags limit
+            setInputValue("");
+            return;
+          }
           onChange([...currentTags, newTag]);
         }
         setInputValue("");
       } else if (e.key === 'Backspace' && inputValue === '' && Array.isArray(value) && value.length > 0) {
-        onChange(value.slice(0, -1));
+        const lastTag = value[value.length - 1];
+        const readOnly = Array.isArray(readOnlyTags) ? readOnlyTags : [];
+        if (!readOnly.includes(lastTag)) {
+          onChange(value.slice(0, -1));
+        }
       }
     };
 
@@ -39,10 +50,12 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
       onChange(currentTags.filter(tag => tag !== tagToRemove));
     };
 
-    // Destructure to remove the `onChange` from react-hook-form that's passed in `...props`
     const { onChange: _rhfOnChange, ...rest } = props;
 
     const tags = Array.isArray(value) ? value : [];
+    const readOnly = Array.isArray(readOnlyTags) ? readOnlyTags : [];
+    const isMax = max && tags.length >= max;
+
 
     return (
       <div
@@ -52,28 +65,38 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
         )}
         onClick={() => inputRef.current?.focus()}
       >
-        {tags.map((tag) => (
-          <Badge key={tag} variant="secondary" className="gap-1.5 pr-1.5">
-            {tag}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation(); // prevent focus on input
-                removeTag(tag);
-              }}
-              className="rounded-full outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              <X className="h-3 w-3" />
-              <span className="sr-only">Remove {tag}</span>
-            </button>
-          </Badge>
-        ))}
+        {tags.map((tag) => {
+            const isReadOnly = readOnly.includes(tag);
+            return (
+                <Badge key={tag} variant="secondary" className={cn("gap-1.5", isReadOnly ? "pl-2 pr-2" : "pr-1.5")}>
+                    {isReadOnly && <Lock className="h-3 w-3" />}
+                    {tag}
+                    {!isReadOnly && (
+                    <button
+                        type="button"
+                        onClick={(e) => {
+                        e.stopPropagation(); // prevent focus on input
+                        removeTag(tag);
+                        }}
+                        className="rounded-full outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                        <X className="h-3 w-3" />
+                        <span className="sr-only">Remove {tag}</span>
+                    </button>
+                    )}
+                </Badge>
+            )
+        })}
         <Input
           ref={inputRef}
           value={inputValue}
           onChange={handleInputChange}
           onKeyDown={handleInputKeyDown}
-          className="h-auto min-w-[60px] flex-1 border-0 bg-transparent p-0 shadow-none focus-visible:ring-0"
+          className={cn(
+            "h-auto min-w-[60px] flex-1 border-0 bg-transparent p-0 shadow-none focus-visible:ring-0",
+            isMax && "hidden"
+          )}
+          disabled={isMax}
           {...rest}
         />
       </div>

@@ -9,8 +9,7 @@ import {
   FormMessage,
   FormDescription,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import type { ProjectConfig } from "../config";
 import {
   blockchainNetworkOptions,
@@ -29,21 +28,21 @@ export const CoreStep = () => {
   const withBlockchain = watch('withBlockchain');
   const llmProviders = watch('llmProviders');
   const blockchainNetworks = watch('blockchainNetworks');
-  const externalApiPorts = watch('externalApiPorts');
   const persistenceAdapter = watch('persistenceAdapter');
   const messagingAdapter = watch('messagingAdapter');
   const telemetryProvider = watch('telemetryProvider');
+  const externalApiPorts = watch('externalApiPorts');
+  
+  const autoSelectedPorts = useMemo(() => [
+    persistenceAdapter,
+    messagingAdapter,
+    telemetryProvider,
+    ...(llmProviders || []),
+    ...(blockchainNetworks || []),
+  ].filter(Boolean), [persistenceAdapter, messagingAdapter, telemetryProvider, llmProviders, blockchainNetworks]);
 
   useEffect(() => {
-    const autoSelectedPorts = [
-      ...(llmProviders || []),
-      ...(blockchainNetworks || []),
-      persistenceAdapter,
-      messagingAdapter,
-      telemetryProvider,
-    ].filter(Boolean);
-
-    const currentPorts = externalApiPorts || [];
+    const currentPorts = Array.isArray(externalApiPorts) ? externalApiPorts : [];
     
     const allAutoOptions = [
       ...llmProviderOptions,
@@ -53,7 +52,6 @@ export const CoreStep = () => {
       ...telemetryProviderOptions,
     ];
     
-    // Identify which of the current ports were manually added by the user.
     const manualPorts = currentPorts.filter(port => !allAutoOptions.includes(port));
 
     const newPortSet = new Set([...manualPorts, ...autoSelectedPorts]);
@@ -62,19 +60,10 @@ export const CoreStep = () => {
     const sortedCurrentPorts = [...currentPorts].sort();
     const sortedNewPorts = [...newPorts].sort();
 
-    // Only update if there's a change to avoid re-renders
     if (JSON.stringify(sortedNewPorts) !== JSON.stringify(sortedCurrentPorts)) {
         setValue('externalApiPorts', newPorts, { shouldDirty: true, shouldValidate: true });
     }
-  }, [
-    llmProviders,
-    blockchainNetworks,
-    persistenceAdapter,
-    messagingAdapter,
-    telemetryProvider,
-    externalApiPorts,
-    setValue
-  ]);
+  }, [autoSelectedPorts, externalApiPorts, setValue]);
 
   const getEntityPlaceholder = () => {
     const examples = ['Order', 'Product', 'Customer'];
@@ -104,7 +93,13 @@ export const CoreStep = () => {
           <FormItem>
             <FormLabel>Bounded Context Name</FormLabel>
             <FormControl>
-              <Input placeholder="e.g., Ordering, Identity, Agent" {...field} />
+              <TagInput
+                {...field}
+                placeholder="e.g., Ordering, Identity, Agent"
+                onChange={(tags) => field.onChange(tags)}
+                value={field.value ? [field.value] : []}
+                max={1}
+              />
             </FormControl>
             <FormDescription className="font-light">
               The primary vertical slice or domain of your project.
@@ -167,10 +162,11 @@ export const CoreStep = () => {
                 placeholder={getExternalApiPlaceholder()}
                 onChange={(tags) => field.onChange(tags)}
                 value={field.value || []}
+                readOnlyTags={autoSelectedPorts}
               />
             </FormControl>
             <FormDescription className="font-light">
-              Outbound ports for external services (e.g., Stripe, SendGrid). Selections from previous steps are auto-added.
+              Outbound ports for external services. Selections from previous steps are auto-added and cannot be removed here.
             </FormDescription>
             <FormMessage />
           </FormItem>
