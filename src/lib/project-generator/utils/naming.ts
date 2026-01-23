@@ -1,4 +1,4 @@
-import type { ProjectConfig } from '@/components/project-wizard';
+import type { ProjectConfig } from '@/components/project-wizard/config';
 
 /**
  * Converts a string to PascalCase.

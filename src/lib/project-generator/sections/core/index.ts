@@ -1,4 +1,4 @@
-import type { ProjectConfig } from '@/components/project-wizard';
+import type { ProjectConfig } from '@/components/project-wizard/config';
 import type { Naming, Folder } from '../../types';
 import { f, folder, json, basePkg, tsconfig } from '../../utils/structure';
 import { generateDomainPart } from './domain';

@@ -1,4 +1,4 @@
-import type { ProjectConfig } from '@/components/project-wizard';
+import type { ProjectConfig } from '@/components/project-wizard/config';
 import { generateRootFiles } from './root-files';
 import { generateAdapterPackages } from './sections/adapters';
 import { generateAppsFolder } from './sections/apps';

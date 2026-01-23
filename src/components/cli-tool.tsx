@@ -21,7 +21,7 @@ import { CodeViewer } from "@/components/code-viewer";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import type { ProjectConfig } from './preset-selection-screen';
+import type { ProjectConfig } from '@/components/project-wizard/config';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -91,7 +91,8 @@ const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleRes
   selectedFile: File | null;
   activeConfig: ProjectConfig | null;
 }) => (
-  <Card className="w-full flex-1 flex flex-col shadow-2xl shadow-primary/10 overflow-hidden">
+  <div className="w-full h-full grid grid-cols-1 md:grid-cols-2 gap-6">
+    <Card className="w-full flex-1 flex flex-col shadow-2xl shadow-primary/10 overflow-hidden">
      <div className="p-4 border-b sticky top-0 bg-card/80 backdrop-blur-sm z-10 flex justify-between items-center">
         <h3 className="font-bold font-headline flex items-center gap-2">
           <Package /> {project?.name}
@@ -168,7 +169,8 @@ const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleRes
               {activeConfig && <ArchitectureGraph config={activeConfig} />}
           </TabsContent>
       </Tabs>
-  </Card>
+    </Card>
+  </div>
 );
 
 export function CliTool() {

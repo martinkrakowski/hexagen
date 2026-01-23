@@ -1,4 +1,4 @@
-import type { ProjectConfig } from '@/components/project-wizard';
+import type { ProjectConfig } from '@/components/project-wizard/config';
 import { DRIVER_MAP } from '@/lib/drivers';
 import type { Naming, Folder } from '../types';
 import { folder, json, createTreeFromTemplate } from '../utils/structure';

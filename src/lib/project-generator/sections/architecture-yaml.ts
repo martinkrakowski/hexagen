@@ -1,4 +1,4 @@
-import type { ProjectConfig } from '@/components/project-wizard';
+import type { ProjectConfig } from '@/components/project-wizard/config';
 import type { Naming, File } from '../types';
 import { f } from '../utils/structure';
 
