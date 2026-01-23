@@ -58,16 +58,6 @@ export const GeneratedState = ({ project, handleDownloadYaml, handleDownload, ha
             </Tooltip>
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" disabled>
-                        <GitCommit className="h-5 w-5" />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>Push to GitHub (Requires Backend)</p>
-                </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-                <TooltipTrigger asChild>
                     <Button variant="ghost" size="icon" onClick={handleReset}>
                         <FolderPlus className="h-5 w-5" />
                     </Button>
@@ -102,7 +92,7 @@ export const GeneratedState = ({ project, handleDownloadYaml, handleDownload, ha
                     <FileCode2 className="h-16 w-16 text-muted-foreground/50 mb-4" />
                     <h3 className="text-xl font-bold font-headline text-muted-foreground">Select a file to view its content</h3>
                     <p className="text-muted-foreground max-w-sm">
-                    Navigate the project structure on the left and click on any file to see what the generator has created for you.
+                    Navigate the project structure on the left
                     </p>
                 </div>
                 )}
