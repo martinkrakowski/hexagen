@@ -10,6 +10,7 @@ import {
   FolderPlus,
   FileText,
   LayoutGrid,
+  GitCommit,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
@@ -120,6 +121,16 @@ const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleRes
             </Tooltip>
             <Tooltip>
                 <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon" disabled>
+                        <GitCommit className="h-5 w-5" />
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Push to GitHub (Requires Backend)</p>
+                </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+                <TooltipTrigger asChild>
                     <Button variant="ghost" size="icon" onClick={handleReset}>
                         <FolderPlus className="h-5 w-5" />
                     </Button>
@@ -141,7 +152,7 @@ const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleRes
         </div>
 
         <TabsContent value="files" className="overflow-hidden data-[state=active]:flex data-[state=active]:flex-1 data-[state=active]:flex-col data-[state=active]:md:flex-row">
-            <div className="md:w-1/3 lg:w-1/4 border-r overflow-y-auto h-72 md:h-full flex-shrink-0 bg-secondary/50">
+            <div className="md:w-1/3 lg:w-1/4 border-r overflow-y-auto h-72 md:h-full flex-shrink-0 bg-secondary">
                 <div className="p-2">
                 {project && <FileTree data={project} onSelectFile={setSelectedFile} selectedFile={selectedFile} />}
                 </div>
@@ -344,7 +355,8 @@ export function CliTool() {
     <>
       <section className={cn(
         "w-full h-full flex transition-all duration-300",
-        !isGenerated && !isGenerating && "items-center justify-center p-4 sm:p-6 md:p-8"
+        !isGenerated && "items-center justify-center",
+        !isGenerated && !isGenerating && "p-4 sm:p-6 md:p-8"
       )}>
         {!isGenerated && !isGenerating && (
           <PresetSelectionScreen
