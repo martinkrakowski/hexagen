@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from 'react';
@@ -61,7 +62,7 @@ export const ProjectWizardForm: React.FC<ProjectWizardFormProps> = ({
 
   const form = useForm<ProjectConfig>({
     resolver: zodResolver(projectConfigSchema),
-    defaultValues: emptyFormValues,
+    defaultValues: initialConfig ? { ...emptyFormValues, ...initialConfig } : emptyFormValues,
     mode: "onChange",
   });
   const { formState: { isDirty } } = form;
@@ -114,7 +115,7 @@ export const ProjectWizardForm: React.FC<ProjectWizardFormProps> = ({
     <div className="w-full max-w-5xl mx-auto transition-all duration-300">
       <Form {...form}>
         <form onSubmit={(e) => { e.preventDefault() }}>
-          <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[800px] border-0">
+          <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[800px] border-0 bg-card">
             <HexRocketIllustration />
             <div className="w-full md:w-2/3 flex flex-col relative">
               <div className='p-8 pb-0 flex flex-col'>
@@ -131,11 +132,25 @@ export const ProjectWizardForm: React.FC<ProjectWizardFormProps> = ({
                 </div>
               </div>
 
-              <footer className="mt-auto flex items-center justify-between p-8 border-t border-gray-100 bg-white">
+              <footer className="mt-auto flex items-center justify-between p-8 border-t border-border bg-card">
                 <div className="flex-1 flex justify-start items-center">
                   <div className="flex gap-2">
-                    {visibleSteps.map((_, i) => (
-                      <span key={i} className={cn("w-2.5 h-2.5 rounded-full", i === currentStepIndex ? 'bg-accent' : 'bg-muted')} />
+                    {visibleSteps.map((step, i) => (
+                      <TooltipProvider key={step.id}>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span
+                              className={cn(
+                                'w-2.5 h-2.5 rounded-full',
+                                i === currentStepIndex ? 'bg-accent' : 'bg-muted'
+                              )}
+                            />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>{step.title}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
                     ))}
                   </div>
                   {isDirty && !projectId && currentStepIndex > 0 && (
