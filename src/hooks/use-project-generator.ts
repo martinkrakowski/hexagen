@@ -153,6 +153,28 @@ export const useProjectGenerator = () => {
     setIsGenerating(false);
   };
 
+  const handleEditCurrentProject = () => {
+    if (!activeConfig || !project) return;
+    
+    // The most recently saved project with the current name is the one we want to edit.
+    const currentSavedProject = [...savedProjects].reverse().find(p => p.name === project.name);
+
+    if (currentSavedProject) {
+      handleEdit(currentSavedProject);
+    } else {
+      // This is a fallback in case the project isn't in the saved list.
+      // This could happen if localStorage fails or if we view a project without saving.
+      // The current logic always saves, so this is just for robustness.
+      const tempSavedProject: SavedProject = {
+        id: new Date().toISOString(),
+        name: project.name,
+        config: activeConfig,
+        createdAt: new Date().toLocaleString(),
+      };
+      handleEdit(tempSavedProject);
+    }
+  };
+
   const handleGoToNew = () => {
     setEditingProject(null);
   };
@@ -210,6 +232,7 @@ export const useProjectGenerator = () => {
     handleEdit,
     handleGoToNew,
     handleDelete,
-    confirmDelete
+    confirmDelete,
+    handleEditCurrentProject
   };
 };

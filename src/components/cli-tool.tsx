@@ -42,6 +42,7 @@ export function CliTool() {
     handleGoToNew,
     handleDelete,
     confirmDelete,
+    handleEditCurrentProject,
   } = useProjectGenerator();
 
 
@@ -79,6 +80,7 @@ export function CliTool() {
             setSelectedFile={setSelectedFile}
             selectedFile={selectedFile}
             activeConfig={activeConfig}
+            onEdit={handleEditCurrentProject}
           />
         )}
       </section>

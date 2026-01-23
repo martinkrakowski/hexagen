@@ -6,7 +6,7 @@ import {
   FolderPlus,
   FileText,
   LayoutGrid,
-  GitCommit,
+  Edit,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FileTree } from "@/components/file-tree";
@@ -26,9 +26,10 @@ interface GeneratedStateProps {
   setSelectedFile: (file: File | null) => void;
   selectedFile: File | null;
   activeConfig: ProjectConfig | null;
+  onEdit: () => void;
 }
 
-export const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleReset, setSelectedFile, selectedFile, activeConfig }: GeneratedStateProps) => (
+export const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleReset, setSelectedFile, selectedFile, activeConfig, onEdit }: GeneratedStateProps) => (
   <div className="w-full h-full flex flex-col overflow-hidden bg-card">
    <div className="p-4 border-b sticky top-0 bg-card/80 backdrop-blur-sm z-10 flex justify-between items-center">
       <h3 className="font-bold font-headline flex items-center gap-2">
@@ -36,6 +37,16 @@ export const GeneratedState = ({ project, handleDownloadYaml, handleDownload, ha
       </h3>
       <div className="flex items-center gap-1">
         <TooltipProvider delayDuration={0}>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon" onClick={onEdit}>
+                        <Edit className="h-5 w-5" />
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Edit Configuration</p>
+                </TooltipContent>
+            </Tooltip>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <Button variant="ghost" size="icon" onClick={handleDownloadYaml}>
