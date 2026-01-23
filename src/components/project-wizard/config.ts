@@ -65,7 +65,7 @@ export const llmProviderOptions = [
   "TensorRT-LLM", "mistral.rs",
 ];
 
-export const blockchainNetworkOptions = ["Ethereum", "Solana", "Cosmos", "Polygon", "Arbitrum"];
+export const blockchainNetworkOptions = ["Arbitrum", "Bitcoin", "BNB Chain", "Cosmos", "Ethereum", "Polkadot", "Polygon", "Solana", "Stacks", "Stellar", "Sui"];
 
 export const wizardSteps = [
   {

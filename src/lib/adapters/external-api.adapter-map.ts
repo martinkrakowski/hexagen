@@ -1,5 +1,6 @@
 
 export const externalApiAdapterMap: Record<string, { deps?: Record<string, string>, devDeps?: Record<string, string> }> = {
+  // LLM Providers & External APIs
   'OpenAI': { deps: { 'openai': '^4.47.1' } },
   'Anthropic': { deps: { '@anthropic-ai/sdk': '^0.21.0' } },
   'Grok': { deps: {} }, // Grok API access is typically via a generic http client
@@ -15,11 +16,6 @@ export const externalApiAdapterMap: Record<string, { deps?: Record<string, strin
   'LlmProvider': { deps: {} },
   'ChainReader': { deps: {} },
   'ChainWriter': { deps: {} },
-  'Ethereum': { deps: { 'viem': '^2.10.9' } },
-  'Solana': { deps: { '@solana/web3.js': '^1.92.3' } },
-  'Cosmos': { deps: { '@cosmjs/stargate': '^0.32.3' } },
-  'Polygon': { deps: { 'viem': '^2.10.9' } },
-  'Arbitrum': { deps: { 'viem': '^2.10.9' } },
   'llama.cpp': { deps: {} },
   'LocalAI': { deps: {} },
   'vLLM': { deps: {} },
@@ -36,6 +32,64 @@ export const externalApiAdapterMap: Record<string, { deps?: Record<string, strin
   'TensorRT-LLM': { deps: {} },
   'mistral.rs': { deps: {} },
   'LiteLLM': { deps: { 'litellm': '^1.38.6' } },
-};
 
-    
+  // Blockchain Networks
+  'Arbitrum': { deps: { 'viem': '^2.10.9', 'ethers': '^6.12.1' } },
+  'Bitcoin': { deps: {
+    'bitcoinjs-lib': '^6.1.5',
+    '@bitcoinerlab/descriptors': '^2.1.2',
+    '@bitcoinerlab/discovery': '^1.1.2',
+    'bip32': '^4.0.0',
+    'bip39': '^3.1.0',
+    'tiny-secp256k1': '^2.2.3',
+    '@scure/btc-signer': '^1.1.1',
+    'runelib': '^0.0.12',
+    'ordinals-lib': '^0.0.12',
+    'lightningjs-lib': '^0.1.2',
+  }},
+  'BNB Chain': { deps: { 'viem': '^2.10.9', 'ethers': '^6.12.1', 'web3': '^4.8.0' } },
+  'Cosmos': { deps: {
+    '@cosmjs/stargate': '^0.32.3',
+    '@cosmjs/proto-signing': '^0.32.3',
+    '@cosmjs/amino': '^0.32.3',
+    '@cosmjs/tendermint-rpc': '^0.32.3',
+  }},
+  'Ethereum': { deps: {
+    'viem': '^2.10.9',
+    'ethers': '^6.12.1',
+    'web3': '^4.8.0',
+  }},
+  'Polkadot': { deps: {
+    '@polkadot/api': '^11.2.1',
+    '@polkadot/util': '^13.0.2',
+    '@polkadot/keyring': '^13.0.2',
+    '@polkadot/types': '^11.2.1',
+  }},
+  'Polygon': { deps: {
+    'viem': '^2.10.9',
+    'ethers': '^6.12.1',
+    '@maticnetwork/maticjs': '^3.7.1',
+  }},
+  'Solana': { deps: {
+    '@solana/web3.js': '^1.92.3',
+    '@solana/spl-token': '^0.4.6',
+    '@project-serum/anchor': '^0.26.0',
+    '@solana/wallet-adapter-base': '^0.9.23',
+    '@metaplex-foundation/js': '^0.20.1',
+  }},
+  'Stacks': { deps: {
+    '@stacks/transactions': '^6.16.0',
+    '@stacks/network': '^6.16.0',
+    '@stacks/connect': '^7.8.2',
+    '@stacks/wallet-sdk': '^0.1.0-beta.16',
+  }},
+  'Stellar': { deps: {
+    'stellar-sdk': '^11.3.0',
+    '@stellar/stellar-base': '^11.3.0',
+  }},
+  'Sui': { deps: {
+    '@mysten/sui': '^1.0.3',
+    '@mysten/bcs': '^1.0.1',
+    '@mysten/wallet-adapter-base': '^1.0.1',
+  }},
+};
