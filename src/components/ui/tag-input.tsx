@@ -24,18 +24,23 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
       if (e.key === 'Enter' || e.key === ',') {
         e.preventDefault();
         const newTag = inputValue.trim();
-        if (newTag && !value.includes(newTag)) {
-          onChange([...value, newTag]);
+        const currentTags = Array.isArray(value) ? value : [];
+        if (newTag && !currentTags.includes(newTag)) {
+          onChange([...currentTags, newTag]);
         }
         setInputValue("");
-      } else if (e.key === 'Backspace' && inputValue === '' && value.length > 0) {
+      } else if (e.key === 'Backspace' && inputValue === '' && Array.isArray(value) && value.length > 0) {
         onChange(value.slice(0, -1));
       }
     };
 
     const removeTag = (tagToRemove: string) => {
-      onChange(value.filter(tag => tag !== tagToRemove));
+      const currentTags = Array.isArray(value) ? value : [];
+      onChange(currentTags.filter(tag => tag !== tagToRemove));
     };
+
+    // Destructure to remove the `onChange` from react-hook-form that's passed in `...props`
+    const { onChange: _rhfOnChange, ...rest } = props;
 
     const tags = Array.isArray(value) ? value : [];
 
@@ -69,7 +74,7 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
           onChange={handleInputChange}
           onKeyDown={handleInputKeyDown}
           className="h-auto min-w-[60px] flex-1 border-0 bg-transparent p-0 shadow-none focus-visible:ring-0"
-          {...props}
+          {...rest}
         />
       </div>
     );
