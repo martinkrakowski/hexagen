@@ -6,6 +6,7 @@ import { ProjectWizardForm } from './project-wizard/ProjectWizardForm';
 import { PreviousProjectsList } from './project-wizard/PreviousProjectsList';
 import type { ProjectConfig } from './project-wizard/config';
 import type { SavedProject } from '@/hooks/use-project-generator';
+import type { Folder } from '@/lib/project-generator';
 
 interface PresetSelectionScreenProps {
   onGenerate: (config: ProjectConfig, id?: string) => void;
@@ -17,6 +18,8 @@ interface PresetSelectionScreenProps {
   onGoToNew: () => void;
   initialConfig?: Partial<ProjectConfig>;
   projectId?: string;
+  project: Folder | null;
+  onCancelEditFromGenerated: () => void;
 }
 
 export const PresetSelectionScreen: React.FC<PresetSelectionScreenProps> = ({
@@ -29,8 +32,10 @@ export const PresetSelectionScreen: React.FC<PresetSelectionScreenProps> = ({
     onGoToNew,
     initialConfig,
     projectId,
+    project,
+    onCancelEditFromGenerated,
 }) => {
-    const [wizardView, setWizardView] = React.useState<'steps' | 'previous_projects'>('steps');
+    const [wizardView, setWizardView] = React.useState<'steps' | 'previous_projects'>(savedProjects.length > 0 && !initialConfig ? 'previous_projects' : 'steps');
     
     const handleEditProject = (project: SavedProject) => {
         handleEdit(project);
@@ -41,10 +46,14 @@ export const PresetSelectionScreen: React.FC<PresetSelectionScreenProps> = ({
         setWizardView('steps');
     }
 
-    const handleCancelEdit = () => {
+    const handleCancelEditFromList = () => {
         onGoToNew();
         setWizardView('previous_projects');
     };
+
+    // If initialConfig exists (we're editing) AND there's a project in the background,
+    // we must have come from the generated state.
+    const cameFromGeneratedState = !!initialConfig && !!project;
 
     if (wizardView === 'previous_projects' && !initialConfig) {
         return (
@@ -65,7 +74,7 @@ export const PresetSelectionScreen: React.FC<PresetSelectionScreenProps> = ({
             isClient={isClient}
             savedProjects={savedProjects}
             onShowPrevious={() => setWizardView('previous_projects')}
-            onCancelEdit={handleCancelEdit}
+            onCancelEdit={cameFromGeneratedState ? onCancelEditFromGenerated : handleCancelEditFromList}
             initialConfig={initialConfig}
             projectId={projectId}
         />

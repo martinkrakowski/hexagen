@@ -1,3 +1,4 @@
+
 import * as React from "react";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
@@ -175,6 +176,13 @@ export const useProjectGenerator = () => {
     }
   };
 
+  const handleReturnToGeneratedState = () => {
+    if (project && activeConfig) {
+        setIsGenerated(true);
+        setEditingProject(null);
+    }
+  };
+
   const handleGoToNew = () => {
     setEditingProject(null);
   };
@@ -233,6 +241,7 @@ export const useProjectGenerator = () => {
     handleGoToNew,
     handleDelete,
     confirmDelete,
-    handleEditCurrentProject
+    handleEditCurrentProject,
+    handleReturnToGeneratedState
   };
 };

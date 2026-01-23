@@ -43,6 +43,7 @@ export function CliTool() {
     handleDelete,
     confirmDelete,
     handleEditCurrentProject,
+    handleReturnToGeneratedState,
   } = useProjectGenerator();
 
 
@@ -66,6 +67,8 @@ export function CliTool() {
             handleEdit={handleEdit}
             handleDelete={handleDelete}
             onGoToNew={handleGoToNew}
+            project={project}
+            onCancelEditFromGenerated={handleReturnToGeneratedState}
           />
         )}
         {isGenerating && (
