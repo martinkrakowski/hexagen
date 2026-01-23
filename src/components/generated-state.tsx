@@ -72,7 +72,7 @@ export const GeneratedState = ({ project, handleDownloadYaml, handleDownload, ha
 
     <Tabs defaultValue="files" className="w-full flex-1 flex flex-col min-h-0">
         <div className="p-2 border-b">
-            <TabsList className="grid w-full grid-cols-2 max-w-lg mx-auto">
+            <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto bg-secondary">
                 <TabsTrigger value="files"><FileCode2 />File Explorer</TabsTrigger>
                 <TabsTrigger value="graph"><LayoutGrid />Architecture Graph</TabsTrigger>
             </TabsList>
