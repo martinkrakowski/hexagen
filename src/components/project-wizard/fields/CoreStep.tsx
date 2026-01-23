@@ -17,12 +17,13 @@ import { TagInput } from "@/components/ui/tag-input";
 
 export const CoreStep = () => {
   const form = useFormContext<ProjectConfig>();
-  const { watch, setValue, getValues } = form;
+  const { watch, setValue } = form;
 
   const withLlm = watch('withLlm');
   const withBlockchain = watch('withBlockchain');
   const llmProviders = watch('llmProviders');
   const blockchainNetworks = watch('blockchainNetworks');
+  const externalApiPorts = watch('externalApiPorts');
 
   useEffect(() => {
     const selectedProviderPorts = [
@@ -30,8 +31,7 @@ export const CoreStep = () => {
       ...(blockchainNetworks || []),
     ];
 
-    const currentPortsValue = getValues('externalApiPorts');
-    const currentPorts = Array.isArray(currentPortsValue) ? currentPortsValue : [];
+    const currentPorts = externalApiPorts || [];
     
     // Identify which of the current ports were manually added by the user.
     const manualPorts = currentPorts.filter(port => 
@@ -48,7 +48,7 @@ export const CoreStep = () => {
     if (JSON.stringify(sortedNewPorts) !== JSON.stringify(sortedCurrentPorts)) {
         setValue('externalApiPorts', newPorts, { shouldDirty: true, shouldValidate: true });
     }
-  }, [llmProviders, blockchainNetworks, setValue, getValues, withLlm, withBlockchain]);
+  }, [llmProviders, blockchainNetworks, externalApiPorts, setValue]);
 
   const getEntityPlaceholder = () => {
     const examples = ['Order', 'Product', 'Customer'];
