@@ -12,7 +12,7 @@ import {
   LayoutGrid,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { generateProjectData } from "@/lib/project-generator";
 import type { File, Folder } from "@/lib/project-generator";
@@ -64,7 +64,7 @@ const generationSteps = [
 
 
 const GeneratingState = ({ progress, currentStep }: { progress: number; currentStep: string }) => (
-  <div className="flex items-center justify-center">
+  <div className="flex items-center justify-center h-full">
     <Card className="overflow-hidden w-full max-w-lg">
       <CardHeader>
         <div className="flex items-center justify-center space-x-4">
@@ -72,12 +72,12 @@ const GeneratingState = ({ progress, currentStep }: { progress: number; currentS
           <CardTitle>Generating Project...</CardTitle>
         </div>
       </CardHeader>
-      <CardContent className="p-8 md:p-12 pt-0">
+      <div className="p-8 md:p-12 pt-0">
         <Progress value={progress} className="w-full mb-2" />
         <p className="text-center text-muted-foreground text-sm h-5">
           {currentStep}
         </p>
-      </CardContent>
+      </div>
     </Card>
   </div>
 );
@@ -91,13 +91,13 @@ const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleRes
   selectedFile: File | null;
   activeConfig: ProjectConfig | null;
 }) => (
-  <div className="w-full h-full flex flex-col overflow-hidden">
-   <div className="p-4 border-b sticky top-0 bg-background/80 backdrop-blur-sm z-10 flex justify-between items-center">
+  <div className="w-full h-full flex flex-col overflow-hidden bg-card">
+   <div className="p-4 border-b sticky top-0 bg-card/80 backdrop-blur-sm z-10 flex justify-between items-center">
       <h3 className="font-bold font-headline flex items-center gap-2">
         <Package /> {project?.name}
       </h3>
       <div className="flex items-center gap-1">
-        <TooltipProvider>
+        <TooltipProvider delayDuration={0}>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <Button variant="ghost" size="icon" onClick={handleDownloadYaml}>
@@ -108,8 +108,6 @@ const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleRes
                     <p>Download Architecture (YAML)</p>
                 </TooltipContent>
             </Tooltip>
-        </TooltipProvider>
-        <TooltipProvider>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <Button variant="ghost" size="icon" onClick={handleDownload}>
@@ -120,8 +118,6 @@ const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleRes
                     <p>Download Project (.zip)</p>
                 </TooltipContent>
             </Tooltip>
-        </TooltipProvider>
-        <TooltipProvider>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <Button variant="ghost" size="icon" onClick={handleReset}>
@@ -145,7 +141,7 @@ const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleRes
         </div>
 
         <TabsContent value="files" className="overflow-hidden data-[state=active]:flex data-[state=active]:flex-1 data-[state=active]:flex-col data-[state=active]:md:flex-row">
-            <div className="md:w-1/3 lg:w-1/4 border-r overflow-y-auto h-72 md:h-full flex-shrink-0">
+            <div className="md:w-1/3 lg:w-1/4 border-r overflow-y-auto h-72 md:h-full flex-shrink-0 bg-secondary/50">
                 <div className="p-2">
                 {project && <FileTree data={project} onSelectFile={setSelectedFile} selectedFile={selectedFile} />}
                 </div>
@@ -348,9 +344,7 @@ export function CliTool() {
     <>
       <section className={cn(
         "w-full h-full flex transition-all duration-300",
-        isGenerated
-          ? "flex-col"
-          : "items-center justify-center p-4 sm:p-6 md:p-8"
+        !isGenerated && !isGenerating && "items-center justify-center p-4 sm:p-6 md:p-8"
       )}>
         {!isGenerated && !isGenerating && (
           <PresetSelectionScreen

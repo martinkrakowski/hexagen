@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from 'react';
@@ -38,7 +39,7 @@ export const PreviousProjectsList: React.FC<PreviousProjectsListProps> = ({
 
   return (
     <div className="w-full max-w-5xl mx-auto transition-all duration-300">
-      <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[800px] border-0">
+      <Card className="w-full overflow-hidden shadow-2xl flex flex-col md:flex-row h-[800px] border-0 bg-card">
         <HexRocketIllustration />
         <div className="w-full md:w-2/3 flex flex-col relative">
           <div className="flex-1 flex flex-col overflow-hidden">
@@ -55,7 +56,7 @@ export const PreviousProjectsList: React.FC<PreviousProjectsListProps> = ({
                     saved.isDeleting && '!max-h-0 !p-0 !my-0 !border-0 opacity-0'
                   )}
                 >
-                  <div className="flex w-10 items-center justify-center bg-secondary text-muted-foreground font-light text-[9px]">
+                  <div className="flex w-10 items-center justify-center bg-secondary/50 text-muted-foreground font-light text-[9px]">
                     {sortedProjects.length - index}
                   </div>
                   <div className="flex flex-1 items-center justify-between p-4">
@@ -66,7 +67,7 @@ export const PreviousProjectsList: React.FC<PreviousProjectsListProps> = ({
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <TooltipProvider>
+                      <TooltipProvider delayDuration={0}>
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Button type="button" variant="ghost" size="icon" onClick={() => onView(saved)}>
@@ -75,8 +76,6 @@ export const PreviousProjectsList: React.FC<PreviousProjectsListProps> = ({
                           </TooltipTrigger>
                           <TooltipContent><p>View Project</p></TooltipContent>
                         </Tooltip>
-                      </TooltipProvider>
-                      <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Button type="button" variant="ghost" size="icon" onClick={() => onEdit(saved)}>
@@ -85,8 +84,6 @@ export const PreviousProjectsList: React.FC<PreviousProjectsListProps> = ({
                           </TooltipTrigger>
                           <TooltipContent><p>Edit Config</p></TooltipContent>
                         </Tooltip>
-                      </TooltipProvider>
-                      <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Button type="button" variant="destructive" size="icon" onClick={(e) => { e.preventDefault(); onDelete(saved); }}>
@@ -102,7 +99,7 @@ export const PreviousProjectsList: React.FC<PreviousProjectsListProps> = ({
               ))}
             </div>
           </div>
-          <footer className="mt-auto flex items-center justify-between p-8 border-t border-gray-100 bg-white">
+          <footer className="mt-auto flex items-center justify-between p-8 border-t border-border bg-card">
             <div className="w-full flex justify-end">
               <Button type="button" size="lg" variant="secondary" onClick={onBack}>
                 Back

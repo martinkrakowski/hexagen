@@ -74,7 +74,7 @@ export const ProjectWizardForm: React.FC<ProjectWizardFormProps> = ({
     } else {
       form.reset(emptyFormValues);
     }
-  }, [initialConfig, form.reset]);
+  }, [initialConfig, form]);
 
   const visibleSteps = React.useMemo(() =>
     wizardSteps.filter(s => !s.condition || s.condition(form)),
@@ -136,7 +136,7 @@ export const ProjectWizardForm: React.FC<ProjectWizardFormProps> = ({
                 <div className="flex-1 flex justify-start items-center">
                   <div className="flex gap-2">
                     {visibleSteps.map((step, i) => (
-                      <TooltipProvider key={step.id}>
+                      <TooltipProvider key={step.id} delayDuration={0}>
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <span
@@ -178,7 +178,7 @@ export const ProjectWizardForm: React.FC<ProjectWizardFormProps> = ({
                     </Button>
                   )}
                   {currentStepIndex === 0 && !initialConfig && (
-                    <TooltipProvider>
+                    <TooltipProvider delayDuration={0}>
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <div>

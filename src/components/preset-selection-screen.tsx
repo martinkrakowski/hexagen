@@ -6,7 +6,6 @@ import type { SavedProject } from './cli-tool';
 import { ProjectWizardForm } from './project-wizard/ProjectWizardForm';
 import { PreviousProjectsList } from './project-wizard/PreviousProjectsList';
 import type { ProjectConfig } from './project-wizard/config';
-import { emptyFormValues } from './project-wizard/config';
 
 interface PresetSelectionScreenProps {
   onGenerate: (config: ProjectConfig, id?: string) => void;
