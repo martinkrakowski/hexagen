@@ -1,196 +1,245 @@
+
+"use client";
+
 import * as React from 'react';
+import { motion } from 'framer-motion';
+import {
+  Server, Monitor, GitBranch, Layers, Briefcase, ArrowRight, Database, Rabbit, Zap, Package, BrainCircuit, Code
+} from 'lucide-react';
 import type { ProjectConfig } from '@/components/project-wizard/config';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { ArrowRight, Database, Rabbit, Layers, Cog, Monitor, Zap, Server, GitBranch, Briefcase } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-interface ArchitectureGraphProps {
-  config: ProjectConfig;
-}
+// Icon mapping
+const ICON_MAP: Record<string, React.ReactNode> = {
+  // Drivers
+  'NestJS': <Server />, 'Fastify': <Server />, 'Express': <Server />,
+  'Next.js': <Monitor />, 'Remix': <Monitor />, 'React Router 7': <Monitor />, 'Vue.js': <Monitor />, 'Angular': <Monitor />,
+  // Adapters
+  'Prisma': <Database />, 'TypeORM': <Database />, 'Mongoose': <Database />, 'Drizzle': <Database />,
+  'BullMQ': <Rabbit />, 'Temporal': <Rabbit />, 'RabbitMQ': <Rabbit />,
+  'OpenTelemetry': <GitBranch />, 'Prometheus': <GitBranch />, 'Winston': <GitBranch />,
+  'DefaultExternal': <Zap />,
+  'DefaultLLM': <BrainCircuit />,
+  'DefaultBlockchain': <Package />
+};
 
-const Node = ({
+const SectionTitle = ({ children }: { children: React.ReactNode }) => (
+  <h2 className="text-center font-mono text-xs uppercase tracking-widest text-white/40 mb-6">{children}</h2>
+);
+
+const TechTag = ({ children }: { children: React.ReactNode }) => (
+  <div className="text-[10px] bg-white/5 text-white/50 px-2 py-0.5 rounded-full">{children}</div>
+);
+
+const AdapterNode = ({
+  icon,
   title,
   subtitle,
-  icon,
-  items,
-  children,
+  tags,
   color,
-  className,
-  badge
+  delay = 0
 }: {
+  icon: React.ReactNode;
   title: string;
-  subtitle?: string;
-  icon?: React.ReactNode;
-  items?: string[];
-  children?: React.ReactNode;
-  color: 'blue' | 'purple' | 'green' | 'orange';
-  className?: string;
-  badge?: string;
+  subtitle: string;
+  tags: string[];
+  color: 'blue' | 'emerald';
+  delay?: number;
 }) => {
-  const colorClasses = {
-    blue: 'bg-blue-950/50 border-blue-700/60 text-blue-300',
-    purple: 'bg-purple-950/50 border-purple-700/60 text-purple-300',
-    green: 'bg-green-950/50 border-green-700/60 text-green-300',
-    orange: 'bg-orange-950/50 border-orange-700/60 text-orange-300',
-  };
-
-  const badgeColorClasses = {
-    blue: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
-    purple: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
-    green: 'bg-green-500/20 text-green-300 border-green-500/30',
-    orange: 'bg-orange-500/20 text-orange-300 border-orange-500/30',
-  }
+  const colorClass = color === 'blue' ? 'border-blue-500/50' : 'border-emerald-500/50';
 
   return (
-    <Card className={cn('bg-gray-900/60 border shadow-lg backdrop-blur-sm relative w-full h-full', colorClasses[color], className)}>
-      <CardContent className="p-4">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h3 className="font-bold text-white">{title}</h3>
-            {subtitle && <p className="text-xs text-white/50">{subtitle}</p>}
-          </div>
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: delay * 0.1 }}
+      whileHover={{ y: -5 }}
+      className={cn("bg-[#1E293B]/60 border border-white/10 rounded-2xl p-4 shadow-xl backdrop-blur-lg w-full max-w-xs mx-auto", colorClass)}
+    >
+      <div className="flex items-start gap-4">
+        <div className="bg-white/5 p-2 rounded-lg text-white/80">
           {icon}
         </div>
-        {badge && <Badge variant="outline" className={cn('mt-3', badgeColorClasses[color])}>{badge}</Badge>}
-        {items && (
-          <div className="mt-3 space-y-1.5">
-            {items.map((item) => (
-              <div key={item} className="text-sm bg-white/5 px-2 py-1 rounded-md text-white/80 text-ellipsis overflow-hidden whitespace-nowrap">
-                {item}
-              </div>
-            ))}
-          </div>
-        )}
-        {children}
-      </CardContent>
-    </Card>
+        <div className="flex-1">
+          <p className="text-[10px] uppercase font-mono tracking-wider text-white/40">{subtitle}</p>
+          <h3 className="font-bold text-white text-sm">{title}</h3>
+        </div>
+      </div>
+      {tags.length > 0 && (
+        <div className="flex flex-wrap gap-2 mt-4">
+          {tags.map(tag => <TechTag key={tag}>{tag}</TechTag>)}
+        </div>
+      )}
+    </motion.div>
   );
 };
 
-const Arrow = ({ label, isVertical = false }: { label?: string; isVertical?: boolean }) => (
-    <div className={cn("flex items-center justify-center text-green-400/80 w-full h-full", isVertical ? "flex-col" : "flex-row")}>
-        {label && <Badge variant="secondary" className="text-xs -mt-6 absolute">{label}</Badge>}
-        <ArrowRight className={cn(isVertical && "rotate-90")} />
-    </div>
+const DataArrow = ({ delay }: { delay: number }) => (
+  <div className="h-full flex items-center justify-center">
+    <ArrowRight
+      className="text-emerald-400/50 animate-pulse"
+      style={{ animationDelay: `${delay * 150}ms` }}
+    />
+  </div>
 );
 
-const DashedConnector = () => (
-    <div className="flex items-center justify-center w-full h-full">
-        <div className="w-full border-t-2 border-dashed border-gray-600"></div>
-    </div>
-);
-
-
-export function ArchitectureGraph({ config }: ArchitectureGraphProps) {
-  if (!config) return null;
-
-  const {
-    rootName,
-    contextName,
-    entities,
-    useCases,
-    apiFramework,
-    uiFramework,
-    persistenceAdapter,
-    messagingAdapter,
-    telemetryProvider,
-    externalApiPorts,
-  } = config;
-
-  const entityList = entities.split(',').map(e => e.trim()).filter(Boolean);
-  const useCaseList = useCases.split(',').map(u => u.trim()).filter(Boolean);
-  const externalApiList = (externalApiPorts || '').split(',').map(p => p.trim()).filter(Boolean);
-  
-  const outboundPorts = [
-      ...entityList.map(e => `I${e}Repository`),
-      'IMessagingPort',
-      'ITelemetryPort',
-      ...externalApiList.map(api => `I${api}Port`),
-  ];
-
-  const externalServiceMap = {
-      [persistenceAdapter]: { name: "PostgreSQL Database", icon: <Database className="text-orange-400" /> },
-      [messagingAdapter]: { name: "Message Broker", icon: <Rabbit className="text-orange-400" /> },
-      [telemetryProvider]: { name: "Grafana / Loki", icon: <Monitor className="text-orange-400" /> },
-      ...externalApiList.reduce((acc, api) => ({...acc, [api]: { name: `${api} API`, icon: <Zap className="text-orange-400" /> }}), {}),
-  }
-
-  const adapters = [
-      { name: persistenceAdapter, connectsTo: persistenceAdapter },
-      { name: messagingAdapter, connectsTo: messagingAdapter },
-      { name: telemetryProvider, connectsTo: telemetryProvider },
-      ...externalApiList.map(api => ({ name: `${api} Adapter`, connectsTo: api })),
-  ]
-
-  return (
-    <div className="bg-[#111827] text-gray-300 p-4 md:p-8 w-full min-h-full font-sans">
-      <div className="text-center mb-12">
-        <h2 className="text-3xl font-bold font-headline text-white">Hexagonal Architecture: <span className="text-purple-400">{rootName}</span></h2>
-      </div>
-
-      <div className="max-w-[90rem] mx-auto">
-        <div className="grid grid-cols-[2fr_1fr_3fr_1fr_3fr] gap-x-4 md:gap-x-8 items-stretch">
-          
-          {/* Col 1: DRIVERS */}
-          <div className="space-y-8 flex flex-col justify-center">
-            <Node color="blue" title={apiFramework} subtitle="Primary Adapter" icon={<Server />} badge="Controllers" />
-            <Node color="blue" title={uiFramework} subtitle="Primary Adapter" icon={<Monitor />} badge="Actions/Loaders"/>
-          </div>
-          
-          {/* Col 2: ARROWS TO CORE */}
-          <div className="flex flex-col justify-around items-center">
-            <Arrow />
-            <Arrow />
-          </div>
-
-          {/* Col 3: CORE */}
-          <div className="flex">
-            <Node color="purple" title="packages/core" subtitle={`${contextName} Bounded Context`} icon={<GitBranch />}>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
-                <Node color="purple" title="Domain" icon={<Layers />} items={entityList} />
-                <Node color="purple" title="Application" icon={<Briefcase />} items={useCaseList} />
-                <Node color="purple" title="Inbound Ports" icon={<ArrowRight />} items={useCaseList.map(uc => `I${uc}Port`)} />
-                <Node color="purple" title="Outbound Ports" icon={<ArrowRight />} items={outboundPorts} />
-              </div>
-            </Node>
-          </div>
-          
-          {/* Col 4: ARROWS FROM CORE */}
-          <div className="flex flex-col justify-around items-center">
-            {adapters.map((_, i) => <Arrow key={i} />)}
-          </div>
-
-          {/* Col 5: ADAPTERS & EXTERNAL */}
-          <div className="space-y-4">
-            {adapters.map(adapter => (
-              <div key={adapter.name} className="grid grid-cols-[2fr_1fr_2fr] gap-x-2 md:gap-x-4 items-center">
-                <Node color="green" title={adapter.name} subtitle="Outbound Adapter" icon={<Cog />} />
-                <DashedConnector />
-                {externalServiceMap[adapter.connectsTo] ? (
-                  <Node color="orange" title={externalServiceMap[adapter.connectsTo].name} subtitle="External Infrastructure" icon={externalServiceMap[adapter.connectsTo].icon} />
-                ) : <div />}
-              </div>
-            ))}
-          </div>
+const CorePortTag = ({ children, color, icon }: { children: React.ReactNode; color: 'blue' | 'emerald'; icon: React.ReactNode }) => {
+    const bgClass = color === 'blue' ? 'bg-blue-500/10 text-blue-400' : 'bg-emerald-500/10 text-emerald-400';
+    return (
+        <div className={cn("flex items-center gap-1.5 font-mono text-[10px] px-2 py-1 rounded-md", bgClass)}>
+            {icon}
+            {children}
         </div>
-      </div>
-      
-      {/* LEGEND */}
-      <div className="max-w-md mx-auto mt-16">
-        <Card className="bg-gray-900/50 border-gray-700">
-            <CardContent className="p-4">
-                <h4 className="font-bold text-white mb-3 text-lg font-headline">Legend</h4>
-                <div className="space-y-2 text-sm">
-                    <div className="flex items-center gap-3"><div className="w-4 h-4 rounded-sm bg-blue-950/50 border border-blue-700/60" /><div>Primary Adapters (Drivers)</div></div>
-                    <div className="flex items-center gap-3"><div className="w-4 h-4 rounded-sm bg-purple-950/50 border border-purple-700/60" /><div>Application Core (Hexagon)</div></div>
-                    <div className="flex items-center gap-3"><div className="w-4 h-4 rounded-sm bg-green-950/50 border border-green-700/60" /><div>Secondary Adapters (Driven)</div></div>
-                    <div className="flex items-center gap-3"><div className="w-4 h-4 rounded-sm bg-orange-950/50 border border-orange-700/60" /><div>External Services & Infrastructure</div></div>
-                </div>
-            </CardContent>
-        </Card>
-      </div>
+    )
+}
 
+const Legend = () => (
+    <div className="absolute bottom-10 left-1/2 -translate-x-1/2 bg-[#1E293B]/80 backdrop-blur-md border border-white/10 rounded-2xl px-6 py-3 shadow-2xl">
+        <div className="flex items-center gap-6 text-xs text-white/60">
+            <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-blue-500" /> Primary Adapters
+            </div>
+            <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-purple-500" /> Core Hexagon
+            </div>
+            <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-emerald-500" /> Secondary Adapters
+            </div>
+        </div>
     </div>
-  );
+)
+
+export function ArchitectureGraph({ config }: { config: ProjectConfig | null }) {
+    if (!config) return null;
+
+    const {
+        rootName, contextName, entities, useCases, apiFramework, uiFramework, persistenceAdapter, messagingAdapter, telemetryProvider, externalApiPorts,
+        withLlm, withBlockchain, llmProviders, blockchainNetworks
+    } = config;
+    
+    const entityList = entities.split(',').map(e => e.trim()).filter(Boolean);
+    const useCaseList = useCases.split(',').map(u => u.trim()).filter(Boolean);
+    const externalApiList = (externalApiPorts || '').split(',').map(p => p.trim()).filter(Boolean);
+    const llmProviderList = llmProviders || [];
+    const blockchainNetworkList = blockchainNetworks || [];
+
+    const drivers = [
+      { name: apiFramework, type: 'API', tags: [apiFramework] },
+      { name: uiFramework, type: 'UI', tags: [uiFramework] }
+    ];
+
+    const drivenAdapters = [
+      { name: persistenceAdapter, type: 'Persistence', tags: [persistenceAdapter, 'Database'] },
+      { name: messagingAdapter, type: 'Messaging', tags: [messagingAdapter, 'Queue'] },
+      { name: telemetryProvider, type: 'Telemetry', tags: [telemetryProvider, 'Monitoring'] },
+      ...externalApiList.map(api => ({ name: api, type: 'External API', tags: [api, 'SaaS']})),
+      ...(withLlm ? llmProviderList.map(p => ({ name: p, type: 'LLM Provider', tags: [p, 'AI']})) : []),
+      ...(withBlockchain ? blockchainNetworkList.map(p => ({ name: p, type: 'Blockchain Network', tags: [p, 'Web3']})) : []),
+    ].filter(a => a.name);
+
+    return (
+      <div className="relative bg-[#020617] text-white p-8 md:p-16 min-h-full overflow-hidden font-sans">
+        <div className="absolute inset-0 z-0 bg-[#0F172A] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]" />
+        <div className="absolute inset-0 z-0 opacity-[0.05] [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:40px_40px]" />
+        
+        <div className="relative z-10 max-w-7xl mx-auto">
+            <h1 className="text-center text-3xl font-bold font-headline mb-4">Architecture: <span className="text-purple-400">{rootName}</span></h1>
+            <p className="text-center text-white/50 mb-16">Visualizing the flow of control in a hexagonal system.</p>
+
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1.5fr_auto_1fr] gap-8 items-center">
+              <div className="space-y-6">
+                <SectionTitle>Drivers</SectionTitle>
+                {drivers.map((driver, i) => (
+                    <AdapterNode
+                      key={driver.name}
+                      icon={ICON_MAP[driver.name] || <Code />}
+                      title={driver.name}
+                      subtitle={driver.type}
+                      tags={driver.tags}
+                      color="blue"
+                      delay={i}
+                    />
+                ))}
+              </div>
+              
+              <div className="hidden lg:flex flex-col items-center justify-around h-full gap-y-24">
+                <DataArrow delay={1} />
+                <DataArrow delay={2} />
+              </div>
+
+              <div className="relative flex justify-center">
+                <div className="absolute inset-0 bg-purple-500/20 blur-3xl" />
+                <div className="relative bg-[#1E293B]/50 border border-purple-500/30 rounded-[2rem] p-6 w-[420px] backdrop-blur-xl">
+                  <SectionTitle>Core Hexagon</SectionTitle>
+                  <div className="flex items-center gap-2 justify-center mb-4">
+                      <div className="bg-purple-500/20 p-2 rounded-lg text-purple-300">
+                          <Package />
+                      </div>
+                      <div>
+                          <p className="text-xs uppercase font-mono text-purple-300/60">Bounded Context</p>
+                          <h3 className="font-bold text-purple-200">{contextName}</h3>
+                      </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4 mt-6">
+                      <div className="bg-[#0F172A] rounded-lg p-3 space-y-2">
+                        <h4 className="font-bold text-sm text-white/80 flex items-center gap-2"><Layers size={14}/> Domain</h4>
+                        {entityList.map(e => <p key={e} className="text-xs text-white/60 pl-2 border-l-2 border-white/10">{e}</p>)}
+                      </div>
+                      <div className="bg-[#0F172A] rounded-lg p-3 space-y-2">
+                        <h4 className="font-bold text-sm text-white/80 flex items-center gap-2"><Briefcase size={14}/> Application</h4>
+                        {useCaseList.map(uc => <p key={uc} className="text-xs text-white/60 pl-2 border-l-2 border-white/10">{uc}</p>)}
+                      </div>
+                  </div>
+
+                  <div className="mt-4 space-y-3">
+                      <div>
+                        <h4 className="font-mono text-[10px] text-white/40 mb-2">INBOUND PORTS (API)</h4>
+                        <div className="flex flex-wrap gap-2">
+                            {useCaseList.map(uc => <CorePortTag key={uc} color="blue" icon={<ArrowRight size={12}/>}>{`I${uc}Port`}</CorePortTag>)}
+                        </div>
+                      </div>
+                       <div>
+                        <h4 className="font-mono text-[10px] text-white/40 mb-2">OUTBOUND PORTS (SPI)</h4>
+                        <div className="flex flex-wrap gap-2">
+                            {entityList.map(e => <CorePortTag key={e} color="emerald" icon={<ArrowRight size={12}/>}>{`I${e}Repository`}</CorePortTag>)}
+                            <CorePortTag color="emerald" icon={<ArrowRight size={12}/>}>IMessagingPort</CorePortTag>
+                            <CorePortTag color="emerald" icon={<ArrowRight size={12}/>}>ITelemetryPort</CorePortTag>
+                            {externalApiList.map(api => <CorePortTag key={api} color="emerald" icon={<ArrowRight size={12}/>}>{`I${api}Port`}</CorePortTag>)}
+                             {withLlm && <CorePortTag color="emerald" icon={<ArrowRight size={12}/>}>ILlmProviderPort</CorePortTag>}
+                             {withBlockchain && <CorePortTag color="emerald" icon={<ArrowRight size={12}/>}>IChainReaderPort</CorePortTag>}
+                        </div>
+                      </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="hidden lg:flex flex-col items-center justify-around h-full">
+                {drivenAdapters.map((_, i) => <DataArrow key={i} delay={i + 3} />)}
+              </div>
+
+              <div className="space-y-6">
+                <SectionTitle>Driven Adapters</SectionTitle>
+                 {drivenAdapters.map((adapter, i) => {
+                    let icon = ICON_MAP[adapter.name] || ICON_MAP['DefaultExternal'];
+                    if (adapter.type === 'LLM Provider') icon = ICON_MAP['DefaultLLM'];
+                    if (adapter.type === 'Blockchain Network') icon = ICON_MAP['DefaultBlockchain'];
+                    
+                    return (<AdapterNode
+                      key={adapter.name}
+                      icon={icon}
+                      title={adapter.name}
+                      subtitle={adapter.type}
+                      tags={adapter.tags}
+                      color="emerald"
+                      delay={i + 2}
+                    />)
+                })}
+              </div>
+            </div>
+        </div>
+
+        <Legend />
+      </div>
+    );
 }
