@@ -66,7 +66,7 @@ const generationSteps = [
 
 
 const GeneratingState = ({ progress, currentStep }: { progress: number; currentStep: string }) => (
-  <Card className="overflow-hidden w-full max-w-lg shadow-2xl bg-card border-0">
+  <Card className="overflow-hidden w-full max-w-lg bg-card border-width-1 border-orange-200">
       <div className="p-8 md:p-12">
         <div className="flex items-center justify-center space-x-4 mb-8">
           <Terminal className="h-8 w-8 text-primary animate-pulse" />
