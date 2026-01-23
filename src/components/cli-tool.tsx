@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from "react";
@@ -13,7 +14,7 @@ import {
   GitCommit,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { generateProjectData } from "@/lib/project-generator";
 import type { File, Folder } from "@/lib/project-generator";
@@ -65,22 +66,18 @@ const generationSteps = [
 
 
 const GeneratingState = ({ progress, currentStep }: { progress: number; currentStep: string }) => (
-  <div className="flex items-center justify-center h-full">
-    <Card className="overflow-hidden w-full max-w-lg">
-      <CardHeader>
-        <div className="flex items-center justify-center space-x-4">
+  <Card className="overflow-hidden w-full max-w-lg shadow-2xl border-0">
+      <div className="p-8 md:p-12">
+        <div className="flex items-center justify-center space-x-4 mb-8">
           <Terminal className="h-8 w-8 text-primary animate-pulse" />
-          <CardTitle>Generating Project...</CardTitle>
+          <h2 className="text-2xl font-light text-foreground">Generating Project...</h2>
         </div>
-      </CardHeader>
-      <div className="p-8 md:p-12 pt-0">
         <Progress value={progress} className="w-full mb-2" />
-        <p className="text-center text-muted-foreground text-sm h-5">
+        <p className="text-center text-muted-foreground font-light text-sm h-5">
           {currentStep}
         </p>
       </div>
-    </Card>
-  </div>
+  </Card>
 );
 
 const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleReset, setSelectedFile, selectedFile, activeConfig }: {
