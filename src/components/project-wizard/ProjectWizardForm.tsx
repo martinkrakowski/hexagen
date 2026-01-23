@@ -3,7 +3,6 @@
 import * as React from 'react';
 import { Form } from "@/components/ui/form";
 import { Card } from '@/components/ui/card';
-import { Button } from "@/components/ui/button";
 import type { ProjectConfig } from './config';
 import {
   apiFrameworkOptions,
@@ -28,6 +27,16 @@ import { HexRocketIllustration } from './HexRocketIllustration';
 import { WizardFooter } from './WizardFooter';
 import { WizardHeader } from './WizardHeader';
 import { WizardStepContent } from './WizardStepContent';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface ProjectWizardFormProps {
   onGenerate: (config: ProjectConfig, id?: string) => void;
@@ -39,7 +48,7 @@ interface ProjectWizardFormProps {
   projectId?: string;
 }
 
-const stepComponentMap: Record<string, React.FC> = {
+const stepComponentMap: Record<string, React.FC<any>> = {
   project_type: ProjectTypeStep,
   llm_config: LlmConfigStep,
   blockchain_config: BlockchainConfigStep,
@@ -60,14 +69,45 @@ export const ProjectWizardForm: React.FC<ProjectWizardFormProps> = ({
   projectId,
 }) => {
   const wizard = useProjectWizard(initialConfig, onGenerate, projectId);
-  const { form, activeStepDefinition } = wizard;
+  const { form, activeStepDefinition, visibleSteps, goToStep } = wizard;
   const { formState: { isDirty } } = form;
+
+  const [dialogState, setDialogState] = React.useState<{ open: boolean, targetStep?: number, tagName?: string }>({ open: false });
+
+  const tagToStepId = React.useMemo(() => {
+    const mapping: Record<string, string> = {};
+    [...apiFrameworkOptions, ...uiFrameworkOptions].forEach(opt => mapping[opt] = 'drivers');
+    [...persistenceAdapterOptions, ...messagingAdapterOptions, ...telemetryProviderOptions].forEach(opt => mapping[opt] = 'adapters');
+    llmProviderOptions.forEach(opt => mapping[opt] = 'llm_config');
+    blockchainNetworkOptions.forEach(opt => mapping[opt] = 'blockchain_config');
+    return mapping;
+  }, []);
+
+  const handleReadOnlyTagClick = (tag: string) => {
+      const stepId = tagToStepId[tag];
+      if (stepId) {
+          const stepIndex = visibleSteps.findIndex(s => s.id === stepId);
+          if (stepIndex !== -1) {
+              setDialogState({ open: true, targetStep: stepIndex, tagName: tag });
+          }
+      }
+  };
+
+  const handleConfirmNavigation = () => {
+    if (dialogState.targetStep !== undefined) {
+      goToStep(dialogState.targetStep);
+    }
+    setDialogState({ open: false });
+  };
 
   if (!activeStepDefinition) {
     return null;
   }
 
   const ActiveStepComponent = stepComponentMap[activeStepDefinition.id];
+  const componentProps = activeStepDefinition.id === 'core' 
+    ? { onReadOnlyTagClick: handleReadOnlyTagClick } 
+    : {};
 
   return (
     <div className="w-full max-w-5xl mx-auto transition-all duration-300">
@@ -81,7 +121,7 @@ export const ProjectWizardForm: React.FC<ProjectWizardFormProps> = ({
                 description={activeStepDefinition.description}
                 projectId={projectId}
               />
-              <WizardStepContent ActiveStepComponent={ActiveStepComponent} />
+              <WizardStepContent ActiveStepComponent={ActiveStepComponent} componentProps={componentProps} />
               <WizardFooter
                 {...wizard}
                 isDirty={isDirty}
@@ -101,6 +141,20 @@ export const ProjectWizardForm: React.FC<ProjectWizardFormProps> = ({
         onOpenChange={wizard.setShowResetConfirm}
         onConfirm={wizard.handleConfirmReset}
       />
+      <AlertDialog open={dialogState.open} onOpenChange={(open) => !open && setDialogState({ open: false })}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Navigate to Configuration?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The "{dialogState.tagName}" port is automatically managed based on selections in previous steps. Would you like to navigate to the step where it was configured?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmNavigation}>Yes, Navigate</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

@@ -11,10 +11,11 @@ interface TagInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   onChange: (value: string[]) => void;
   readOnlyTags?: string[];
   max?: number;
+  onReadOnlyTagClick?: (tag: string) => void;
 }
 
 export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
-  ({ className, value, onChange, readOnlyTags, max, ...props }, ref) => {
+  ({ className, value, onChange, readOnlyTags, max, onReadOnlyTagClick, ...props }, ref) => {
     const [inputValue, setInputValue] = React.useState("");
     const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -29,7 +30,6 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
         const currentTags = Array.isArray(value) ? value : [];
         if (newTag && !currentTags.includes(newTag)) {
           if (max && currentTags.length >= max) {
-            // Optionally notify user about max tags limit
             setInputValue("");
             return;
           }
@@ -67,19 +67,38 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
       >
         {tags.map((tag) => {
             const isReadOnly = readOnly.includes(tag);
+            if(isReadOnly) {
+                return (
+                    <button
+                        type="button"
+                        key={tag}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onReadOnlyTagClick?.(tag);
+                        }}
+                        className="rounded-md outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                        <Badge
+                            variant="secondary"
+                            className="cursor-pointer gap-1.5 pl-2 pr-2"
+                        >
+                            <Lock className="h-3 w-3" />
+                            {tag}
+                        </Badge>
+                    </button>
+                );
+            }
             return (
                 <Badge 
                   key={tag} 
                   variant="secondary" 
-                  className={cn("gap-1.5", isReadOnly ? "pl-2 pr-2 cursor-default" : "pr-1.5")}
+                  className="gap-1.5 pr-1.5"
                 >
-                    {isReadOnly && <Lock className="h-3 w-3" />}
                     {tag}
-                    {!isReadOnly && (
                     <button
                         type="button"
                         onClick={(e) => {
-                        e.stopPropagation(); // prevent focus on input
+                        e.stopPropagation();
                         removeTag(tag);
                         }}
                         className="rounded-full outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -87,7 +106,6 @@ export const TagInput = React.forwardRef<HTMLInputElement, TagInputProps>(
                         <X className="h-3 w-3" />
                         <span className="sr-only">Remove {tag}</span>
                     </button>
-                    )}
                 </Badge>
             )
         })}

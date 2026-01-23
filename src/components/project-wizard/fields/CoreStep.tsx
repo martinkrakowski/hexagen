@@ -12,15 +12,21 @@ import {
 import { useEffect, useMemo } from "react";
 import type { ProjectConfig } from "../config";
 import {
+  apiFrameworkOptions,
   blockchainNetworkOptions,
   llmProviderOptions,
-  persistenceAdapterOptions,
   messagingAdapterOptions,
+  persistenceAdapterOptions,
   telemetryProviderOptions,
+  uiFrameworkOptions,
 } from "../config";
 import { TagInput } from "@/components/ui/tag-input";
 
-export const CoreStep = () => {
+interface CoreStepProps {
+  onReadOnlyTagClick: (tag: string) => void;
+}
+
+export const CoreStep: React.FC<CoreStepProps> = ({ onReadOnlyTagClick }) => {
   const form = useFormContext<ProjectConfig>();
   const { watch, setValue, getValues } = form;
 
@@ -41,7 +47,6 @@ export const CoreStep = () => {
   ].filter(Boolean), [persistenceAdapter, messagingAdapter, telemetryProvider, llmProviders, blockchainNetworks]);
 
   useEffect(() => {
-    // This ensures we don't accidentally receive a non-array value.
     const currentPorts = getValues('externalApiPorts');
     const portArray = Array.isArray(currentPorts) ? currentPorts : [];
     
@@ -51,10 +56,11 @@ export const CoreStep = () => {
       ...persistenceAdapterOptions,
       ...messagingAdapterOptions,
       ...telemetryProviderOptions,
+      ...apiFrameworkOptions,
+      ...uiFrameworkOptions
     ];
     
-    // Identify which of the current ports were manually added by the user.
-    const manualPorts = portArray.filter(port => !allAutoOptions.includes(port as any));
+    const manualPorts = portArray.filter(port => !allAutoOptions.some(opt => opt === port));
 
     const newPortSet = new Set([...manualPorts, ...autoSelectedPorts]);
     const newPorts = Array.from(newPortSet);
@@ -165,10 +171,11 @@ export const CoreStep = () => {
                 onChange={(tags) => field.onChange(tags)}
                 value={field.value || []}
                 readOnlyTags={autoSelectedPorts}
+                onReadOnlyTagClick={onReadOnlyTagClick}
               />
             </FormControl>
             <FormDescription className="font-light">
-              Outbound ports for external services. Selections from previous steps are auto-added and cannot be removed here.
+              Outbound ports for external services. Selections from previous steps are auto-added and cannot be removed here. Click a locked port to navigate to its configuration.
             </FormDescription>
             <FormMessage />
           </FormItem>
