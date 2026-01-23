@@ -5,7 +5,6 @@ import { saveAs } from "file-saver";
 import { generateProjectData } from "@/lib/project-generator";
 import type { File, Folder } from "@/lib/project-generator";
 import type { ProjectConfig } from "@/components/project-wizard/config";
-import { generationSteps } from "@/components/generating-state";
 
 export type SavedProject = {
   id: string;
@@ -17,10 +16,7 @@ export type SavedProject = {
 
 
 export const useProjectGenerator = () => {
-  const [isGenerating, setIsGenerating] = React.useState(false);
   const [isGenerated, setIsGenerated] = React.useState(false);
-  const [progress, setProgress] = React.useState(0);
-  const [currentStep, setCurrentStep] = React.useState("");
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
   const [project, setProject] = React.useState<Folder | null>(null);
   const [activeConfig, setActiveConfig] = React.useState<ProjectConfig | null>(null);
@@ -56,25 +52,8 @@ export const useProjectGenerator = () => {
     const generatedProject = generateProjectData(config);
     setProject(generatedProject);
     setActiveConfig(config);
-    
     setEditingProject(null);
-    setIsGenerating(true);
-
-    let step = 0;
-    const interval = setInterval(() => {
-      step++;
-      setCurrentStep(generationSteps[step - 1]);
-      setProgress((prev) =>
-        Math.min(prev + 100 / generationSteps.length, 100)
-      );
-      if (step >= generationSteps.length) {
-        clearInterval(interval);
-        setTimeout(() => {
-          setIsGenerating(false);
-          setIsGenerated(true);
-        }, 100);
-      }
-    }, 100);
+    setIsGenerated(true);
   };
 
   const handleGenerate = (config: ProjectConfig, id?: string) => {
@@ -135,9 +114,6 @@ export const useProjectGenerator = () => {
 
   const handleReset = () => {
     setIsGenerated(false);
-    setIsGenerating(false);
-    setProgress(0);
-    setCurrentStep("");
     setSelectedFile(null);
     setProject(null);
     setActiveConfig(null);
@@ -151,7 +127,6 @@ export const useProjectGenerator = () => {
   const handleEdit = (project: SavedProject) => {
     setEditingProject(project);
     setIsGenerated(false);
-    setIsGenerating(false);
   };
 
   const handleEditCurrentProject = () => {
@@ -219,10 +194,7 @@ export const useProjectGenerator = () => {
   };
 
   return {
-    isGenerating,
     isGenerated,
-    progress,
-    currentStep,
     selectedFile,
     project,
     activeConfig,

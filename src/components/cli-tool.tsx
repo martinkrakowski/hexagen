@@ -14,16 +14,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { PresetSelectionScreen } from "@/components/preset-selection-screen";
 import { cn } from "@/lib/utils";
-import { GeneratingState } from "./generating-state";
 import { GeneratedState } from "./generated-state";
 import { useProjectGenerator } from "@/hooks/use-project-generator";
 
 export function CliTool() {
   const {
-    isGenerating,
     isGenerated,
-    progress,
-    currentStep,
     selectedFile,
     project,
     activeConfig,
@@ -52,11 +48,11 @@ export function CliTool() {
       <section
         className={cn(
           "w-full h-full flex transition-all duration-500",
-          (isGenerating || !isGenerated) && "items-center justify-center p-8",
+          !isGenerated && "items-center justify-center p-8",
           isGenerated && "p-0"
         )}
       >
-        {!isGenerated && !isGenerating && (
+        {!isGenerated && (
           <PresetSelectionScreen
             onGenerate={handleGenerate}
             initialConfig={editingProject?.config}
@@ -70,9 +66,6 @@ export function CliTool() {
             project={project}
             onCancelEditFromGenerated={handleReturnToGeneratedState}
           />
-        )}
-        {isGenerating && (
-          <GeneratingState progress={progress} currentStep={currentStep} />
         )}
         {isGenerated && (
           <GeneratedState
