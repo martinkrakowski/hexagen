@@ -66,7 +66,7 @@ const generationSteps = [
 
 
 const GeneratingState = ({ progress, currentStep }: { progress: number; currentStep: string }) => (
-  <Card className="overflow-hidden w-full max-w-lg shadow-2xl border-0">
+  <Card className="overflow-hidden w-full max-w-lg shadow-2xl bg-card border-0">
       <div className="p-8 md:p-12">
         <div className="flex items-center justify-center space-x-4 mb-8">
           <Terminal className="h-8 w-8 text-primary animate-pulse" />
@@ -89,7 +89,7 @@ const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleRes
   selectedFile: File | null;
   activeConfig: ProjectConfig | null;
 }) => (
-  <div className="w-full h-full flex flex-col overflow-hidden bg-card">
+  <div className="w-full h-full flex flex-col overflow-hidden">
    <div className="p-4 border-b sticky top-0 bg-card/80 backdrop-blur-sm z-10 flex justify-between items-center">
       <h3 className="font-bold font-headline flex items-center gap-2">
         <Package /> {project?.name}
@@ -352,8 +352,7 @@ export function CliTool() {
     <>
       <section className={cn(
         "w-full h-full flex transition-all duration-300",
-        !isGenerated && "items-center justify-center",
-        !isGenerated && !isGenerating && "p-4 sm:p-6 md:p-8"
+        isGenerated ? "" : "items-center justify-center p-4 sm:p-6 md:p-8"
       )}>
         {!isGenerated && !isGenerating && (
           <PresetSelectionScreen
