@@ -184,7 +184,7 @@ const wizardSteps = [
 const HexRocketIllustration = () => (
     <div className="hidden md:flex md:w-1/3 bg-gray-50 items-center justify-center p-8 border-r border-gray-100">
         <Image
-            src="https://bd449392-d8ac-45c7-94f6-80714184053a-00-35rqfdtmrndqs.picard.replit.dev/@fs/home/runner/workspace/attached_assets/generated_images/ubuntu_installer_style_rocket_illustration.png"
+            src="/images/rocket-illustration.png"
             alt="HexaGen Rocket Illustration"
             width={280}
             height={280}
@@ -268,6 +268,8 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
             });
             setWizardView('steps');
             setCurrentStepIndex(0);
+        } else {
+            form.reset(emptyFormValues);
         }
     }, [initialConfig, form.reset]);
 
@@ -655,4 +657,5 @@ export const PresetSelectionScreen: FC<PresetSelectionScreenProps> = ({
     
 
     
+
 
