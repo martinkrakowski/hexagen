@@ -75,12 +75,10 @@ const AdapterNode = ({
 };
 
 const DataArrow = ({ delay }: { delay: number }) => (
-  <div className="h-full flex items-center justify-center">
     <ArrowRight
       className="text-emerald-400/50 animate-pulse"
       style={{ animationDelay: `${delay * 150}ms` }}
     />
-  </div>
 );
 
 const CorePortTag = ({ children, color, icon }: { children: React.ReactNode; color: 'blue' | 'emerald'; icon: React.ReactNode }) => {
@@ -162,9 +160,10 @@ export function ArchitectureGraph({ config }: { config: ProjectConfig | null }) 
                 ))}
               </div>
               
-              <div className="hidden lg:flex flex-col items-center justify-around h-full gap-y-24">
-                <DataArrow delay={1} />
-                <DataArrow delay={2} />
+              <div className="hidden lg:flex flex-col items-center justify-around h-full">
+                {drivers.map((driver, i) => (
+                  <DataArrow key={driver.name} delay={i} />
+                ))}
               </div>
 
               <div className="relative flex justify-center">
@@ -215,7 +214,7 @@ export function ArchitectureGraph({ config }: { config: ProjectConfig | null }) 
               </div>
 
               <div className="hidden lg:flex flex-col items-center justify-around h-full">
-                {drivenAdapters.map((_, i) => <DataArrow key={i} delay={i + 3} />)}
+                {drivenAdapters.map((adapter, i) => <DataArrow key={adapter.name || i} delay={i + drivers.length} />)}
               </div>
 
               <div className="space-y-6">
@@ -232,7 +231,7 @@ export function ArchitectureGraph({ config }: { config: ProjectConfig | null }) 
                       subtitle={adapter.type}
                       tags={adapter.tags}
                       color="emerald"
-                      delay={i + 2}
+                      delay={i + drivers.length}
                     />)
                 })}
               </div>
