@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useFormContext } from "react-hook-form";
@@ -31,18 +30,22 @@ export const CoreStep = () => {
       ...(blockchainNetworks || []),
     ];
 
-    const currentPorts = getValues('externalApiPorts') || [];
+    const currentPortsValue = getValues('externalApiPorts');
+    const currentPorts = Array.isArray(currentPortsValue) ? currentPortsValue : [];
     
     // Identify which of the current ports were manually added by the user.
-    const manualPorts = (currentPorts || []).filter(port => 
+    const manualPorts = currentPorts.filter(port => 
       !llmProviderOptions.includes(port) && !blockchainNetworkOptions.includes(port)
     );
 
     const newPortSet = new Set([...manualPorts, ...selectedProviderPorts]);
     const newPorts = Array.from(newPortSet);
 
+    const sortedCurrentPorts = [...currentPorts].sort();
+    const sortedNewPorts = [...newPorts].sort();
+
     // Only update if there's a change to avoid re-renders
-    if (JSON.stringify(newPorts.sort()) !== JSON.stringify(currentPorts.sort())) {
+    if (JSON.stringify(sortedNewPorts) !== JSON.stringify(sortedCurrentPorts)) {
         setValue('externalApiPorts', newPorts, { shouldDirty: true, shouldValidate: true });
     }
   }, [llmProviders, blockchainNetworks, setValue, getValues, withLlm, withBlockchain]);
