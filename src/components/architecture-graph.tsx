@@ -8,7 +8,7 @@ import {
 import type { ProjectConfig } from '@/components/project-wizard/config';
 import { cn } from '@/lib/utils';
 import { motion } from "framer-motion";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Separator } from "@/components/ui/separator";
 import { persistenceAdapterMap, messagingAdapterMap, telemetryProviderMap, externalApiAdapterMap } from '@/lib/adapters';
 import { DRIVER_MAP } from '@/lib/drivers';
@@ -127,7 +127,7 @@ const AdapterNode = ({
 
   const hasPackageInfo = dependencies || devDependencies;
 
-  const tooltipContent = (
+  const popoverContent = (
     <div className="max-w-xs p-2">
       <h4 className="font-bold mb-1">{title}</h4>
       {description && <p className="text-sm text-muted-foreground mb-2">{description}</p>}
@@ -150,35 +150,33 @@ const AdapterNode = ({
   );
   
   return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <motion.div
-            whileHover={{ y: -5 }}
-            transition={{ type: "spring", stiffness: 300 }}
-            className={cn("bg-white rounded-3xl p-5 shadow-xl border border-gray-200/50 w-full max-w-xs mx-auto cursor-help")}
-          >
-            <div className="flex items-start gap-4">
-              <div className="bg-gray-50 p-3 rounded-2xl text-gray-600">
-                {icon}
-              </div>
-              <div className="flex-1">
-                <p className="text-[10px] uppercase font-semibold tracking-wider text-gray-400">{subtitle}</p>
-                <h3 className="font-bold text-gray-800 text-base">{title}</h3>
-              </div>
+    <Popover>
+      <PopoverTrigger asChild>
+        <motion.div
+          whileHover={{ y: -5 }}
+          transition={{ type: "spring", stiffness: 300 }}
+          className={cn("bg-white rounded-3xl p-5 shadow-xl border border-gray-200/50 w-full max-w-xs mx-auto cursor-pointer")}
+        >
+          <div className="flex items-start gap-4">
+            <div className="bg-gray-50 p-3 rounded-2xl text-gray-600">
+              {icon}
             </div>
-            {tags.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-4">
-                {tags.map(tag => <TechTag key={tag}>{tag}</TechTag>)}
-              </div>
-            )}
-          </motion.div>
-        </TooltipTrigger>
-        <TooltipContent>
-          {tooltipContent}
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+            <div className="flex-1">
+              <p className="text-[10px] uppercase font-semibold tracking-wider text-gray-400">{subtitle}</p>
+              <h3 className="font-bold text-gray-800 text-base">{title}</h3>
+            </div>
+          </div>
+          {tags.length > 0 && (
+            <div className="flex flex-wrap gap-2 mt-4">
+              {tags.map(tag => <TechTag key={tag}>{tag}</TechTag>)}
+            </div>
+          )}
+        </motion.div>
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-0">
+        {popoverContent}
+      </PopoverContent>
+    </Popover>
   );
 };
 
@@ -271,66 +269,64 @@ export function ArchitectureGraph({ config }: { config: ProjectConfig | null }) 
               </div>
 
               {/* Core Hexagon */}
-               <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <div className="relative flex justify-center px-8 mt-8 cursor-help">
-                      <div className="absolute inset-0 bg-blue-500/10 blur-[100px] rounded-full" />
-                      <div className="relative bg-white/80 border border-gray-200/50 rounded-[2.5rem] p-8 w-[460px] shadow-2xl backdrop-blur-lg">
-                        <SectionTitle>Core Hexagon</SectionTitle>
-                        <div className="flex items-center gap-3 justify-center mb-6">
-                            <div className="bg-purple-500/10 p-3 rounded-2xl text-purple-600">
-                                <Package size={20}/>
-                            </div>
-                            <div>
-                                <p className="text-xs uppercase font-semibold text-purple-400">Bounded Context</p>
-                                <h3 className="font-bold text-purple-800 text-lg">{contextName}</h3>
-                            </div>
-                        </div>
-                        
-                        <div className="grid grid-cols-2 gap-4 mt-6">
-                            <div className="bg-gray-50 rounded-2xl p-4 space-y-2 border border-gray-200/80">
-                              <h4 className="font-bold text-sm text-gray-700 flex items-center gap-2"><Layers size={14}/> Domain</h4>
-                              {entityList.map(e => <p key={e} className="text-xs text-gray-500 pl-2 border-l-2 border-gray-200 shadow-sm font-mono bg-white/50 py-1 rounded-r-md">{e}</p>)}
-                            </div>
-                            <div className="bg-gray-50 rounded-2xl p-4 space-y-2 border border-gray-200/80">
-                              <h4 className="font-bold text-sm text-gray-700 flex items-center gap-2"><Briefcase size={14}/> Application</h4>
-                              {useCaseList.map(uc => <p key={uc} className="text-xs text-gray-500 pl-2 border-l-2 border-gray-200 shadow-sm font-mono bg-white/50 py-1 rounded-r-md">{uc}</p>)}
-                            </div>
-                        </div>
+               <Popover>
+                <PopoverTrigger asChild>
+                  <div className="relative flex justify-center px-8 mt-8 cursor-pointer">
+                    <div className="absolute inset-0 bg-blue-500/10 blur-[100px] rounded-full" />
+                    <div className="relative bg-white/80 border border-gray-200/50 rounded-[2.5rem] p-8 w-[460px] shadow-2xl backdrop-blur-lg">
+                      <SectionTitle>Core Hexagon</SectionTitle>
+                      <div className="flex items-center gap-3 justify-center mb-6">
+                          <div className="bg-purple-500/10 p-3 rounded-2xl text-purple-600">
+                              <Package size={20}/>
+                          </div>
+                          <div>
+                              <p className="text-xs uppercase font-semibold text-purple-400">Bounded Context</p>
+                              <h3 className="font-bold text-purple-800 text-lg">{contextName}</h3>
+                          </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-4 mt-6">
+                          <div className="bg-gray-50 rounded-2xl p-4 space-y-2 border border-gray-200/80">
+                            <h4 className="font-bold text-sm text-gray-700 flex items-center gap-2"><Layers size={14}/> Domain</h4>
+                            {entityList.map(e => <p key={e} className="text-xs text-gray-500 pl-2 border-l-2 border-gray-200 shadow-sm font-mono bg-white/50 py-1 rounded-r-md">{e}</p>)}
+                          </div>
+                          <div className="bg-gray-50 rounded-2xl p-4 space-y-2 border border-gray-200/80">
+                            <h4 className="font-bold text-sm text-gray-700 flex items-center gap-2"><Briefcase size={14}/> Application</h4>
+                            {useCaseList.map(uc => <p key={uc} className="text-xs text-gray-500 pl-2 border-l-2 border-gray-200 shadow-sm font-mono bg-white/50 py-1 rounded-r-md">{uc}</p>)}
+                          </div>
+                      </div>
 
-                        <div className="mt-6 space-y-4">
-                            <div>
-                              <h4 className="font-mono text-xs text-gray-400 mb-3 uppercase font-bold tracking-[0.15em]">Inbound Ports (API)</h4>
-                              <div className="flex flex-wrap gap-2">
-                                  {useCaseList.map(uc => <CorePortTag key={uc} color="blue" icon={<ArrowRight size={12}/>}>{`I${uc}Port`}</CorePortTag>)}
-                              </div>
+                      <div className="mt-6 space-y-4">
+                          <div>
+                            <h4 className="font-mono text-xs text-gray-400 mb-3 uppercase font-bold tracking-[0.15em]">Inbound Ports (API)</h4>
+                            <div className="flex flex-wrap gap-2">
+                                {useCaseList.map(uc => <CorePortTag key={uc} color="blue" icon={<ArrowRight size={12}/>}>{`I${uc}Port`}</CorePortTag>)}
                             </div>
-                             <div>
-                              <h4 className="font-mono text-xs text-gray-400 mb-3 uppercase font-bold tracking-[0.15em]">Outbound Ports (SPI)</h4>
-                              <div className="flex flex-wrap gap-2">
-                                  {entityList.map(e => <CorePortTag key={e} color="emerald" icon={<ArrowRight size={12}/>}>{`I${e}Repository`}</CorePortTag>)}
-                                  <CorePortTag color="emerald" icon={<ArrowRight size={12}/>}>IMessagingPort</CorePortTag>
-                                  <CorePortTag color="emerald" icon={<ArrowRight size={12}/>}>ITelemetryPort</CorePortTag>
-                                  {externalApiList.map(api => <CorePortTag key={api} color="emerald" icon={<ArrowRight size={12}/>}>{`I${api}Port`}</CorePortTag>)}
-                                   {withLlm && <CorePortTag color="emerald" icon={<ArrowRight size={12}/>}>ILlmProviderPort</CorePortTag>}
-                                   {withBlockchain && <CorePortTag color="emerald" icon={<ArrowRight size={12}/>}>IChainReaderPort</CorePortTag>}
-                              </div>
+                          </div>
+                           <div>
+                            <h4 className="font-mono text-xs text-gray-400 mb-3 uppercase font-bold tracking-[0.15em]">Outbound Ports (SPI)</h4>
+                            <div className="flex flex-wrap gap-2">
+                                {entityList.map(e => <CorePortTag key={e} color="emerald" icon={<ArrowRight size={12}/>}>{`I${e}Repository`}</CorePortTag>)}
+                                <CorePortTag color="emerald" icon={<ArrowRight size={12}/>}>IMessagingPort</CorePortTag>
+                                <CorePortTag color="emerald" icon={<ArrowRight size={12}/>}>ITelemetryPort</CorePortTag>
+                                {externalApiList.map(api => <CorePortTag key={api} color="emerald" icon={<ArrowRight size={12}/>}>{`I${api}Port`}</CorePortTag>)}
+                                 {withLlm && <CorePortTag color="emerald" icon={<ArrowRight size={12}/>}>ILlmProviderPort</CorePortTag>}
+                                 {withBlockchain && <CorePortTag color="emerald" icon={<ArrowRight size={12}/>}>IChainReaderPort</CorePortTag>}
                             </div>
-                        </div>
+                          </div>
                       </div>
                     </div>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                     <div className="max-w-xs p-2">
-                      <h4 className="font-bold mb-1">Core Hexagon</h4>
-                      <p className="text-sm text-muted-foreground">
-                        The heart of your application, containing all business logic. It is completely isolated from external concerns like databases or UI frameworks.
-                      </p>
-                    </div>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+                  </div>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">
+                   <div className="max-w-xs p-2">
+                    <h4 className="font-bold mb-1">Core Hexagon</h4>
+                    <p className="text-sm text-muted-foreground">
+                      The heart of your application, containing all business logic. It is completely isolated from external concerns like databases or UI frameworks.
+                    </p>
+                  </div>
+                </PopoverContent>
+              </Popover>
 
               {/* Driven Adapters Column */}
               <div className="w-[320px] space-y-6">
