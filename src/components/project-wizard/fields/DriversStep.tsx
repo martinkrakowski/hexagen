@@ -10,7 +10,7 @@ import {
   FormDescription,
 } from "@/components/ui/form";
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { projectConfigSchema } from '../config';
+import { apiFrameworkOptions, uiFrameworkOptions } from '../config';
 
 export const DriversStep = () => {
     const form = useFormContext();
@@ -26,7 +26,7 @@ export const DriversStep = () => {
                         <FormDescription className="font-light">The driver for your API.</FormDescription>
                         <FormControl>
                             <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
-                                {projectConfigSchema.shape.apiFramework._def.innerType.options.map((option: string) => (
+                                {apiFrameworkOptions.map((option) => (
                                     <FormItem key={option} className="flex items-center space-x-3 space-y-0">
                                         <FormControl>
                                             <RadioGroupItem value={option} id={`api-${option}`} />
@@ -49,7 +49,7 @@ export const DriversStep = () => {
                         <FormDescription className="font-light">The driver for your user interface.</FormDescription>
                         <FormControl>
                             <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
-                                {projectConfigSchema.shape.uiFramework._def.innerType.options.map((option: string) => (
+                                {uiFrameworkOptions.map((option) => (
                                     <FormItem key={option} className="flex items-center space-x-3 space-y-0">
                                         <FormControl>
                                             <RadioGroupItem value={option} id={`ui-${option}`} />

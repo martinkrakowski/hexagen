@@ -12,7 +12,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { useEffect } from "react";
 import type { ProjectConfig } from "../config";
-import { blockchainNetworkOptions, llmProviderOptions } from "../config";
+import {
+  blockchainNetworkOptions,
+  llmProviderOptions,
+  persistenceAdapterOptions,
+  messagingAdapterOptions,
+  telemetryProviderOptions,
+} from "../config";
 import { TagInput } from "@/components/ui/tag-input";
 
 export const CoreStep = () => {
@@ -24,21 +30,33 @@ export const CoreStep = () => {
   const llmProviders = watch('llmProviders');
   const blockchainNetworks = watch('blockchainNetworks');
   const externalApiPorts = watch('externalApiPorts');
+  const persistenceAdapter = watch('persistenceAdapter');
+  const messagingAdapter = watch('messagingAdapter');
+  const telemetryProvider = watch('telemetryProvider');
 
   useEffect(() => {
-    const selectedProviderPorts = [
+    const autoSelectedPorts = [
       ...(llmProviders || []),
       ...(blockchainNetworks || []),
-    ];
+      persistenceAdapter,
+      messagingAdapter,
+      telemetryProvider,
+    ].filter(Boolean);
 
     const currentPorts = externalApiPorts || [];
     
+    const allAutoOptions = [
+      ...llmProviderOptions,
+      ...blockchainNetworkOptions,
+      ...persistenceAdapterOptions,
+      ...messagingAdapterOptions,
+      ...telemetryProviderOptions,
+    ];
+    
     // Identify which of the current ports were manually added by the user.
-    const manualPorts = currentPorts.filter(port => 
-      !llmProviderOptions.includes(port) && !blockchainNetworkOptions.includes(port)
-    );
+    const manualPorts = currentPorts.filter(port => !allAutoOptions.includes(port));
 
-    const newPortSet = new Set([...manualPorts, ...selectedProviderPorts]);
+    const newPortSet = new Set([...manualPorts, ...autoSelectedPorts]);
     const newPorts = Array.from(newPortSet);
 
     const sortedCurrentPorts = [...currentPorts].sort();
@@ -48,7 +66,15 @@ export const CoreStep = () => {
     if (JSON.stringify(sortedNewPorts) !== JSON.stringify(sortedCurrentPorts)) {
         setValue('externalApiPorts', newPorts, { shouldDirty: true, shouldValidate: true });
     }
-  }, [llmProviders, blockchainNetworks, externalApiPorts, setValue]);
+  }, [
+    llmProviders,
+    blockchainNetworks,
+    persistenceAdapter,
+    messagingAdapter,
+    telemetryProvider,
+    externalApiPorts,
+    setValue
+  ]);
 
   const getEntityPlaceholder = () => {
     const examples = ['Order', 'Product', 'Customer'];

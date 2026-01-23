@@ -10,7 +10,7 @@ import {
   FormDescription
 } from "@/components/ui/form";
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { projectConfigSchema } from '../config';
+import { persistenceAdapterOptions, messagingAdapterOptions, telemetryProviderOptions } from '../config';
 
 export const AdaptersStep = () => {
     const form = useFormContext();
@@ -26,7 +26,7 @@ export const AdaptersStep = () => {
                         <FormDescription className="font-light">The ORM or query builder for data access.</FormDescription>
                         <FormControl>
                             <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
-                                {projectConfigSchema.shape.persistenceAdapter._def.innerType.options.map((option: string) => (
+                                {persistenceAdapterOptions.map((option) => (
                                     <FormItem key={option} className="flex items-center space-x-3 space-y-0">
                                         <FormControl>
                                             <RadioGroupItem value={option} id={`persistence-${option}`} />
@@ -49,7 +49,7 @@ export const AdaptersStep = () => {
                         <FormDescription className="font-light">The library for managing background jobs.</FormDescription>
                         <FormControl>
                             <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
-                                {projectConfigSchema.shape.messagingAdapter._def.innerType.options.map((option: string) => (
+                                {messagingAdapterOptions.map((option) => (
                                     <FormItem key={option} className="flex items-center space-x-3 space-y-0">
                                         <FormControl>
                                             <RadioGroupItem value={option} id={`messaging-${option}`} />
@@ -72,7 +72,7 @@ export const AdaptersStep = () => {
                         <FormDescription className="font-light">The tool for logging and tracing.</FormDescription>
                         <FormControl>
                             <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
-                                {projectConfigSchema.shape.telemetryProvider._def.innerType.options.map((option: string) => (
+                                {telemetryProviderOptions.map((option) => (
                                     <FormItem key={option} className="flex items-center space-x-3 space-y-0">
                                         <FormControl>
                                             <RadioGroupItem value={option} id={`telemetry-${option}`} />

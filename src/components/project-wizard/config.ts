@@ -1,6 +1,13 @@
 import { type useForm } from "react-hook-form";
 import * as z from "zod";
 
+export const persistenceAdapterOptions = ["Prisma", "TypeORM", "Mongoose", "Drizzle"] as const;
+export const messagingAdapterOptions = ["BullMQ", "Temporal", "RabbitMQ"] as const;
+export const telemetryProviderOptions = ["OpenTelemetry", "Prometheus", "Winston"] as const;
+export const apiFrameworkOptions = ["NestJS", "Fastify", "Express"] as const;
+export const uiFrameworkOptions = ["Next.js", "Remix", "React Router 7", "Vue.js", "Angular"] as const;
+
+
 export const projectConfigSchema = z.object({
   withLlm: z.boolean().default(false),
   withBlockchain: z.boolean().default(false),
@@ -12,11 +19,11 @@ export const projectConfigSchema = z.object({
   entities: z.array(z.string()).min(1, { message: "Please define at least one entity." }),
   useCases: z.array(z.string()).min(1, { message: "Please define at least one use case." }),
   externalApiPorts: z.array(z.string()).optional().default([]),
-  persistenceAdapter: z.enum(["Prisma", "TypeORM", "Mongoose", "Drizzle"]).default("Prisma"),
-  messagingAdapter: z.enum(["BullMQ", "Temporal", "RabbitMQ"]).default("BullMQ"),
-  telemetryProvider: z.enum(["OpenTelemetry", "Prometheus", "Winston"]).default("OpenTelemetry"),
-  apiFramework: z.enum(["NestJS", "Fastify", "Express"]).default("NestJS"),
-  uiFramework: z.enum(["Next.js", "Remix", "React Router 7", "Vue.js", "Angular"]).default("Next.js"),
+  persistenceAdapter: z.enum(persistenceAdapterOptions).default("Prisma"),
+  messagingAdapter: z.enum(messagingAdapterOptions).default("BullMQ"),
+  telemetryProvider: z.enum(telemetryProviderOptions).default("OpenTelemetry"),
+  apiFramework: z.enum(apiFrameworkOptions).default("NestJS"),
+  uiFramework: z.enum(uiFrameworkOptions).default("Next.js"),
 });
 
 export type ProjectConfig = z.infer<typeof projectConfigSchema>;
