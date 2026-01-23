@@ -2,8 +2,6 @@
 "use client";
 
 import * as React from 'react';
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Form } from "@/components/ui/form";
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,13 +9,9 @@ import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import {
-  type ProjectConfig,
-  projectConfigSchema,
-  emptyFormValues,
-  wizardSteps,
-} from './config';
-import type { SavedProject } from '@/components/cli-tool';
+import type { ProjectConfig } from './config';
+import type { SavedProject } from '@/hooks/use-project-generator';
+import { useProjectWizard } from '@/hooks/use-project-wizard';
 import { ResetConfigDialog } from './ResetConfigDialog';
 import { ProjectTypeStep } from './fields/ProjectTypeStep';
 import { LlmConfigStep } from './fields/LlmConfigStep';
@@ -57,59 +51,26 @@ export const ProjectWizardForm: React.FC<ProjectWizardFormProps> = ({
   initialConfig,
   projectId,
 }) => {
-  const [currentStepIndex, setCurrentStepIndex] = React.useState(0);
-  const [showResetConfirm, setShowResetConfirm] = React.useState(false);
+  const {
+    form,
+    currentStepIndex,
+    showResetConfirm,
+    setShowResetConfirm,
+    visibleSteps,
+    activeStepDefinition,
+    isLastStep,
+    goToNextStep,
+    goToPrevStep,
+    handleConfirmReset
+  } = useProjectWizard(initialConfig, onGenerate, projectId);
 
-  const form = useForm<ProjectConfig>({
-    resolver: zodResolver(projectConfigSchema),
-    defaultValues: initialConfig ? { ...emptyFormValues, ...initialConfig } : emptyFormValues,
-    mode: "onChange",
-  });
   const { formState: { isDirty } } = form;
-
-  React.useEffect(() => {
-    if (initialConfig) {
-      form.reset({ ...emptyFormValues, ...initialConfig });
-      setCurrentStepIndex(0);
-    } else {
-      form.reset(emptyFormValues);
-    }
-  }, [initialConfig, form]);
-
-  const visibleSteps = React.useMemo(() =>
-    wizardSteps.filter(s => !s.condition || s.condition(form)),
-    [form, form.watch('withLlm'), form.watch('withBlockchain')]
-  );
-
-  const activeStepDefinition = visibleSteps[currentStepIndex];
-  const isLastStep = currentStepIndex === visibleSteps.length - 1;
-  const ActiveStepComponent = stepComponentMap[activeStepDefinition.id];
-
-  function onSubmit(data: ProjectConfig) {
-    onGenerate(data, projectId);
+  
+  if (!activeStepDefinition) {
+    return null; 
   }
 
-  const goToNextStep = async () => {
-    const fieldsToValidate = activeStepDefinition.fields as (keyof ProjectConfig)[];
-    const isValid = await form.trigger(fieldsToValidate);
-    if (isValid) {
-      if (!isLastStep) {
-        setCurrentStepIndex((prev) => prev + 1);
-      } else {
-        form.handleSubmit(onSubmit)();
-      }
-    }
-  };
-
-  const goToPrevStep = () => {
-    setCurrentStepIndex((prev) => Math.max(prev - 1, 0));
-  };
-
-  const handleConfirmReset = () => {
-    form.reset(emptyFormValues);
-    setCurrentStepIndex(0);
-    setShowResetConfirm(false);
-  };
+  const ActiveStepComponent = stepComponentMap[activeStepDefinition.id];
 
   return (
     <div className="w-full max-w-5xl mx-auto transition-all duration-300">
