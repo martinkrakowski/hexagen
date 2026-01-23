@@ -60,6 +60,12 @@ export const useProjectWizard = (
     const goToPrevStep = () => {
       setCurrentStepIndex((prev) => Math.max(prev - 1, 0));
     };
+
+    const goToStep = (index: number) => {
+      if (index >= 0 && index < visibleSteps.length) {
+          setCurrentStepIndex(index);
+      }
+  };
   
     const handleConfirmReset = () => {
       form.reset(emptyFormValues);
@@ -77,6 +83,7 @@ export const useProjectWizard = (
         isLastStep,
         goToNextStep,
         goToPrevStep,
+        goToStep,
         handleConfirmReset,
     }
 }
