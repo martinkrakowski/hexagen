@@ -1,4 +1,4 @@
-import type { ProjectConfig } from '@/components/project-wizard';
+import type { ProjectConfig } from '@/components/project-wizard/config';
 import { persistenceAdapterMap, messagingAdapterMap, telemetryProviderMap, externalApiAdapterMap } from '@/lib/adapters';
 import type { Naming, Folder } from '../types';
 import { folder, json, basePkg, tsconfig } from '../utils/structure';

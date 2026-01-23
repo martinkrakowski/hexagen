@@ -2,7 +2,7 @@ import * as React from 'react';
 import type { ProjectConfig } from '@/components/project-wizard/config';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowRight, Database, Rabbit, Layers, Cog, Cpu, Monitor, Zap, Server, GitBranch, Briefcase, Network } from 'lucide-react';
+import { ArrowRight, Database, Rabbit, Layers, Cog, Monitor, Zap, Server, GitBranch, Briefcase } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ArchitectureGraphProps {

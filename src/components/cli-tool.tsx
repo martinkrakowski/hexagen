@@ -12,10 +12,10 @@ import {
   LayoutGrid,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { generateProjectData } from "@/lib/project-generator";
-import type { File, ProjectNode, Folder } from "@/lib/project-generator";
+import type { File, Folder } from "@/lib/project-generator";
 import { FileTree } from "@/components/file-tree";
 import { CodeViewer } from "@/components/code-viewer";
 import JSZip from "jszip";
@@ -257,7 +257,7 @@ export function CliTool() {
     if (!project) return;
     const zip = new JSZip();
 
-    const addFilesToZip = (folder: JSZip, items: ProjectNode[]) => {
+    const addFilesToZip = (folder: JSZip, items: (File | Folder)[]) => {
       items.forEach(item => {
         if (item.type === 'folder') {
           const newFolder = folder.folder(item.name)!;

@@ -1,4 +1,3 @@
-import type { ProjectConfig } from '@/components/project-wizard';
 import type { Naming, ProjectNode } from '../types';
 import { getReadmeContent } from '@/lib/templates/readme.template';
 import { f } from '../utils/structure';

@@ -1,4 +1,4 @@
-import type { Naming, File, Folder } from '../../types';
+import type { Naming, Folder } from '../../types';
 import { f, folder } from '../../utils/structure';
 
 type AppPartConfig = {

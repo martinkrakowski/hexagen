@@ -8,7 +8,6 @@ import {
   FormLabel,
   FormMessage,
   FormDescription,
-  useFormField,
 } from "@/components/ui/form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { llmProviderOptions } from '../config';
