@@ -83,14 +83,14 @@ export const GeneratedState = ({ project, handleDownloadYaml, handleDownload, ha
 
     <Tabs defaultValue="files" className="w-full flex-1 flex flex-col min-h-0">
         <div className="p-2 border-b">
-            <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto bg-gray-100">
+            <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto">
                 <TabsTrigger value="files"><FileCode2 />File Explorer</TabsTrigger>
                 <TabsTrigger value="graph"><LayoutGrid />Architecture Graph</TabsTrigger>
             </TabsList>
         </div>
 
         <TabsContent value="files" className="overflow-hidden data-[state=active]:flex data-[state=active]:flex-1 data-[state=active]:flex-col data-[state=active]:md:flex-row">
-            <div className="md:w-1/3 lg:w-1/4 border-r overflow-y-auto h-72 md:h-full flex-shrink-0 bg-white">
+            <div className="md:w-1/3 lg:w-1/4 border-r overflow-y-auto h-72 md:h-full flex-shrink-0 bg-card">
                 <div className="p-2">
                 {project && <FileTree data={project} onSelectFile={setSelectedFile} selectedFile={selectedFile} />}
                 </div>
