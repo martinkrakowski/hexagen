@@ -35,7 +35,7 @@ export const GeneratedState = ({ project, handleDownloadFsYaml, handleDownload, 
       <h3 className="font-bold font-headline flex items-center gap-2">
         <Package /> {project?.name}
       </h3>
-      <div className="flex items-center rounded-full bg-muted p-1">
+      <div className="flex items-center rounded-full bg-gray-100 p-1">
         <TooltipProvider delayDuration={0}>
             <Tooltip>
                 <TooltipTrigger asChild>
