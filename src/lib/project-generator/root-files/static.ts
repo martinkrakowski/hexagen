@@ -49,7 +49,7 @@ yarn-error.log*
     folder(
       'config',
       json('eslint-preset.json', { extends: ['next/core-web-vitals', 'turbo', 'prettier'] }),
-      json('tsconfig.json', { extends: './tsconfig.base.json' })
+      json('tsconfig.json', { extends: '../tsconfig.base.json' })
     ),
     folder('shared', f('event-schemas/.gitkeep', '')),
     f(
