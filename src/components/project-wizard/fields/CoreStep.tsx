@@ -227,7 +227,7 @@ export const CoreStep: React.FC<CoreStepProps> = ({ onReadOnlyTagClick }) => {
                         </div>
                       )}
                       <Input
-                        placeholder="Add port (e.g. IEmailService)..."
+                        placeholder="Add port (e.g. EmailService)..."
                         value={customPortInput}
                         onChange={(e) => setCustomPortInput(e.target.value)}
                         onKeyDown={handleAddCustomPort}
