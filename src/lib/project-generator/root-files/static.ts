@@ -48,8 +48,7 @@ yarn-error.log*
     }),
     folder(
       'config',
-      json('eslint-preset.json', { extends: ['next/core-web-vitals', 'turbo', 'prettier'] }),
-      json('tsconfig.json', { extends: '../tsconfig.base.json' })
+      json('eslint-preset.json', { extends: ['next/core-web-vitals', 'turbo', 'prettier'] })
     ),
     folder('shared', f('event-schemas/.gitkeep', '')),
     f(
