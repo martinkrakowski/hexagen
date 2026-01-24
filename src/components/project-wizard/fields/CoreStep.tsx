@@ -21,9 +21,9 @@ import {
 } from "../config";
 import { TagInput } from "@/components/ui/tag-input";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge, badgeVariants } from "@/components/ui/badge";
 import { Sparkles, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface CoreStepProps {
   onReadOnlyTagClick: (tag: string) => void;
@@ -187,16 +187,15 @@ export const CoreStep: React.FC<CoreStepProps> = ({ onReadOnlyTagClick }) => {
                     {autoSelectedPorts.length > 0 ? (
                       <div className="flex flex-wrap gap-2">
                         {autoSelectedPorts.map(port => (
-                          <Button
+                          <button
                             key={port}
                             type="button"
-                            variant="outline"
-                            className="h-auto cursor-pointer bg-card px-2 py-1 text-xs"
                             onClick={() => onReadOnlyTagClick(port)}
+                            className={cn(badgeVariants({ variant: 'secondary' }), "cursor-pointer gap-1.5")}
                           >
-                            <Sparkles className="mr-1.5 h-3 w-3" />
+                            <Sparkles className="h-3 w-3" />
                             {port}
-                          </Button>
+                          </button>
                         ))}
                       </div>
                     ) : (
