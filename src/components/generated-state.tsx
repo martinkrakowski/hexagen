@@ -35,12 +35,12 @@ export const GeneratedState = ({ project, handleDownloadFsYaml, handleDownload, 
       <h3 className="font-bold font-headline flex items-center gap-2">
         <Package /> {project?.name}
       </h3>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center rounded-full bg-muted p-1">
         <TooltipProvider delayDuration={0}>
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" onClick={onEdit}>
-                        <Edit className="h-5 w-5" />
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={onEdit}>
+                        <Edit className="h-4 w-4" />
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -49,8 +49,8 @@ export const GeneratedState = ({ project, handleDownloadFsYaml, handleDownload, 
             </Tooltip>
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" onClick={handleDownloadFsYaml}>
-                        <FileText className="h-5 w-5" />
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={handleDownloadFsYaml}>
+                        <FileText className="h-4 w-4" />
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -59,8 +59,8 @@ export const GeneratedState = ({ project, handleDownloadFsYaml, handleDownload, 
             </Tooltip>
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" onClick={handleDownload}>
-                        <Download className="h-5 w-5" />
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={handleDownload}>
+                        <Download className="h-4 w-4" />
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -69,8 +69,8 @@ export const GeneratedState = ({ project, handleDownloadFsYaml, handleDownload, 
             </Tooltip>
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" onClick={handleReset}>
-                        <FolderPlus className="h-5 w-5" />
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={handleReset}>
+                        <FolderPlus className="h-4 w-4" />
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
