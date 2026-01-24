@@ -12,6 +12,13 @@ const kebab = (s: string): string =>
     .replace(/[\s_]+/g, '-')
     .toLowerCase();
 
+// Converts a string to camelCase. e.g., "hello world" -> "helloWorld"
+const camel = (s: string): string => {
+    const p = pascal(s);
+    return p.charAt(0).toLowerCase() + p.slice(1);
+};
+
+
 /**
  * Creates a naming utility object with helpers for generating conventional
  * names and strings based on the project configuration.
@@ -24,5 +31,6 @@ export const createNaming = (config: ProjectConfig) => {
     pkg: (name: string) => `@${projectScope}/${kebab(name)}`,
     pascal,
     kebab,
+    camel,
   };
 };
