@@ -24,6 +24,7 @@ import { Input } from "@/components/ui/input";
 import { Badge, badgeVariants } from "@/components/ui/badge";
 import { Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Switch } from "@/components/ui/switch";
 
 interface CoreStepProps {
   onReadOnlyTagClick: (tag: string) => void;
@@ -222,6 +223,26 @@ export const CoreStep: React.FC<CoreStepProps> = ({ onReadOnlyTagClick }) => {
             </FormItem>
           );
         }}
+      />
+      <FormField
+        control={control}
+        name="withDomainEvents"
+        render={({ field }) => (
+          <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+            <div className="space-y-0.5">
+              <FormLabel>Enable Domain Events</FormLabel>
+              <FormDescription className="font-light">
+                Generate boilerplate for domain events for each use case.
+              </FormDescription>
+            </div>
+            <FormControl>
+              <Switch
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
+            </FormControl>
+          </FormItem>
+        )}
       />
     </div>
   );

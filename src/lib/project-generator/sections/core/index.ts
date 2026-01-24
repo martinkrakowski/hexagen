@@ -15,7 +15,7 @@ export const generatePrimaryContextSrc = (config: ProjectConfig, n: Naming): Fol
   return folder(
     'src',
     f('index.ts', `export * from './domain';\nexport * from './application';\nexport * from './infrastructure';\n`),
-    generateDomainPart(entities, n),
+    generateDomainPart(config, n),
     generateApplicationPart({ entities, useCases, externalApis: externalApiPorts || [] }, n),
     generateInfrastructurePart(config, n)
   );

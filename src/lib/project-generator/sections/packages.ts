@@ -1,5 +1,5 @@
 import type { ProjectConfig } from '@/components/project-wizard/config';
-import type { Naming, Folder } from '../types';
+import type { Naming, Folder, ProjectNode } from '../../types';
 import { folder, json, basePkg, tsconfig, f } from '../utils/structure';
 import { generatePrimaryContextSrc } from './core';
 
@@ -8,7 +8,7 @@ import { generatePrimaryContextSrc } from './core';
  */
 export const generatePackagesFolder = (config: ProjectConfig, n: Naming): Folder => {
   const primaryContext = generatePrimaryContextPackage(config, n);
-  const shared = generateSharedPackage(n);
+  const shared = generateSharedPackage(config, n);
 
   const placeholderPackages: Folder[] = [];
   if (config.withLlm) {
@@ -115,15 +115,30 @@ const generatePrimaryContextPackage = (config: ProjectConfig, n: Naming): Folder
 /**
  * Generates the `shared` package.
  */
-const generateSharedPackage = (n: Naming): Folder => {
+const generateSharedPackage = (config: ProjectConfig, n: Naming): Folder => {
+  const srcChildren: ProjectNode[] = [
+    folder('types', f('branded.types.ts', "export type Branded<T, B> = T & { __brand: B };\nexport type UserId = Branded<string, 'UserId'>;"), f('index.ts', `export * from './branded.types';`)),
+    folder('errors', f('base.error.ts', 'export abstract class BaseError extends Error {}'), f('index.ts', `export * from './base.error';`))
+  ];
+
+  const srcIndexExports = [
+    `export * from './types';`,
+    `export * from './errors';`
+  ];
+
+  if (config.withDomainEvents) {
+    srcChildren.unshift(
+      folder('events', f('base.event.ts', 'export abstract class BaseEvent {}'), f('index.ts', `export * from './base.event';`))
+    );
+    srcIndexExports.unshift(`export * from './events';`);
+  }
+
   return folder(
     'shared',
     folder(
       'src',
-      f('index.ts', `export * from './events';\nexport * from './types';\nexport * from './errors';\n`),
-      folder('events', f('base.event.ts', 'export abstract class BaseEvent {}'), f('index.ts', `export * from './base.event';`)),
-      folder('types', f('branded.types.ts', "export type Branded<T, B> = T & { __brand: B };\nexport type UserId = Branded<string, 'UserId'>;"), f('index.ts', `export * from './branded.types';`)),
-      folder('errors', f('base.error.ts', 'export abstract class BaseError extends Error {}'), f('index.ts', `export * from './base.error';`))
+      f('index.ts', srcIndexExports.join('\n')),
+      ...srcChildren
     ),
     folder('tests', folder('unit', f('.gitkeep', ''))),
     json('package.json', basePkg(n.pkg('shared'))),

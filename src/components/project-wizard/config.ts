@@ -11,6 +11,7 @@ export const uiFrameworkOptions = ["Next.js", "Remix", "React Router 7", "Vue.js
 export const projectConfigSchema = z.object({
   withLlm: z.boolean().default(false),
   withBlockchain: z.boolean().default(false),
+  withDomainEvents: z.boolean().default(false),
   llmProviders: z.array(z.string()).default([]),
   blockchainNetworks: z.array(z.string()).default([]),
   rootName: z.string().min(2, { message: "Project name must be at least 2 characters." }),
@@ -31,6 +32,7 @@ export type ProjectConfig = z.infer<typeof projectConfigSchema>;
 export const emptyFormValues: ProjectConfig = {
   withLlm: false,
   withBlockchain: false,
+  withDomainEvents: false,
   llmProviders: [],
   blockchainNetworks: [],
   rootName: "",
@@ -117,6 +119,6 @@ export const wizardSteps = [
     id: "core",
     title: "Hexagon Core",
     description: "Define the core business logic of your application.",
-    fields: ["entities", "useCases", "externalApiPorts"],
+    fields: ["entities", "useCases", "externalApiPorts", "withDomainEvents"],
   },
 ];
