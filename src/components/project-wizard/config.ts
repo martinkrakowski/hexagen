@@ -15,7 +15,12 @@ export const projectConfigSchema = z.object({
   llmProviders: z.array(z.string()).default([]),
   blockchainNetworks: z.array(z.string()).default([]),
   rootName: z.string().min(2, { message: "Project name must be at least 2 characters." }),
-  workspaceScope: z.string().min(2, { message: "Organization scope must be at least 2 characters." }),
+  workspaceScope: z
+    .string()
+    .min(2, { message: "Organization scope must be at least 2 characters." })
+    .refine((val) => !val.includes("@"), {
+      message: "Scope should not include the '@' symbol.",
+    }),
   contextName: z.string().min(2, { message: "Context name must be at least 2 characters." }),
   entities: z.array(z.string()).min(1, { message: "Please define at least one entity." }),
   useCases: z.array(z.string()).min(1, { message: "Please define at least one use case." }),

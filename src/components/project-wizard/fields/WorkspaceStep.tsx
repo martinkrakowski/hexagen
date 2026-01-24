@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useFormContext } from "react-hook-form";
@@ -39,7 +38,12 @@ export const WorkspaceStep = () => {
           <FormItem>
             <FormLabel>Workspace Scope</FormLabel>
             <FormControl>
-              <Input placeholder="acme" {...field} />
+              <div className="relative">
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                  <span className="text-muted-foreground">@</span>
+                </div>
+                <Input placeholder="acme" {...field} className="pl-7" />
+              </div>
             </FormControl>
             <FormDescription className="font-light">
               The @namespace used for internal packages in your monorepo.
