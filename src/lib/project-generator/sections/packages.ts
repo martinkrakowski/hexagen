@@ -179,10 +179,17 @@ const generatePrimaryContextPackage = (config: ProjectConfig, n: Naming): Folder
 const generateSharedPackage = (config: ProjectConfig, n: Naming): Folder => {
   const srcChildren: ProjectNode[] = [
     folder('types', f('branded.types.ts', "export type Branded<T, B> = T & { __brand: B };\n\n/** An example of a branded type for user IDs. */\nexport type UserId = Branded<string, 'UserId'>;"), f('index.ts', `export * from './branded.types';`)),
-    folder('errors', 
-      f('base.error.ts', 'export abstract class BaseError extends Error {}'), 
-      f('domain-validation.error.ts', `import { BaseError } from './base.error';\n\nexport class DomainValidationError extends BaseError {}\n`),
-      f('index.ts', `export * from './base.error';\nexport * from './domain-validation.error';`)
+    folder('errors',
+      f('domain-validation.error.ts', `
+export class DomainValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'DomainValidationError';
+    Object.setPrototypeOf(this, DomainValidationError.prototype);
+  }
+}
+`),
+      f('index.ts', `export * from './domain-validation.error';`)
     )
   ];
 
