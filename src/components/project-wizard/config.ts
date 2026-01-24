@@ -99,7 +99,7 @@ export const wizardSteps = [
     id: "workspace",
     title: "Workspace Identity",
     description: "Define your project's name and monorepo scope.",
-    fields: ["rootName", "workspaceScope"],
+    fields: ["rootName", "workspaceScope", "contextName"],
   },
   {
     id: "drivers",
@@ -117,6 +117,6 @@ export const wizardSteps = [
     id: "core",
     title: "Hexagon Core",
     description: "Define the core business logic of your application.",
-    fields: ["contextName", "entities", "useCases", "externalApiPorts"],
+    fields: ["entities", "useCases", "externalApiPorts"],
   },
 ];

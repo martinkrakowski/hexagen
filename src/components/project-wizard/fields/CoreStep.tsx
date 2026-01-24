@@ -94,25 +94,6 @@ export const CoreStep: React.FC<CoreStepProps> = ({ onReadOnlyTagClick }) => {
     <div className="space-y-4">
       <FormField
         control={form.control}
-        name="contextName"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Bounded Context Name</FormLabel>
-            <FormControl>
-              <Input
-                placeholder="e.g., Ordering, Identity, Agent"
-                {...field}
-              />
-            </FormControl>
-            <FormDescription className="font-light">
-              The primary vertical slice or domain of your project.
-            </FormDescription>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-      <FormField
-        control={form.control}
         name="entities"
         render={({ field }) => (
           <FormItem>
