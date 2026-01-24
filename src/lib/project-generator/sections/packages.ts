@@ -9,7 +9,7 @@ import { generatePrimaryContextSrc } from './core';
  */
 export const generatePackagesFolder = (config: ProjectConfig, n: Naming): Folder => {
   const primaryContext = generatePrimaryContextPackage(config, n);
-  const shared = generateSharedPackage(config, n);
+  const resources = generateResourcesPackage(config, n);
 
   const placeholderPackages: Folder[] = [];
   if (config.messagingAdapter !== 'None') {
@@ -19,7 +19,7 @@ export const generatePackagesFolder = (config: ProjectConfig, n: Naming): Folder
     placeholderPackages.push(generatePlaceholderPackage('provenance', 'Handles blockchain interactions.', n));
   }
 
-  return folder('packages', primaryContext, shared, ...placeholderPackages);
+  return folder('packages', primaryContext, resources, ...placeholderPackages);
 };
 
 const placeholderTestContent = (packageName: string): string => `import { describe, it, expect } from 'vitest';
@@ -34,7 +34,7 @@ describe('${packageName} Package', () => {
 const generateEntityTest = (entityName: string, contextName: string, n: Naming): string => {
   return `import { describe, it, expect } from 'vitest';
 import { ${n.pascal(entityName)} } from '../../../../src/domain/model/${n.kebab(entityName)}';
-import { DomainValidationError } from '${n.pkg('shared')}';
+import { DomainValidationError } from '${n.pkg('resources')}';
 
 describe('${n.pascal(entityName)} Entity', () => {
   it('should create an entity with a valid title', () => {
@@ -65,7 +65,7 @@ const generateUseCaseTest = (useCaseName: string, contextName: string, n: Naming
 import { ${pascalUseCase}UseCase } from '../../../../src/application/use-cases/${kebabUseCase}.use-case';
 import type { I${pascalEntity}Repository } from '../../../../src/application/ports/out';
 import { mock } from 'vitest-mock-extended';
-import { DomainValidationError } from '${n.pkg('shared')}';
+import { DomainValidationError } from '${n.pkg('resources')}';
 
 describe('${pascalUseCase} Use Case', () => {
   const repository = mock<I${pascalEntity}Repository>();
@@ -116,7 +116,7 @@ const generatePrimaryContextPackage = (config: ProjectConfig, n: Naming): Folder
     f(`${n.kebab(useCase)}.test.ts`, generateUseCaseTest(useCase, primaryContextName, n))
   );
 
-  const deps: Record<string, string> = { [n.pkg('shared')]: '0.1.0' };
+  const deps: Record<string, string> = { [n.pkg('resources')]: '0.1.0' };
   const devDeps: Record<string, string> = { 'vitest-mock-extended': '^1.3.1' };
 
   // Add adapter dependencies
@@ -169,14 +169,14 @@ const generatePrimaryContextPackage = (config: ProjectConfig, n: Naming): Folder
       folder('fixtures', f('.gitkeep', ''))
     ),
     json('package.json', basePkg(n.pkg(primaryContextName), deps, devDeps)),
-    json('tsconfig.json', tsconfig([{ path: '../shared' }]))
+    json('tsconfig.json', tsconfig([{ path: '../resources' }]))
   );
 };
 
 /**
- * Generates the `shared` package.
+ * Generates the `resources` package.
  */
-const generateSharedPackage = (config: ProjectConfig, n: Naming): Folder => {
+const generateResourcesPackage = (config: ProjectConfig, n: Naming): Folder => {
   const srcChildren: ProjectNode[] = [
     folder('types', f('branded.types.ts', "export type Branded<T, B> = T & { __brand: B };\n\n/** An example of a branded type for user IDs. */\nexport type UserId = Branded<string, 'UserId'>;"), f('index.ts', `export * from './branded.types';`)),
     folder('errors',
@@ -224,14 +224,14 @@ export class DomainValidationError extends Error {
 
 
   return folder(
-    'shared',
+    'resources',
     folder(
       'src',
       f('index.ts', [...new Set(srcIndexExports)].join('\n')),
       ...srcChildren
     ),
-    folder('tests', folder('unit', f('shared.test.ts', placeholderTestContent('Shared')))),
-    json('package.json', basePkg(n.pkg('shared'))),
+    folder('tests', folder('unit', f('resources.test.ts', placeholderTestContent('Resources')))),
+    json('package.json', basePkg(n.pkg('resources'))),
     json('tsconfig.json', tsconfig())
   );
 };
@@ -244,7 +244,7 @@ const generatePlaceholderPackage = (name: string, description: string, n: Naming
     n.kebab(name),
     folder('src', f('index.ts', 'export {}; // Placeholder package\n')),
     folder('tests', folder('unit', f(`${n.kebab(name)}.test.ts`, placeholderTestContent(n.pascal(name))))),
-    json('package.json', basePkg(n.pkg(name), { [n.pkg('shared')]: '0.1.0' })),
-    json('tsconfig.json', tsconfig([{ path: '../shared' }]))
+    json('package.json', basePkg(n.pkg(name), { [n.pkg('resources')]: '0.1.0' })),
+    json('tsconfig.json', tsconfig([{ path: '../resources' }]))
   );
 };

@@ -21,7 +21,7 @@ export const nextJsDriver = {
 
     const references = [
       { path: `../../packages/${primaryContextName}` },
-      { path: `../../packages/shared` },
+      { path: `../../packages/resources` },
     ];
 
     const paths: Record<string, string[]> = {
@@ -29,8 +29,8 @@ export const nextJsDriver = {
       [`@${workspaceScope}/*`]: [`../../packages/*`],
       [`@${workspaceScope}/${primaryContextName}`]: [`../../packages/${primaryContextName}/src`],
       [`@${workspaceScope}/${primaryContextName}/*`]: [`../../packages/${primaryContextName}/src/*`],
-      [`@${workspaceScope}/shared`]: [`../../packages/shared/src`],
-      [`@${workspaceScope}/shared/*`]: [`../../packages/shared/src/*`],
+      [`@${workspaceScope}/resources`]: [`../../packages/resources/src`],
+      [`@${workspaceScope}/resources/*`]: [`../../packages/resources/src/*`],
     };
     
     const tsconfigContent = {

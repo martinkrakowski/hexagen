@@ -53,8 +53,8 @@ export const generateArchitectureYaml = (config: ProjectConfig, n: Naming): File
       ? [`      - external_apis:`, ...externalApiPorts.map(api => `        - ${n.kebab(api)}`)]
       : []),
     ``,
-    `  - name: shared`,
-    `    description: "Shared types, errors, and base classes for all modules."`,
+    `  - name: resources`,
+    `    description: "Shared resources, types, errors, and base classes for all modules."`,
     ``,
     ...(config.messagingAdapter !== 'None'
       ? [

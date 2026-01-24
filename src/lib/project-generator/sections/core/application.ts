@@ -9,7 +9,7 @@ import type { I${n.pascal(useCaseName)}Port, ${n.pascal(useCaseName)}Command } f
 import type { I${n.pascal(entityName)}Repository } from '../ports/out';
 import { ${n.pascal(entityName)} } from '../../domain';
 import { ${n.pascal(useCaseName)}Event } from '../../domain';
-import { type IDomainEventPublisher } from '${n.pkg('shared')}';
+import { type IDomainEventPublisher } from '${n.pkg('resources')}';
 
 export class ${n.pascal(useCaseName)}UseCase implements I${n.pascal(useCaseName)}Port {
   constructor(

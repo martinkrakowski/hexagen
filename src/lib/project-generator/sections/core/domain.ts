@@ -5,7 +5,7 @@ import type { ProjectConfig } from '@/components/project-wizard/config';
 
 /** Generates the content for a generic domain entity with a title. */
 const generateEntityContent = (entityName: string, n: Naming): string => `
-import { DomainValidationError } from '${n.pkg('shared')}';
+import { DomainValidationError } from '${n.pkg('resources')}';
 
 export class ${n.pascal(entityName)} {
   private constructor(
@@ -54,7 +54,7 @@ export class ${n.pascal(entityName)} {
 
 /** Generates the content for a domain event. */
 const generateEventContent = (entityName: string, useCaseName: string, n: Naming): string => `
-import { BaseEvent } from '${n.pkg('shared')}';
+import { BaseEvent } from '${n.pkg('resources')}';
 
 type ${n.pascal(useCaseName)}EventPayload = {
   ${n.camel(entityName)}Id: string;

@@ -63,12 +63,12 @@ ${n.kebab(config.rootName)}/
 │   │   └── tests/
 │   │       ├── unit/
 │   │       └── integration/
-│   ├── shared/               # Common primitives: base types, errors, events
+│   ├── resources/            # Shared primitives: base types, errors, events
 │   ├── messaging/            # Placeholder – cross-module communication (queues, WebSockets, etc.)
 │   └── provenance/           # Placeholder – blockchain proofs & immutable records
 ├── tools/
 │   └── arch-linter/          # Tooling to enforce the manifest (boundaries, drift detection)
-├── shared/
+├── resources/
 │   └── event-schemas/        # Event schemas (Zod, JSON Schema, etc.)
 ├── .architecture.yaml        # Single source of truth for modules, entities, use cases & infrastructure
 ├── turbo.json                # Build orchestration & caching
@@ -172,7 +172,7 @@ The encouraged pattern is to test domain invariants, use-case logic, and adapter
 ## Tips & Next Steps
 
 - **Adding a new bounded context/module** → repeat the example above (copy-paste + rename is fine too)
-- **Importing from another module** → only allowed via \`${n.pkg('shared')}\` or published events
+- **Importing from another module** → only allowed via \`${n.pkg('resources')}\` or published events
 - **Going to production** → build with \`yarn build\`, deploy \`apps/api-gateway\` and \`apps/web\` separately or together
 - **Extracting to microservice** → modules like \`messaging\` or \`provenance\` are already isolated and can be extracted with minimal changes
 

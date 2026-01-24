@@ -27,7 +27,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '${n.pkg('shared')}': path.resolve(__dirname, './packages/shared/src/index.ts'),
+      '${n.pkg('resources')}': path.resolve(__dirname, './packages/resources/src/index.ts'),
     }
   }
 });

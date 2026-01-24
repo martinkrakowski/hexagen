@@ -16,7 +16,7 @@ export const generateAppsFolder = (config: ProjectConfig, n: Naming): Folder => 
 
   const apiDeps: Record<string, string> = {
     ...apiDriver.dependencies,
-    [n.pkg('shared')]: '0.1.0',
+    [n.pkg('resources')]: '0.1.0',
     [n.pkg(primaryContextName)]: '0.1.0',
   };
 
@@ -35,13 +35,13 @@ export const generateAppsFolder = (config: ProjectConfig, n: Naming): Folder => 
       apiFramework === 'NestJS' ? 'src/main.ts' : 'DUMMY_FILE_TO_IGNORE.ts',
       `import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { ${n.pascal(config.useCases[0])}UseCase } from '${n.pkg(primaryContextName)}';
+// Example of resolving a use case from another package.
+// This will fail until you register the use case and its dependencies in a NestJS module.
+// import { ${n.pascal(config.useCases[0])}UseCase } from '${n.pkg(primaryContextName)}';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   
-  // Example of resolving a use case from another package.
-  // This will fail until you register the use case and its dependencies in a NestJS module.
   // const useCase = app.get(${n.pascal(config.useCases[0])}UseCase);
   // console.log('Successfully resolved use case from another package:', useCase);
 
@@ -69,7 +69,7 @@ bootstrap();
       version: '0.1.0',
       private: true,
       scripts: uiDriver.scripts,
-      dependencies: { ...uiDriver.dependencies, [n.pkg('shared')]: '0.1.0', [n.pkg(primaryContextName)]: '0.1.0' },
+      dependencies: { ...uiDriver.dependencies, [n.pkg('resources')]: '0.1.0', [n.pkg(primaryContextName)]: '0.1.0' },
       devDependencies: uiDriver.devDependencies,
     })
   );

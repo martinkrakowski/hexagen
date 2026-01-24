@@ -20,7 +20,7 @@ export const nestjsDriver = {
     
     const references = [
       { path: `../../packages/${primaryContextName}` },
-      { path: `../../packages/shared` },
+      { path: `../../packages/resources` },
     ];
     if (config.messagingAdapter !== 'None') {
       references.push({ path: '../../packages/messaging' });

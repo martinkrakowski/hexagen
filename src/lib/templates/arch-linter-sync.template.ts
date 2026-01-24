@@ -41,7 +41,7 @@ function syncArchitecture() {
       process.exit(1);
     }
 
-    const primaryModule = manifest.modules.find((m: any) => m.name !== 'shared' && m.name !== 'messaging' && m.name !== 'provenance');
+    const primaryModule = manifest.modules.find((m: any) => m.name !== 'resources' && m.name !== 'messaging' && m.name !== 'provenance');
     if (!primaryModule) {
       console.error('❌ Could not find the primary feature module in the manifest. Make sure it is defined in .architecture.yaml');
       process.exit(1);

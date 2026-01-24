@@ -9,8 +9,8 @@ export const generateTsConfigBase = (config: ProjectConfig, n: Naming) => {
   const primaryContextName = n.kebab(config.contextName);
 
   const paths: Record<string, string[]> = {
-    [n.pkg('shared')]: [`packages/shared/src/index.ts`],
-    [`${n.pkg('shared')}/*`]: [`packages/shared/src/*`],
+    [n.pkg('resources')]: [`packages/resources/src/index.ts`],
+    [`${n.pkg('resources')}/*`]: [`packages/resources/src/*`],
     [n.pkg(primaryContextName)]: [`packages/${primaryContextName}/src/index.ts`],
     [`${n.pkg(primaryContextName)}/*`]: [`packages/${primaryContextName}/src/*`],
   };

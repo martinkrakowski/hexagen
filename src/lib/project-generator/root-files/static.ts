@@ -50,7 +50,7 @@ yarn-error.log*
       'config',
       json('eslint-preset.json', { extends: ['next/core-web-vitals', 'turbo', 'prettier'] })
     ),
-    folder('shared', f('event-schemas/.gitkeep', '')),
+    folder('resources', f('event-schemas/.gitkeep', '')),
     f(
       '.eslintrc.json',
       JSON.stringify(
@@ -66,8 +66,8 @@ yarn-error.log*
               {
                 patterns: [
                   {
-                    group: [`${n.pkg('*')}/*`, `!${n.pkg('shared')}/*`],
-                    message: 'Cross-package imports must be done via the barrel file. Only deep imports from `shared` are allowed.',
+                    group: [`${n.pkg('*')}/*`, `!${n.pkg('resources')}/*`],
+                    message: 'Cross-package imports must be done via the barrel file. Only deep imports from `resources` are allowed.',
                   },
                 ],
               },

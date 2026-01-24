@@ -53,32 +53,32 @@ function checkArchitecturalIntegrity() {
         imports.forEach(imp => {
             const moduleSpecifier = imp.getModuleSpecifierValue();
 
-            // Rule: No imports from other modules, except 'shared'
-            if (moduleSpecifier.startsWith(SCOPE) && moduleName !== 'shared') {
+            // Rule: No imports from other modules, except 'resources'
+            if (moduleSpecifier.startsWith(SCOPE) && moduleName !== 'resources') {
                 const importedPkg = moduleSpecifier.split('/')[1];
 
-                if (importedPkg && importedPkg !== moduleName && importedPkg !== 'shared') {
+                if (importedPkg && importedPkg !== moduleName && importedPkg !== 'resources') {
                     errors.push(\`Boundary Violation in [\${moduleName}]:\\n  File: \${path.relative(ROOT_DIR, file.getFilePath())}\\n  Illegal import from another module: "\${moduleSpecifier}"\\n\`);
                 }
             }
 
-            // Rule: Domain can only import from other domain files, shared, or node_modules
+            // Rule: Domain can only import from other domain files, resources, or node_modules
             if (file.getFilePath().includes('/domain/')) {
                 const sourceFile = imp.getModuleSpecifierSourceFile();
                 if (sourceFile) {
                     const importPath = sourceFile.getFilePath();
-                    if (!importPath.includes('/domain/') && !importPath.includes('/node_modules/') && !importPath.includes('/packages/shared/')) {
+                    if (!importPath.includes('/domain/') && !importPath.includes('/node_modules/') && !importPath.includes('/packages/resources/')) {
                         errors.push(\`Domain Violation in [\${moduleName}]:\\n  Domain file: \${path.relative(ROOT_DIR, file.getFilePath())}\\n  Cannot import from outside the domain layer: "\${moduleSpecifier}"\\n\`);
                     }
                 }
             }
 
-            // Rule: Application can only import from domain, application, shared, or node_modules
+            // Rule: Application can only import from domain, application, resources, or node_modules
             if (file.getFilePath().includes('/application/')) {
                  const sourceFile = imp.getModuleSpecifierSourceFile();
                  if (sourceFile) {
                     const importPath = sourceFile.getFilePath();
-                    if (!importPath.includes('/domain/') && !importPath.includes('/application/') && !importPath.includes('/node_modules/') && !importPath.includes('/packages/shared/')) {
+                    if (!importPath.includes('/domain/') && !importPath.includes('/application/') && !importPath.includes('/node_modules/') && !importPath.includes('/packages/resources/')) {
                          errors.push(\`Application Violation in [\${moduleName}]:\\n  Application file: \${path.relative(ROOT_DIR, file.getFilePath())}\\n  Cannot import from outside the application/domain layers: "\${moduleSpecifier}"\\n\`);
                     }
                  }
