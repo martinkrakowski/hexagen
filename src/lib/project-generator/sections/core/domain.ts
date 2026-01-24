@@ -175,7 +175,7 @@ export const generateDomainPart = (config: ProjectConfig, n: Naming): Folder => 
   if (domainEventsIndexExports.length > 0) {
     domainEventsFolderChildren.unshift(f('index.ts', domainEventsIndexExports.join('\n') + '\n'));
   } else {
-    domainEventsFolderChildren.push(f('index.ts', '// Domain events will be exported here'));
+    domainEventsFolderChildren.push(f('index.ts', 'export {}; // No domain events configured\n'));
   }
   const eventsFolder = folder('events', ...domainEventsFolderChildren);
 
@@ -193,6 +193,6 @@ export const generateDomainPart = (config: ProjectConfig, n: Naming): Folder => 
     modelFolder,
     typesFolder,
     eventsFolder,
-    folder('services', f('index.ts', '// Domain services will be exported here'))
+    folder('services', f('index.ts', 'export {}; // No domain services configured\n'))
   );
 };

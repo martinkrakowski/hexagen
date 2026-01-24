@@ -70,7 +70,7 @@ export class ${n.pascal(name)}Adapter implements I${n.pascal(name)}Port {
       )
     );
   } else {
-    externalApiChildren.push(f('index.ts', '// Custom external API adapters will be exported here'));
+    externalApiChildren.push(f('index.ts', 'export {}; // No custom external APIs configured\n'));
   }
   children.push(folder('external-apis', ...externalApiChildren));
 
