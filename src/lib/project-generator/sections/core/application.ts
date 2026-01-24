@@ -1,3 +1,4 @@
+
 import type { ProjectConfig } from '@/components/project-wizard/config';
 import type { Naming, Folder, File } from '../../types';
 import { f, folder } from '../../utils/structure';
@@ -20,12 +21,7 @@ export class ${n.pascal(useCaseName)}UseCase implements I${n.pascal(useCaseName)
     // 1. Create domain entity (business rules validated inside)
     const ${n.camel(entityName)} = ${n.pascal(entityName)}.create(
       crypto.randomUUID(), // or use a dedicated UUID library
-      command.title,
-      command.description,
-      command.status,
-      command.priority,
-      command.dueDate,
-      command.assigneeId,
+      command.title
     );
 
     // 2. Persist via port (hexagonal: we don't know about Prisma/DB here)
@@ -36,7 +32,6 @@ export class ${n.pascal(useCaseName)}UseCase implements I${n.pascal(useCaseName)
       const event = new ${n.pascal(useCaseName)}Event({
         ${n.camel(entityName)}Id: ${n.camel(entityName)}.id,
         title: ${n.camel(entityName)}.title,
-        assigneeId: ${n.camel(entityName)}.assigneeId,
         timestamp: new Date(),
       });
       this.eventPublisher.publish(event);
@@ -49,16 +44,9 @@ export class ${n.pascal(useCaseName)}UseCase implements I${n.pascal(useCaseName)
 
 /** Generates the content for the inbound port of a "create" use case. */
 const generateCreatePortContent = (entityName: string, useCaseName: string, n: Naming): string => `
-import type { ${n.pascal(entityName)}Priority, ${n.pascal(entityName)}Status } from '../../../domain/types';
-import type { UserId } from '${n.pkg('shared')}';
-
 export interface ${n.pascal(useCaseName)}Command {
   title: string;
-  description?: string;
-  priority?: ${n.pascal(entityName)}Priority;
-  status?: ${n.pascal(entityName)}Status;
-  dueDate?: Date;
-  assigneeId?: UserId;
+  // TODO: Add other command properties as needed.
 }
 
 /**

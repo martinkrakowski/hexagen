@@ -3,22 +3,14 @@ import type { Naming, File, Folder, ProjectNode } from '../../types';
 import { f, folder } from '../../utils/structure';
 import type { ProjectConfig } from '@/components/project-wizard/config';
 
-/** Generates the content for a rich domain entity. */
+/** Generates the content for a generic domain entity with a title. */
 const generateEntityContent = (entityName: string, n: Naming): string => `
-import { ${n.pascal(entityName)}Status } from '../types/${n.kebab(entityName)}-status';
-import { ${n.pascal(entityName)}Priority } from '../types/${n.kebab(entityName)}-priority';
-import type { UserId } from '${n.pkg('shared')}';
 import { DomainValidationError } from '${n.pkg('shared')}';
 
 export class ${n.pascal(entityName)} {
   private constructor(
     public readonly id: string,
     public readonly title: string,
-    public readonly description: string | null,
-    public readonly status: ${n.pascal(entityName)}Status,
-    public readonly priority: ${n.pascal(entityName)}Priority,
-    public readonly dueDate: Date | null,
-    public readonly assigneeId: UserId | null,
     public readonly createdAt: Date,
     public readonly updatedAt: Date,
   ) {}
@@ -30,11 +22,6 @@ export class ${n.pascal(entityName)} {
   public static create(
     id: string,
     title: string,
-    description?: string,
-    status: ${n.pascal(entityName)}Status = ${n.pascal(entityName)}Status.TODO,
-    priority: ${n.pascal(entityName)}Priority = ${n.pascal(entityName)}Priority.MEDIUM,
-    dueDate?: Date,
-    assigneeId?: UserId,
   ): ${n.pascal(entityName)} {
     if (!title?.trim()) {
       throw new DomainValidationError('${n.pascal(entityName)} title cannot be empty.');
@@ -44,11 +31,6 @@ export class ${n.pascal(entityName)} {
     return new ${n.pascal(entityName)}(
       id,
       title.trim(),
-      description?.trim() ?? null,
-      status,
-      priority,
-      dueDate ?? null,
-      assigneeId ?? null,
       now,
       now,
     );
@@ -63,41 +45,8 @@ export class ${n.pascal(entityName)} {
     return new ${n.pascal(entityName)}(
       this.id,
       newTitle.trim(),
-      this.description,
-      this.status,
-      this.priority,
-      this.dueDate,
-      this.assigneeId,
       this.createdAt,
       new Date(), // new updated at
-    );
-  }
-
-  public withAssignee(userId: UserId): ${n.pascal(entityName)} {
-    return new ${n.pascal(entityName)}(
-      this.id,
-      this.title,
-      this.description,
-      this.status,
-      this.priority,
-      this.dueDate,
-      userId,
-      this.createdAt,
-      new Date(),
-    );
-  }
-
-  public withStatus(newStatus: ${n.pascal(entityName)}Status): ${n.pascal(entityName)} {
-    return new ${n.pascal(entityName)}(
-      this.id,
-      this.title,
-      this.description,
-      newStatus,
-      this.priority,
-      this.dueDate,
-      this.assigneeId,
-      this.createdAt,
-      new Date(),
     );
   }
 }
@@ -106,12 +55,10 @@ export class ${n.pascal(entityName)} {
 /** Generates the content for a domain event. */
 const generateEventContent = (entityName: string, useCaseName: string, n: Naming): string => `
 import { BaseEvent } from '${n.pkg('shared')}';
-import type { UserId } from '${n.pkg('shared')}';
 
 type ${n.pascal(useCaseName)}EventPayload = {
   ${n.camel(entityName)}Id: string;
   title: string;
-  assigneeId: UserId | null;
   timestamp: Date;
 };
 
@@ -130,24 +77,8 @@ export const generateDomainPart = (config: ProjectConfig, n: Naming): Folder => 
 
   // --- Domain Model & Value Objects ---
   const modelFiles: ProjectNode[] = [];
-  const typesFiles: ProjectNode[] = [];
-  const typesIndexExports: string[] = [];
-
   entityNames.forEach(name => {
-    // Main entity file
     modelFiles.push(f(`${n.kebab(name)}.ts`, generateEntityContent(name, n)));
-
-    // Associated value objects (enums)
-    const statusEnumFile = f(
-      `${n.kebab(name)}-status.ts`,
-      `export enum ${n.pascal(name)}Status {\n  TODO = 'TODO',\n  IN_PROGRESS = 'IN_PROGRESS',\n  DONE = 'DONE',\n}\n`
-    );
-    const priorityEnumFile = f(
-      `${n.kebab(name)}-priority.ts`,
-      `export enum ${n.pascal(name)}Priority {\n  LOW = 'LOW',\n  MEDIUM = 'MEDIUM',\n  HIGH = 'HIGH',\n}\n`
-    );
-    typesFiles.push(statusEnumFile, priorityEnumFile);
-    typesIndexExports.push(`export * from './${n.kebab(name)}-status';`, `export * from './${n.kebab(name)}-priority';`);
   });
 
   const modelFolder = folder(
@@ -155,7 +86,8 @@ export const generateDomainPart = (config: ProjectConfig, n: Naming): Folder => 
     f('index.ts', entityNames.map(name => `export * from './${n.kebab(name)}';`).join('\n')),
     ...modelFiles
   );
-  const typesFolder = folder('types', f('index.ts', typesIndexExports.join('\n')), ...typesFiles);
+  
+  const typesFolder = folder('types', f('index.ts', '// Define your value objects and custom types here\\nexport {};\\n'));
 
   // --- Domain Events ---
   const domainEventsFolderChildren: ProjectNode[] = [];
