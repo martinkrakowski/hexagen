@@ -8,7 +8,7 @@ import type { I${n.pascal(useCaseName)}Port, ${n.pascal(useCaseName)}Command } f
 import type { I${n.pascal(entityName)}Repository } from '../ports/out';
 import { ${n.pascal(entityName)} } from '../../domain';
 import { ${n.pascal(useCaseName)}Event } from '../../domain';
-import { type IDomainEventPublisher, type UserId } from '${n.pkg('shared')}';
+import { type IDomainEventPublisher } from '${n.pkg('shared')}';
 
 export class ${n.pascal(useCaseName)}UseCase implements I${n.pascal(useCaseName)}Port {
   constructor(
@@ -49,7 +49,7 @@ export class ${n.pascal(useCaseName)}UseCase implements I${n.pascal(useCaseName)
 
 /** Generates the content for the inbound port of a "create" use case. */
 const generateCreatePortContent = (entityName: string, useCaseName: string, n: Naming): string => `
-import type { ${n.pascal(entityName)}Priority, ${n.pascal(entityName)}Status } from '../../domain/types';
+import type { ${n.pascal(entityName)}Priority, ${n.pascal(entityName)}Status } from '../../domain';
 import type { UserId } from '${n.pkg('shared')}';
 
 export interface ${n.pascal(useCaseName)}Command {
@@ -61,6 +61,10 @@ export interface ${n.pascal(useCaseName)}Command {
   assigneeId?: UserId;
 }
 
+/**
+ * Input port for the ${n.pascal(useCaseName)} use case.
+ * Implemented by ${n.pascal(useCaseName)}UseCase.
+ */
 export interface I${n.pascal(useCaseName)}Port {
   execute(command: ${n.pascal(useCaseName)}Command): Promise<{ id: string }>;
 }

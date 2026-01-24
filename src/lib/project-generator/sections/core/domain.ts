@@ -7,6 +7,7 @@ const generateEntityContent = (entityName: string, n: Naming): string => `
 import { ${n.pascal(entityName)}Status } from '../types/${n.kebab(entityName)}-status';
 import { ${n.pascal(entityName)}Priority } from '../types/${n.kebab(entityName)}-priority';
 import type { UserId } from '${n.pkg('shared')}';
+import { DomainValidationError } from '${n.pkg('shared')}';
 
 export class ${n.pascal(entityName)} {
   private constructor(
@@ -35,7 +36,7 @@ export class ${n.pascal(entityName)} {
     assigneeId?: UserId,
   ): ${n.pascal(entityName)} {
     if (!title?.trim()) {
-      throw new Error('${n.pascal(entityName)} title cannot be empty.');
+      throw new DomainValidationError('${n.pascal(entityName)} title cannot be empty.');
     }
 
     const now = new Date();
@@ -52,26 +53,51 @@ export class ${n.pascal(entityName)} {
     );
   }
 
-  // --- Behavior Methods ---
+  // --- Behavior Methods (Immutable) ---
 
-  public updateTitle(newTitle: string): void {
+  public withTitle(newTitle: string): ${n.pascal(entityName)} {
     if (!newTitle?.trim()) {
-      throw new Error('${n.pascal(entityName)} title cannot be empty.');
+      throw new DomainValidationError('${n.pascal(entityName)} title cannot be empty.');
     }
-    // This is a simple mutable approach. For fully immutable entities,
-    // this method would return a new instance of ${n.pascal(entityName)}.
-    (this as any).title = newTitle.trim();
-    (this as any).updatedAt = new Date();
+    return new ${n.pascal(entityName)}(
+      this.id,
+      newTitle.trim(),
+      this.description,
+      this.status,
+      this.priority,
+      this.dueDate,
+      this.assigneeId,
+      this.createdAt,
+      new Date(), // new updated at
+    );
   }
 
-  public assignTo(userId: UserId): void {
-    (this as any).assigneeId = userId;
-    (this as any).updatedAt = new Date();
+  public withAssignee(userId: UserId): ${n.pascal(entityName)} {
+    return new ${n.pascal(entityName)}(
+      this.id,
+      this.title,
+      this.description,
+      this.status,
+      this.priority,
+      this.dueDate,
+      userId,
+      this.createdAt,
+      new Date(),
+    );
   }
 
-  public changeStatus(newStatus: ${n.pascal(entityName)}Status): void {
-    (this as any).status = newStatus;
-    (this as any).updatedAt = new Date();
+  public withStatus(newStatus: ${n.pascal(entityName)}Status): ${n.pascal(entityName)} {
+    return new ${n.pascal(entityName)}(
+      this.id,
+      this.title,
+      this.description,
+      newStatus,
+      this.priority,
+      this.dueDate,
+      this.assigneeId,
+      this.createdAt,
+      new Date(),
+    );
   }
 }
 `;

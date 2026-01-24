@@ -25,6 +25,7 @@ export const generatePackagesFolder = (config: ProjectConfig, n: Naming): Folder
 const generateEntityTest = (entityName: string, contextName: string, n: Naming): string => {
   return `import { describe, it, expect } from 'vitest';
 import { ${n.pascal(entityName)} } from '../../../src/domain/model/${n.kebab(entityName)}';
+import { DomainValidationError } from '${n.pkg('shared')}';
 
 describe('${n.pascal(entityName)} Entity', () => {
   it('should create an entity with a valid title', () => {
@@ -35,7 +36,7 @@ describe('${n.pascal(entityName)} Entity', () => {
   });
 
   it('should throw an error if title is empty', () => {
-    expect(() => ${n.pascal(entityName)}.create('test-id', '')).toThrow('${n.pascal(entityName)} title cannot be empty.');
+    expect(() => ${n.pascal(entityName)}.create('test-id', '')).toThrow(DomainValidationError);
     expect(() => ${n.pascal(entityName)}.create('test-id', '   ')).toThrow('${n.pascal(entityName)} title cannot be empty.');
   });
 });
@@ -58,11 +59,9 @@ import { mock } from 'vitest-mock-extended';
 
 describe('${pascalUseCase} Use Case', () => {
   const repository = mock<I${pascalEntity}Repository>();
-  const useCase = new ${pascalUseCase}UseCase(repository);
 
-  it('should successfully execute the use case', async () => {
-    // This is a placeholder test. You should mock repository methods and
-    // assert the expected outcomes.
+  it('should successfully execute the happy path', async () => {
+    const useCase = new ${pascalUseCase}UseCase(repository);
     
     // Example for a "create" use case:
     // const command = { title: 'Test ${useCaseName}' };
@@ -71,14 +70,13 @@ describe('${pascalUseCase} Use Case', () => {
     // expect(repository.save).toHaveBeenCalled();
     
     console.log('Happy path test for ${pascalUseCase} is a placeholder.');
-    await expect(useCase.execute({} as any)).resolves.not.toThrow();
+    await expect(useCase.execute({ title: 'Test' } as any)).resolves.not.toThrow();
   });
 
-  it('should handle potential errors, such as a missing entity', async () => {
-    // This is a placeholder for an error-path test.
-    
-    // Example for a "find by id" scenario:
+  it('should handle potential errors or edge cases', async () => {
+    // Example for a "find by id" use case:
     // repository.findById.mockResolvedValue(null);
+    // const useCase = new Get${pascalEntity}UseCase(repository);
     // await expect(useCase.execute({ id: 'non-existent-id' }))
     //   .rejects.toThrow('Entity not found');
 
@@ -167,7 +165,11 @@ const generatePrimaryContextPackage = (config: ProjectConfig, n: Naming): Folder
 const generateSharedPackage = (config: ProjectConfig, n: Naming): Folder => {
   const srcChildren: ProjectNode[] = [
     folder('types', f('branded.types.ts', "export type Branded<T, B> = T & { __brand: B };\n\n/** An example of a branded type for user IDs. */\nexport type UserId = Branded<string, 'UserId'>;"), f('index.ts', `export * from './branded.types';`)),
-    folder('errors', f('base.error.ts', 'export abstract class BaseError extends Error {}'), f('index.ts', `export * from './base.error';`))
+    folder('errors', 
+      f('base.error.ts', 'export abstract class BaseError extends Error {}'), 
+      f('domain-validation.error.ts', `import { BaseError } from './base.error';\n\nexport class DomainValidationError extends BaseError {}\n`),
+      f('index.ts', `export * from './base.error';\nexport * from './domain-validation.error';`)
+    )
   ];
 
   const srcIndexExports = [
@@ -186,12 +188,17 @@ const generateSharedPackage = (config: ProjectConfig, n: Naming): Folder => {
     );
     srcIndexExports.unshift(`export * from './events';`);
   }
+  
+  // Add root export for easy access
+  srcIndexExports.push(`export * from './types';`);
+  srcIndexExports.push(`export * from './errors';`);
+
 
   return folder(
     'shared',
     folder(
       'src',
-      f('index.ts', srcIndexExports.join('\n')),
+      f('index.ts', [...new Set(srcIndexExports)].join('\n')),
       ...srcChildren
     ),
     folder('tests', folder('unit', f('.gitkeep', ''))),
