@@ -1,4 +1,4 @@
-import type { ProjectConfig } from '@/components/project-wizard';
+import type { ProjectConfig } from '@/components/project-wizard/config';
 import type { Naming, Folder } from '../../types';
 import { f, folder, json, basePkg, tsconfig } from '../../utils/structure';
 import { generateDomainPart } from './domain';
@@ -9,9 +9,9 @@ import { generateApplicationPart } from './application';
  * This is the heart of the hexagonal architecture.
  */
 export const generateCorePackage = (config: ProjectConfig, n: Naming): Folder => {
-  const entityNames = config.entities.split(',').map(e => e.trim()).filter(Boolean);
-  const useCaseNames = config.useCases.split(',').map(u => u.trim()).filter(Boolean);
-  const externalApiNames = (config.externalApiPorts || '').split(',').map(p => p.trim()).filter(Boolean);
+  const entityNames = config.entities;
+  const useCaseNames = config.useCases;
+  const externalApiNames = config.externalApiPorts || [];
 
   const pkg = basePkg(n.corePkg());
   // Add the exports map. This is crucial for proper module resolution in a monorepo.

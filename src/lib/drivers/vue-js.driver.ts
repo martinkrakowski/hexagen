@@ -1,5 +1,5 @@
 
-import type { ProjectConfig } from '@/components/project-wizard';
+import type { ProjectConfig } from '@/components/project-wizard/config';
 
 export const vueJsDriver = {
   label: 'Vue.js',

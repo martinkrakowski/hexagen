@@ -1,4 +1,4 @@
-import type { ProjectConfig } from '@/components/project-wizard';
+import type { ProjectConfig } from '@/components/project-wizard/config';
 import { DRIVER_MAP } from '@/lib/drivers';
 import type { Naming, Folder } from '../types';
 import { folder, json, createTreeFromTemplate } from '../utils/structure';
@@ -8,7 +8,7 @@ import { folder, json, createTreeFromTemplate } from '../utils/structure';
  */
 export const generateAppsFolder = (config: ProjectConfig, n: Naming): Folder => {
   const { apiFramework, uiFramework, persistenceAdapter, messagingAdapter, telemetryProvider, externalApiPorts } = config;
-  const externalApiNames = (externalApiPorts || '').split(',').map(p => p.trim()).filter(Boolean);
+  const externalApiNames = externalApiPorts || [];
 
   const apiDriver = DRIVER_MAP[apiFramework];
   const uiDriver = DRIVER_MAP[uiFramework];

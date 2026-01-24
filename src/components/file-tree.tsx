@@ -8,7 +8,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import type { ProjectNode, File, Folder as FolderType } from "@/lib/project-generator";
+import type { ProjectNode, File } from "@/lib/project-generator";
 import { cn } from "@/lib/utils";
 
 interface FileTreeProps {

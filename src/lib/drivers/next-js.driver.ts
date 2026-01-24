@@ -1,5 +1,5 @@
 
-import type { ProjectConfig } from '@/components/project-wizard';
+import type { ProjectConfig } from '@/components/project-wizard/config';
 
 const toPascalCase = (s: string) => s.split(/[\s-]+/).map(word => word.charAt(0).toUpperCase() + word.slice(1)).join('');
 
@@ -28,7 +28,7 @@ export default function RootLayout({
     </html>
   )
 }`,
-    'src/app/page.tsx': `import type { ${toPascalCase(config.entities.split(',')[0])} } from '@${config.workspaceScope}/core/domain';\n\nexport default function Page() {\n  const myEntity: Partial<${toPascalCase(config.entities.split(',')[0])}> = { id: '123' };\n  return <h1>${toPascalCase(config.rootName)} Frontend. Using entity: {myEntity.id}</h1>;\n}`,
+    'src/app/page.tsx': `import type { ${toPascalCase(config.entities[0])} } from '@${config.workspaceScope}/core/domain';\n\nexport default function Page() {\n  const myEntity: Partial<${toPascalCase(config.entities[0])}> = { id: '123' };\n  return <h1>${toPascalCase(config.rootName)} Frontend. Using entity: {myEntity.id}</h1>;\n}`,
     'src/components/.gitkeep': '',
     'src/lib/.gitkeep': '',
     'next.config.mjs': '/** @type {import(\'next\').NextConfig} */\nconst nextConfig = {};\n\nexport default nextConfig;\n',

@@ -1,4 +1,4 @@
-import type { ProjectConfig } from '@/components/project-wizard';
+import type { ProjectConfig } from '@/components/project-wizard/config';
 import { generateRootFiles } from './root-files';
 import { generateAdapterPackages } from './sections/adapters';
 import { generateAppsFolder } from './sections/apps';
@@ -17,8 +17,8 @@ export const generateProjectData = (config: ProjectConfig): Folder => {
   if (!config.rootName?.trim()) throw new Error('Project name (rootName) is required.');
   if (!config.workspaceScope?.trim()) throw new Error('Workspace scope is required.');
   if (!config.contextName?.trim()) throw new Error('Context name is required.');
-  if (!config.entities?.trim()) throw new Error('At least one entity is required.');
-  if (!config.useCases?.trim()) throw new Error('At least one use case is required.');
+  if (!config.entities?.length) throw new Error('At least one entity is required.');
+  if (!config.useCases?.length) throw new Error('At least one use case is required.');
 
   // 2. Create naming convention helpers.
   const n = createNaming(config);

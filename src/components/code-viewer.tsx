@@ -87,7 +87,7 @@ export const CodeViewer: React.FC<CodeViewerProps> = ({ file }) => {
           <FileCode2 className="h-5 w-5 text-muted-foreground" />
           <h4 className="font-mono text-sm font-semibold">{file.name}</h4>
         </div>
-        <TooltipProvider>
+        <TooltipProvider delayDuration={0}>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <Button variant="ghost" size="icon" onClick={onCopy}>

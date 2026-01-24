@@ -1,5 +1,5 @@
 
-import type { ProjectConfig } from '@/components/project-wizard';
+import type { ProjectConfig } from '@/components/project-wizard/config';
 
 const toKebabCase = (s: string) =>
   s
@@ -15,7 +15,7 @@ export const nestjsDriver = {
   devDependencies: { '@nestjs/cli': '^10.3.2', '@nestjs/schematics': '^10.1.1', 'ts-loader': '^9.5.1', 'tsconfig-paths': '^4.2.0', 'source-map-support': '^0.5.21' },
   scripts: { dev: "nest start --watch", build: "nest build", start: "nest start", lint: "eslint .", test: "jest" },
   templates: (config: ProjectConfig) => {
-    const externalApiNames = (config.externalApiPorts || '').split(',').map(p => p.trim()).filter(Boolean);
+    const externalApiNames = config.externalApiPorts || [];
     const allAdapters = [config.persistenceAdapter, config.messagingAdapter, config.telemetryProvider, ...externalApiNames];
     
     const apiReferences = [
