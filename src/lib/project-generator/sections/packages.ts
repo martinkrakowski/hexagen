@@ -26,10 +26,16 @@ const generateEntityTest = (entityName: string, contextName: string, n: Naming):
 import { ${n.pascal(entityName)} } from '../../../src/domain/model/${n.kebab(entityName)}';
 
 describe('${n.pascal(entityName)} Entity', () => {
-  it('should create an entity with an id', () => {
-    const entity = new ${n.pascal(entityName)}('test-id');
+  it('should create an entity with a valid title', () => {
+    const entity = ${n.pascal(entityName)}.create('test-id', '  A valid title  ');
     expect(entity).toBeInstanceOf(${n.pascal(entityName)});
     expect(entity.id).toBe('test-id');
+    expect(entity.title).toBe('A valid title');
+  });
+
+  it('should throw an error if title is empty', () => {
+    expect(() => ${n.pascal(entityName)}.create('test-id', '')).toThrow('${n.pascal(entityName)} title cannot be empty.');
+    expect(() => ${n.pascal(entityName)}.create('test-id', '   ')).toThrow('${n.pascal(entityName)} title cannot be empty.');
   });
 });
 `;
@@ -41,14 +47,20 @@ import { ${n.pascal(useCaseName)}UseCase } from '../../../src/application/use-ca
 
 describe('${n.pascal(useCaseName)} Use Case', () => {
   it('should execute the placeholder logic', async () => {
-    const useCase = new ${n.pascal(useCaseName)}UseCase();
-    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
-
-    await expect(useCase.execute({ sample: 'data' })).resolves.toEqual({});
+    // This is a placeholder test. In a real scenario, you would mock dependencies.
+    const mockRepo = { save: vi.fn().mockResolvedValue(undefined), findById: vi.fn() };
+    const useCase = new ${n.pascal(useCaseName)}UseCase(mockRepo as any);
     
-    expect(consoleSpy).toHaveBeenCalledWith('Executing ${useCaseName} with:', { sample: 'data' });
-
-    consoleSpy.mockRestore();
+    // For "Create" use cases
+    if ('${useCaseName}'.startsWith('Create')) {
+      const command = { title: 'Test ${useCaseName}' };
+      const result = await useCase.execute(command as any);
+      expect(result.id).toBeDefined();
+      expect(mockRepo.save).toHaveBeenCalled();
+    } else {
+      // For other use cases
+      await expect(useCase.execute({ sample: 'data' })).resolves.not.toThrow();
+    }
   });
 });
 `;
@@ -131,7 +143,7 @@ const generatePrimaryContextPackage = (config: ProjectConfig, n: Naming): Folder
  */
 const generateSharedPackage = (config: ProjectConfig, n: Naming): Folder => {
   const srcChildren: ProjectNode[] = [
-    folder('types', f('branded.types.ts', "export type Branded<T, B> = T & { __brand: B };\nexport type UserId = Branded<string, 'UserId'>;"), f('index.ts', `export * from './branded.types';`)),
+    folder('types', f('branded.types.ts', "export type Branded<T, B> = T & { __brand: B };\n\n/** An example of a branded type for user IDs. */\nexport type UserId = Branded<string, 'UserId'>;"), f('index.ts', `export * from './branded.types';`)),
     folder('errors', f('base.error.ts', 'export abstract class BaseError extends Error {}'), f('index.ts', `export * from './base.error';`))
   ];
 
@@ -141,8 +153,13 @@ const generateSharedPackage = (config: ProjectConfig, n: Naming): Folder => {
   ];
 
   if (config.withDomainEvents) {
-    srcChildren.unshift(
-      folder('events', f('base.event.ts', 'export abstract class BaseEvent {}'), f('index.ts', `export * from './base.event';`))
+     srcChildren.unshift(
+      folder(
+        'events',
+        f('base.event.ts', 'export abstract class BaseEvent<T = any> {\n  public readonly payload: T;\n  protected constructor(payload: T) {\n    this.payload = payload;\n  }\n}'),
+        f('domain-event.publisher.ts', "import { BaseEvent } from './base.event';\n\nexport interface IDomainEventPublisher {\n  publish<T>(event: BaseEvent<T>): void;\n}\n"),
+        f('index.ts', `export * from './base.event';\nexport * from './domain-event.publisher';`),
+      )
     );
     srcIndexExports.unshift(`export * from './events';`);
   }
