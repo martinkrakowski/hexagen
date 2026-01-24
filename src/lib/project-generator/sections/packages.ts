@@ -1,6 +1,6 @@
 
 import type { ProjectConfig } from '@/components/project-wizard/config';
-import type { Naming, Folder, ProjectNode } from '../../types';
+import type { Naming, Folder, ProjectNode } from '../types';
 import { folder, json, basePkg, tsconfig, f } from '../utils/structure';
 import { generatePrimaryContextSrc } from './core';
 
@@ -184,8 +184,16 @@ const generateSharedPackage = (config: ProjectConfig, n: Naming): Folder => {
 export class DomainValidationError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = 'DomainValidationError';
+    
+    // Set the prototype explicitly to ensure 'instanceof' works correctly.
     Object.setPrototypeOf(this, DomainValidationError.prototype);
+
+    // Maintains proper stack trace for where our error was thrown (only available on V8).
+    if (Error.captureStackTrace) {
+      Error.captureStackTrace(this, DomainValidationError);
+    }
+
+    this.name = 'DomainValidationError';
   }
 }
 `),
