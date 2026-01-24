@@ -68,7 +68,7 @@ export const CodeViewer: React.FC<CodeViewerProps> = ({ file }) => {
         <TooltipProvider delayDuration={0}>
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" onClick={onCopy}>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={onCopy}>
                         {hasCopied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
                     </Button>
                 </TooltipTrigger>
