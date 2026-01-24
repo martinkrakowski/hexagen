@@ -49,7 +49,7 @@ export class ${n.pascal(useCaseName)}UseCase implements I${n.pascal(useCaseName)
 
 /** Generates the content for the inbound port of a "create" use case. */
 const generateCreatePortContent = (entityName: string, useCaseName: string, n: Naming): string => `
-import type { ${n.pascal(entityName)}Priority, ${n.pascal(entityName)}Status } from '../../domain';
+import type { ${n.pascal(entityName)}Priority, ${n.pascal(entityName)}Status } from '../../../domain/types';
 import type { UserId } from '${n.pkg('shared')}';
 
 export interface ${n.pascal(useCaseName)}Command {
@@ -118,7 +118,7 @@ export const generateApplicationPart = (config: ProjectConfig, n: Naming): Folde
   // 1. Entity Repositories
   entities.forEach(name => {
       const fileName = `${n.kebab(name)}-repository.port`;
-      outboundPorts.push(f(`${fileName}.ts`, `import type { ${n.pascal(name)} } from '../../domain';\n\n// Repository port for the ${n.pascal(name)} aggregate\nexport interface I${n.pascal(name)}Repository {\n  save(entity: ${n.pascal(name)}): Promise<void>;\n  findById(id: string): Promise<${n.pascal(name)} | null>;\n}\n`));
+      outboundPorts.push(f(`${fileName}.ts`, `import type { ${n.pascal(name)} } from '../../../domain';\n\n// Repository port for the ${n.pascal(name)} aggregate\nexport interface I${n.pascal(name)}Repository {\n  save(entity: ${n.pascal(name)}): Promise<void>;\n  findById(id: string): Promise<${n.pascal(name)} | null>;\n}\n`));
       outboundIndexExports.push(`export * from './${fileName}';`);
   });
 
