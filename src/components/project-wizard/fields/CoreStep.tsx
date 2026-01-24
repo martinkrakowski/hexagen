@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useFormContext } from "react-hook-form";
@@ -9,19 +10,20 @@ import {
   FormMessage,
   FormDescription,
 } from "@/components/ui/form";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ProjectConfig } from "../config";
 import {
-  apiFrameworkOptions,
   blockchainNetworkOptions,
   llmProviderOptions,
   messagingAdapterOptions,
   persistenceAdapterOptions,
   telemetryProviderOptions,
-  uiFrameworkOptions,
 } from "../config";
 import { TagInput } from "@/components/ui/tag-input";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Sparkles, X } from "lucide-react";
 
 interface CoreStepProps {
   onReadOnlyTagClick: (tag: string) => void;
@@ -29,7 +31,7 @@ interface CoreStepProps {
 
 export const CoreStep: React.FC<CoreStepProps> = ({ onReadOnlyTagClick }) => {
   const form = useFormContext<ProjectConfig>();
-  const { watch, setValue, getValues } = form;
+  const { watch, setValue, getValues, control } = form;
 
   const withLlm = watch('withLlm');
   const withBlockchain = watch('withBlockchain');
@@ -57,8 +59,6 @@ export const CoreStep: React.FC<CoreStepProps> = ({ onReadOnlyTagClick }) => {
       ...persistenceAdapterOptions,
       ...messagingAdapterOptions,
       ...telemetryProviderOptions,
-      ...apiFrameworkOptions,
-      ...uiFrameworkOptions
     ];
     
     const manualPorts = portArray.filter(port => !allAutoOptions.some(opt => opt === port));
@@ -74,6 +74,8 @@ export const CoreStep: React.FC<CoreStepProps> = ({ onReadOnlyTagClick }) => {
     }
   }, [autoSelectedPorts, setValue, getValues]);
 
+  const [customPortInput, setCustomPortInput] = useState('');
+
   const getEntityPlaceholder = () => {
     const examples = ['Order', 'Product', 'Customer'];
     if (withLlm) examples.unshift('Prompt', 'ChatSession');
@@ -85,11 +87,6 @@ export const CoreStep: React.FC<CoreStepProps> = ({ onReadOnlyTagClick }) => {
     const examples = ['CreateOrder', 'GetOrderDetails'];
     if (withLlm) examples.unshift('GenerateText', 'AnalyzeImage');
     if (withBlockchain) examples.unshift('SubmitTransaction', 'GetWalletBalance');
-    return `e.g., ${examples[0]}`;
-  };
-
-  const getExternalApiPlaceholder = () => {
-    const examples = ['Stripe', 'SendGrid'];
     return `e.g., ${examples[0]}`;
   };
 
@@ -157,27 +154,95 @@ export const CoreStep: React.FC<CoreStepProps> = ({ onReadOnlyTagClick }) => {
         )}
       />
       <FormField
-        control={form.control}
+        control={control}
         name="externalApiPorts"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>External API Ports</FormLabel>
-            <FormControl>
-               <TagInput
-                {...field}
-                placeholder={getExternalApiPlaceholder()}
-                onChange={(tags) => field.onChange(tags)}
-                value={field.value || []}
-                readOnlyTags={autoSelectedPorts}
-                onReadOnlyTagClick={onReadOnlyTagClick}
-              />
-            </FormControl>
-            <FormDescription className="font-light">
-              Outbound ports for external services. Selections from previous steps are auto-added and cannot be removed here. Click a locked port to navigate to its configuration.
-            </FormDescription>
-            <FormMessage />
-          </FormItem>
-        )}
+        render={({ field }) => {
+          const allPorts = field.value || [];
+          const manualPorts = allPorts.filter(p => !autoSelectedPorts.includes(p));
+
+          const handleAddCustomPort = (e: React.KeyboardEvent<HTMLInputElement>) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const newPort = customPortInput.trim();
+              if (newPort && !allPorts.includes(newPort)) {
+                field.onChange([...allPorts, newPort]);
+              }
+              setCustomPortInput("");
+            }
+          };
+
+          const handleRemoveCustomPort = (portToRemove: string) => {
+            field.onChange(allPorts.filter(port => port !== portToRemove));
+          };
+
+          return (
+            <FormItem>
+              <FormLabel>External API Ports</FormLabel>
+              <FormControl>
+                <div className="rounded-lg border bg-background/50 p-4 space-y-4">
+                  <div>
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                      Auto-generated (from Adapters)
+                    </h3>
+                    {autoSelectedPorts.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {autoSelectedPorts.map(port => (
+                          <Button 
+                            key={port} 
+                            type="button" 
+                            variant="outline" 
+                            size="sm" 
+                            className="cursor-pointer bg-card"
+                            onClick={() => onReadOnlyTagClick(port)}
+                          >
+                            <Sparkles className="h-3 w-3 mr-1.5" />
+                            {port}
+                          </Button>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">No adapters selected yet.</p>
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                      Custom Ports
+                    </h3>
+                    <div className="space-y-3">
+                      {manualPorts.length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                          {manualPorts.map(port => (
+                            <Badge key={port} variant="secondary" className="gap-1.5 pr-1.5">
+                              {port}
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveCustomPort(port)}
+                                className="rounded-full outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                              >
+                                <X className="h-3 w-3" />
+                                <span className="sr-only">Remove {port}</span>
+                              </button>
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+                      <Input
+                        placeholder="Add port (e.g. IEmailService)..."
+                        value={customPortInput}
+                        onChange={(e) => setCustomPortInput(e.target.value)}
+                        onKeyDown={handleAddCustomPort}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </FormControl>
+              <FormDescription className="font-light">
+                Outbound ports for external services. Auto-generated ports can be clicked to navigate.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          );
+        }}
       />
     </div>
   );
