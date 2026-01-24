@@ -21,6 +21,7 @@ import {
   uiFrameworkOptions,
 } from "../config";
 import { TagInput } from "@/components/ui/tag-input";
+import { Input } from "@/components/ui/input";
 
 interface CoreStepProps {
   onReadOnlyTagClick: (tag: string) => void;
@@ -101,12 +102,9 @@ export const CoreStep: React.FC<CoreStepProps> = ({ onReadOnlyTagClick }) => {
           <FormItem>
             <FormLabel>Bounded Context Name</FormLabel>
             <FormControl>
-              <TagInput
-                {...field}
+              <Input
                 placeholder="e.g., Ordering, Identity, Agent"
-                onChange={(tags) => field.onChange(tags)}
-                value={field.value ? [field.value] : []}
-                max={1}
+                {...field}
               />
             </FormControl>
             <FormDescription className="font-light">
