@@ -22,6 +22,15 @@ export const generatePackagesFolder = (config: ProjectConfig, n: Naming): Folder
   return folder('packages', primaryContext, shared, ...placeholderPackages);
 };
 
+const placeholderTestContent = (packageName: string): string => `import { describe, it, expect } from 'vitest';
+
+describe('${packageName} Package', () => {
+  it('should have a placeholder test that passes', () => {
+    expect(true).toBe(true);
+  });
+});
+`;
+
 const generateEntityTest = (entityName: string, contextName: string, n: Naming): string => {
   return `import { describe, it, expect } from 'vitest';
 import { ${n.pascal(entityName)} } from '../../../src/domain/model/${n.kebab(entityName)}';
@@ -201,7 +210,7 @@ const generateSharedPackage = (config: ProjectConfig, n: Naming): Folder => {
       f('index.ts', [...new Set(srcIndexExports)].join('\n')),
       ...srcChildren
     ),
-    folder('tests', folder('unit', f('.gitkeep', ''))),
+    folder('tests', folder('unit', f('shared.test.ts', placeholderTestContent('Shared')))),
     json('package.json', basePkg(n.pkg('shared'))),
     json('tsconfig.json', tsconfig())
   );
@@ -214,7 +223,7 @@ const generatePlaceholderPackage = (name: string, description: string, n: Naming
   return folder(
     n.kebab(name),
     folder('src', f('.gitkeep', '')),
-    folder('tests', f('.gitkeep', '')),
+    folder('tests', folder('unit', f(`${n.kebab(name)}.test.ts`, placeholderTestContent(n.pascal(name))))),
     json('package.json', basePkg(n.pkg(name), { [n.pkg('shared')]: '0.1.0' })),
     json('tsconfig.json', tsconfig([{ path: '../shared' }]))
   );
