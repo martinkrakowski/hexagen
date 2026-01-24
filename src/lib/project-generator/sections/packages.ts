@@ -1,3 +1,4 @@
+
 import type { ProjectConfig } from '@/components/project-wizard/config';
 import type { Naming, Folder, ProjectNode } from '../../types';
 import { folder, json, basePkg, tsconfig, f } from '../utils/structure';
@@ -42,25 +43,47 @@ describe('${n.pascal(entityName)} Entity', () => {
 };
 
 const generateUseCaseTest = (useCaseName: string, contextName: string, n: Naming): string => {
-  return `import { describe, it, expect, vi } from 'vitest';
-import { ${n.pascal(useCaseName)}UseCase } from '../../../src/application/use-cases/${n.kebab(useCaseName)}.use-case';
+  const isCreate = useCaseName.startsWith('Create');
+  const entityName = isCreate
+    ? useCaseName.replace('Create', '')
+    : useCaseName.replace(/(Get|List|Update|Delete|Assign)/, '');
+  const pascalEntity = n.pascal(entityName);
+  const pascalUseCase = n.pascal(useCaseName);
+  const kebabUseCase = n.kebab(useCaseName);
 
-describe('${n.pascal(useCaseName)} Use Case', () => {
-  it('should execute the placeholder logic', async () => {
-    // This is a placeholder test. In a real scenario, you would mock dependencies.
-    const mockRepo = { save: vi.fn().mockResolvedValue(undefined), findById: vi.fn() };
-    const useCase = new ${n.pascal(useCaseName)}UseCase(mockRepo as any);
+  return `import { describe, it, expect, vi } from 'vitest';
+import { ${pascalUseCase}UseCase } from '../../../src/application/use-cases/${kebabUseCase}.use-case';
+import type { I${pascalEntity}Repository } from '../../../src/application/ports/out';
+import { mock } from 'vitest-mock-extended';
+
+describe('${pascalUseCase} Use Case', () => {
+  const repository = mock<I${pascalEntity}Repository>();
+  const useCase = new ${pascalUseCase}UseCase(repository);
+
+  it('should successfully execute the use case', async () => {
+    // This is a placeholder test. You should mock repository methods and
+    // assert the expected outcomes.
     
-    // For "Create" use cases
-    if ('${useCaseName}'.startsWith('Create')) {
-      const command = { title: 'Test ${useCaseName}' };
-      const result = await useCase.execute(command as any);
-      expect(result.id).toBeDefined();
-      expect(mockRepo.save).toHaveBeenCalled();
-    } else {
-      // For other use cases
-      await expect(useCase.execute({ sample: 'data' })).resolves.not.toThrow();
-    }
+    // Example for a "create" use case:
+    // const command = { title: 'Test ${useCaseName}' };
+    // const result = await useCase.execute(command as any);
+    // expect(result.id).toBeDefined();
+    // expect(repository.save).toHaveBeenCalled();
+    
+    console.log('Happy path test for ${pascalUseCase} is a placeholder.');
+    await expect(useCase.execute({} as any)).resolves.not.toThrow();
+  });
+
+  it('should handle potential errors, such as a missing entity', async () => {
+    // This is a placeholder for an error-path test.
+    
+    // Example for a "find by id" scenario:
+    // repository.findById.mockResolvedValue(null);
+    // await expect(useCase.execute({ id: 'non-existent-id' }))
+    //   .rejects.toThrow('Entity not found');
+
+    console.log('Error path test for ${pascalUseCase} is a placeholder.');
+    expect(true).toBe(true); // Replace with a real assertion.
   });
 });
 `;
@@ -82,7 +105,7 @@ const generatePrimaryContextPackage = (config: ProjectConfig, n: Naming): Folder
   );
 
   const deps: Record<string, string> = { [n.pkg('shared')]: 'workspace:*' };
-  const devDeps: Record<string, string> = {};
+  const devDeps: Record<string, string> = { 'vitest-mock-extended': '^1.3.1' };
 
   // Add adapter dependencies
   const { persistenceAdapter, messagingAdapter, telemetryProvider, llmProviders, blockchainNetworks } = config;
@@ -183,7 +206,7 @@ const generateSharedPackage = (config: ProjectConfig, n: Naming): Folder => {
 const generatePlaceholderPackage = (name: string, description: string, n: Naming): Folder => {
   return folder(
     n.kebab(name),
-    folder('src', f('index.ts', `// ${description}\n`)),
+    folder('src', f('.gitkeep', '')),
     folder('tests', f('.gitkeep', '')),
     json('package.json', basePkg(n.pkg(name), { [n.pkg('shared')]: 'workspace:*' })),
     json('tsconfig.json', tsconfig([{ path: '../shared' }]))

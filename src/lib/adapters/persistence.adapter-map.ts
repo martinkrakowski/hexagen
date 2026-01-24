@@ -14,7 +14,27 @@ export const persistenceAdapterMap = {
     adapterFile: (orgScope: string, name: string) => ({
         type: "file" as const,
         name: `${toKebabCase(name)}-repository.adapter.ts`,
-        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';\nimport { ${toPascalCase(name)} } from '@${orgScope}/core/domain';\n\n// In-memory implementation of I${toPascalCase(name)}Repository (for testing or simple use cases)\nexport class ${toPascalCase(name)}RepositoryAdapter implements I${toPascalCase(name)}Repository {\n  private store = new Map<string, ${toPascalCase(name)}>();\n\n  async save(entity: ${toPascalCase(name)}): Promise<void> {\n    this.store.set(entity.id, entity);\n    console.log('Saved in-memory:', entity);\n  }\n\n  async findById(id: string): Promise<${toPascalCase(name)} | null> {\n    const entity = this.store.get(id) || null;\n    console.log('Found in-memory:', entity);\n    return entity;\n  }\n}\n`
+        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';
+import { ${toPascalCase(name)} } from '@${orgScope}/core/domain';
+
+/**
+ * In-memory implementation of the I${toPascalCase(name)}Repository.
+ * Useful for local development, testing, or simple use cases without a database.
+ */
+export class InMemory${toPascalCase(name)}Repository implements I${toPascalCase(name)}Repository {
+  private readonly store: Map<string, ${toPascalCase(name)}> = new Map();
+
+  async save(entity: ${toPascalCase(name)}): Promise<void> {
+    this.store.set(entity.id, entity);
+    console.log(\`[InMemory] Saved ${toKebabCase(name)}: \`, entity);
+  }
+
+  async findById(id: string): Promise<${toPascalCase(name)} | null> {
+    const entity = this.store.get(id);
+    return entity ?? null;
+  }
+}
+`
     })
   },
   Prisma: {
@@ -23,7 +43,25 @@ export const persistenceAdapterMap = {
     adapterFile: (orgScope: string, name: string) => ({
         type: "file" as const,
         name: `${toKebabCase(name)}-repository.adapter.ts`,
-        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';\nimport { ${toPascalCase(name)} } from '@${orgScope}/core/domain';\n\n// Prisma implementation of I${toPascalCase(name)}Repository\nexport class ${toPascalCase(name)}RepositoryAdapter implements I${toPascalCase(name)}Repository {\n  async save(entity: ${toPascalCase(name)}): Promise<void> { console.log('Saving with Prisma:', entity); }\n  async findById(id: string): Promise<${toPascalCase(name)} | null> { console.log('Finding with Prisma:', id); return null; }\n}\n`
+        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';
+import { ${toPascalCase(name)} } from '@${orgScope}/core/domain';
+
+// Prisma implementation of I${toPascalCase(name)}Repository
+export class Prisma${toPascalCase(name)}Repository implements I${toPascalCase(name)}Repository {
+  // constructor(private readonly prisma: PrismaClient) {}
+
+  async save(entity: ${toPascalCase(name)}): Promise<void> {
+    console.log('Saving with Prisma:', entity);
+    // TODO: Implement Prisma save logic
+  }
+
+  async findById(id: string): Promise<${toPascalCase(name)} | null> {
+    console.log('Finding with Prisma:', id);
+    // TODO: Implement Prisma findById logic
+    return null;
+  }
+}
+`
     })
   },
   TypeORM: {
@@ -32,7 +70,15 @@ export const persistenceAdapterMap = {
     adapterFile: (orgScope: string, name: string) => ({
         type: "file" as const,
         name: `${toKebabCase(name)}-repository.adapter.ts`,
-        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';\nimport { ${toPascalCase(name)} } from '@${orgScope}/core/domain';\n\n// TypeORM implementation of I${toPascalCase(name)}Repository\nexport class ${toPascalCase(name)}RepositoryAdapter implements I${toPascalCase(name)}Repository {\n  async save(entity: ${toPascalCase(name)}): Promise<void> { console.log('Saving with TypeORM:', entity); }\n  async findById(id: string): Promise<${toPascalCase(name)} | null> { console.log('Finding with TypeORM:', id); return null; }\n}\n`
+        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';
+import { ${toPascalCase(name)} } from '@${orgScope}/core/domain';
+
+// TypeORM implementation of I${toPascalCase(name)}Repository
+export class TypeORM${toPascalCase(name)}Repository implements I${toPascalCase(name)}Repository {
+  async save(entity: ${toPascalCase(name)}): Promise<void> { console.log('Saving with TypeORM:', entity); }
+  async findById(id: string): Promise<${toPascalCase(name)} | null> { console.log('Finding with TypeORM:', id); return null; }
+}
+`
     })
   },
   Mongoose: {
@@ -41,7 +87,15 @@ export const persistenceAdapterMap = {
     adapterFile: (orgScope: string, name: string) => ({
         type: "file" as const,
         name: `${toKebabCase(name)}-repository.adapter.ts`,
-        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';\nimport { ${toPascalCase(name)} } from '@${orgScope}/core/domain';\n\n// Mongoose implementation of I${toPascalCase(name)}Repository\nexport class ${toPascalCase(name)}RepositoryAdapter implements I${toPascalCase(name)}Repository {\n  async save(entity: ${toPascalCase(name)}): Promise<void> { console.log('Saving with Mongoose:', entity); }\n  async findById(id: string): Promise<${toPascalCase(name)} | null> { console.log('Finding with Mongoose:', id); return null; }\n}\n`
+        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';
+import { ${toPascalCase(name)} } from '@${orgScope}/core/domain';
+
+// Mongoose implementation of I${toPascalCase(name)}Repository
+export class Mongoose${toPascalCase(name)}Repository implements I${toPascalCase(name)}Repository {
+  async save(entity: ${toPascalCase(name)}): Promise<void> { console.log('Saving with Mongoose:', entity); }
+  async findById(id: string): Promise<${toPascalCase(name)} | null> { console.log('Finding with Mongoose:', id); return null; }
+}
+`
     })
   },
   Drizzle: {
@@ -50,7 +104,15 @@ export const persistenceAdapterMap = {
     adapterFile: (orgScope: string, name: string) => ({
         type: "file" as const,
         name: `${toKebabCase(name)}-repository.adapter.ts`,
-        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';\nimport { ${toPascalCase(name)} } from '@${orgScope}/core/domain';\n\n// Drizzle implementation of I${toPascalCase(name)}Repository\nexport class ${toPascalCase(name)}RepositoryAdapter implements I${toPascalCase(name)}Repository {\n  async save(entity: ${toPascalCase(name)}): Promise<void> { console.log('Saving with Drizzle:', entity); }\n  async findById(id: string): Promise<${toPascalCase(name)} | null> { console.log('Finding with Drizzle:', id); return null; }\n}\n`
+        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';
+import { ${toPascalCase(name)} } from '@${orgScope}/core/domain';
+
+// Drizzle implementation of I${toPascalCase(name)}Repository
+export class Drizzle${toPascalCase(name)}Repository implements I${toPascalCase(name)}Repository {
+  async save(entity: ${toPascalCase(name)}): Promise<void> { console.log('Saving with Drizzle:', entity); }
+  async findById(id: string): Promise<${toPascalCase(name)} | null> { console.log('Finding with Drizzle:', id); return null; }
+}
+`
     })
   },
 };
