@@ -187,15 +187,14 @@ export const CoreStep: React.FC<CoreStepProps> = ({ onReadOnlyTagClick }) => {
                     {autoSelectedPorts.length > 0 ? (
                       <div className="flex flex-wrap gap-2">
                         {autoSelectedPorts.map(port => (
-                          <Button 
-                            key={port} 
-                            type="button" 
-                            variant="outline" 
-                            size="sm" 
-                            className="cursor-pointer bg-card"
+                          <Button
+                            key={port}
+                            type="button"
+                            variant="outline"
+                            className="h-auto cursor-pointer bg-card px-2 py-1 text-xs"
                             onClick={() => onReadOnlyTagClick(port)}
                           >
-                            <Sparkles className="h-3 w-3 mr-1.5" />
+                            <Sparkles className="mr-1.5 h-3 w-3" />
                             {port}
                           </Button>
                         ))}
