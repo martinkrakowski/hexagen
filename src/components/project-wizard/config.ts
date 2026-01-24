@@ -1,7 +1,7 @@
 import { type useForm } from "react-hook-form";
 import * as z from "zod";
 
-export const persistenceAdapterOptions = ["None", "Prisma", "TypeORM", "Mongoose", "Drizzle"] as const;
+export const persistenceAdapterOptions = ["None", "In-memory", "Prisma", "TypeORM", "Mongoose", "Drizzle"] as const;
 export const messagingAdapterOptions = ["None", "BullMQ", "Temporal", "RabbitMQ"] as const;
 export const telemetryProviderOptions = ["None", "OpenTelemetry", "Prometheus", "Winston"] as const;
 export const apiFrameworkOptions = ["NestJS", "Fastify", "Express"] as const;

@@ -8,6 +8,15 @@ const toKebabCase = (s: string) =>
     .toLowerCase();
 
 export const persistenceAdapterMap = {
+  'In-memory': {
+    deps: {},
+    devDeps: {},
+    adapterFile: (orgScope: string, name: string) => ({
+        type: "file" as const,
+        name: `${toKebabCase(name)}-repository.adapter.ts`,
+        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';\nimport { ${toPascalCase(name)} } from '@${orgScope}/core/domain';\n\n// In-memory implementation of I${toPascalCase(name)}Repository (for testing or simple use cases)\nexport class ${toPascalCase(name)}RepositoryAdapter implements I${toPascalCase(name)}Repository {\n  private store = new Map<string, ${toPascalCase(name)}>();\n\n  async save(entity: ${toPascalCase(name)}): Promise<void> {\n    this.store.set(entity.id, entity);\n    console.log('Saved in-memory:', entity);\n  }\n\n  async findById(id: string): Promise<${toPascalCase(name)} | null> {\n    const entity = this.store.get(id) || null;\n    console.log('Found in-memory:', entity);\n    return entity;\n  }\n}\n`
+    })
+  },
   Prisma: {
     deps: { '@prisma/client': '^5.13.0' },
     devDeps: { prisma: '^5.13.0' },

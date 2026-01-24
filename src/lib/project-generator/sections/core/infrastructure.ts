@@ -50,7 +50,7 @@ export const generateInfrastructurePart = (config: ProjectConfig, n: Naming): Fo
       ...(blockchainNetworks || [])
   ]);
 
-  const customExternalApis = allExternalApis.filter(api => !managedAdapters.has(api));
+  const customExternalApis = allExternalApis.filter(api => api && api !== 'None' && !managedAdapters.has(api));
 
   const externalApiChildren: ProjectNode[] = [];
   if (customExternalApis.length > 0) {
@@ -64,7 +64,7 @@ export const generateInfrastructurePart = (config: ProjectConfig, n: Naming): Fo
       )
     );
   } else {
-    externalApiChildren.push(f('index.ts', '// Export external API adapters here\n'));
+    externalApiChildren.push(f('.gitkeep', ''));
   }
   children.push(folder('external-apis', ...externalApiChildren));
 

@@ -60,9 +60,15 @@ describe('${n.pascal(useCaseName)} Use Case', () => {
  */
 const generatePrimaryContextPackage = (config: ProjectConfig, n: Naming): Folder => {
   const primaryContextName = n.kebab(config.contextName);
-  const firstEntity = config.entities[0];
-  const firstUseCase = config.useCases[0];
   
+  const entityTests = config.entities.map(entity => 
+    f(`${n.kebab(entity)}.test.ts`, generateEntityTest(entity, primaryContextName, n))
+  );
+
+  const useCaseTests = config.useCases.map(useCase =>
+    f(`${n.kebab(useCase)}.test.ts`, generateUseCaseTest(useCase, primaryContextName, n))
+  );
+
   const deps: Record<string, string> = { [n.pkg('shared')]: 'workspace:*' };
   const devDeps: Record<string, string> = {};
 
@@ -101,14 +107,14 @@ const generatePrimaryContextPackage = (config: ProjectConfig, n: Naming): Folder
           'domain',
           folder(
             'model',
-            f(`${n.kebab(firstEntity)}.test.ts`, generateEntityTest(firstEntity, primaryContextName, n))
+            ...entityTests
           )
         ),
         folder(
           'application',
           folder(
             'use-cases',
-              f(`${n.kebab(firstUseCase)}.test.ts`, generateUseCaseTest(firstUseCase, primaryContextName, n))
+            ...useCaseTests
           )
         )
       ),
