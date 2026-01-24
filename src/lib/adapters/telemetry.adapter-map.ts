@@ -9,28 +9,49 @@ export const telemetryProviderMap = {
     OpenTelemetry: {
         deps: { '@opentelemetry/api': '^1.8.0' },
         devDeps: {},
-        adapterFile: (orgScope: string) => ({
+        adapterFile: () => ({
             type: "file" as const,
             name: `${toKebabCase('OpenTelemetry')}.adapter.ts`,
-            content: `import type { ITelemetryPort } from '@${orgScope}/core/application';\n\n// OpenTelemetry implementation of ITelemetryPort\nexport class OpenTelemetryAdapter implements ITelemetryPort {\n  async trackEvent(name: string, properties: Record<string, any>): Promise<void> { console.log('Tracking event with OTEL'); }\n  async trackException(error: Error): Promise<void> { console.log('Tracking exception with OTEL'); }\n}\n`
+            content: `import type { ITelemetryPort } from '../../application';
+
+// OpenTelemetry implementation of ITelemetryPort
+export class OpenTelemetryAdapter implements ITelemetryPort {
+  async trackEvent(name: string, properties: Record<string, any>): Promise<void> { console.log('Tracking event with OTEL'); }
+  async trackException(error: Error): Promise<void> { console.log('Tracking exception with OTEL'); }
+}
+`
         })
     },
     Prometheus: {
         deps: { 'prom-client': '^15.1.2' },
         devDeps: {},
-        adapterFile: (orgScope: string) => ({
+        adapterFile: () => ({
             type: "file" as const,
             name: `${toKebabCase('Prometheus')}.adapter.ts`,
-            content: `import type { ITelemetryPort } from '@${orgScope}/core/application';\n\n// Prometheus implementation of ITelemetryPort\nexport class PrometheusAdapter implements ITelemetryPort {\n  async trackEvent(name: string, properties: Record<string, any>): Promise<void> { console.log('Tracking event with Prometheus'); }\n  async trackException(error: Error): Promise<void> { console.log('Tracking exception with Prometheus'); }\n}\n`
+            content: `import type { ITelemetryPort } from '../../application';
+
+// Prometheus implementation of ITelemetryPort
+export class PrometheusAdapter implements ITelemetryPort {
+  async trackEvent(name: string, properties: Record<string, any>): Promise<void> { console.log('Tracking event with Prometheus'); }
+  async trackException(error: Error): Promise<void> { console.log('Tracking exception with Prometheus'); }
+}
+`
         })
     },
     Winston: {
         deps: { winston: '^3.13.0' },
         devDeps: {},
-        adapterFile: (orgScope: string) => ({
+        adapterFile: () => ({
             type: "file" as const,
             name: `${toKebabCase('Winston')}.adapter.ts`,
-            content: `import type { ITelemetryPort } from '@${orgScope}/core/application';\n\n// Winston implementation of ITelemetryPort\nexport class WinstonAdapter implements ITelemetryPort {\n  async trackEvent(name: string, properties: Record<string, any>): Promise<void> { console.log('Logging event with Winston'); }\n  async trackException(error: Error): Promise<void> { console.log('Logging exception with Winston'); }\n}\n`
+            content: `import type { ITelemetryPort } from '../../application';
+
+// Winston implementation of ITelemetryPort
+export class WinstonAdapter implements ITelemetryPort {
+  async trackEvent(name: string, properties: Record<string, any>): Promise<void> { console.log('Logging event with Winston'); }
+  async trackException(error: Error): Promise<void> { console.log('Logging exception with Winston'); }
+}
+`
         })
     }
 };

@@ -11,11 +11,11 @@ export const persistenceAdapterMap = {
   'In-memory': {
     deps: {},
     devDeps: {},
-    adapterFile: (orgScope: string, name: string) => ({
+    adapterFile: (name: string) => ({
         type: "file" as const,
         name: `${toKebabCase(name)}-repository.adapter.ts`,
-        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';
-import { ${toPascalCase(name)} } from '@${orgScope}/core/domain';
+        content: `import type { I${toPascalCase(name)}Repository } from '../../application';
+import { ${toPascalCase(name)} } from '../../domain';
 
 /**
  * In-memory implementation of the I${toPascalCase(name)}Repository.
@@ -40,11 +40,11 @@ export class InMemory${toPascalCase(name)}Repository implements I${toPascalCase(
   Prisma: {
     deps: { '@prisma/client': '^5.13.0' },
     devDeps: { prisma: '^5.13.0' },
-    adapterFile: (orgScope: string, name: string) => ({
+    adapterFile: (name: string) => ({
         type: "file" as const,
         name: `${toKebabCase(name)}-repository.adapter.ts`,
-        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';
-import { ${toPascalCase(name)} } from '@${orgScope}/core/domain';
+        content: `import type { I${toPascalCase(name)}Repository } from '../../application';
+import { ${toPascalCase(name)} } from '../../domain';
 
 // Prisma implementation of I${toPascalCase(name)}Repository
 export class Prisma${toPascalCase(name)}Repository implements I${toPascalCase(name)}Repository {
@@ -67,11 +67,11 @@ export class Prisma${toPascalCase(name)}Repository implements I${toPascalCase(na
   TypeORM: {
     deps: { typeorm: '^0.3.20' },
     devDeps: {},
-    adapterFile: (orgScope: string, name: string) => ({
+    adapterFile: (name: string) => ({
         type: "file" as const,
         name: `${toKebabCase(name)}-repository.adapter.ts`,
-        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';
-import { ${toPascalCase(name)} } from '@${orgScope}/core/domain';
+        content: `import type { I${toPascalCase(name)}Repository } from '../../application';
+import { ${toPascalCase(name)} } from '../../domain';
 
 // TypeORM implementation of I${toPascalCase(name)}Repository
 export class TypeORM${toPascalCase(name)}Repository implements I${toPascalCase(name)}Repository {
@@ -84,11 +84,11 @@ export class TypeORM${toPascalCase(name)}Repository implements I${toPascalCase(n
   Mongoose: {
     deps: { mongoose: '^8.3.2' },
     devDeps: {},
-    adapterFile: (orgScope: string, name: string) => ({
+    adapterFile: (name: string) => ({
         type: "file" as const,
         name: `${toKebabCase(name)}-repository.adapter.ts`,
-        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';
-import { ${toPascalCase(name)} } from '@${orgScope}/core/domain';
+        content: `import type { I${toPascalCase(name)}Repository } from '../../application';
+import { ${toPascalCase(name)} } from '../../domain';
 
 // Mongoose implementation of I${toPascalCase(name)}Repository
 export class Mongoose${toPascalCase(name)}Repository implements I${toPascalCase(name)}Repository {
@@ -101,11 +101,11 @@ export class Mongoose${toPascalCase(name)}Repository implements I${toPascalCase(
   Drizzle: {
     deps: { 'drizzle-orm': '^0.30.10' },
     devDeps: { 'drizzle-kit': '^0.20.17' },
-    adapterFile: (orgScope: string, name: string) => ({
+    adapterFile: (name: string) => ({
         type: "file" as const,
         name: `${toKebabCase(name)}-repository.adapter.ts`,
-        content: `import type { I${toPascalCase(name)}Repository } from '@${orgScope}/core/application';
-import { ${toPascalCase(name)} } from '@${orgScope}/core/domain';
+        content: `import type { I${toPascalCase(name)}Repository } from '../../application';
+import { ${toPascalCase(name)} } from '../../domain';
 
 // Drizzle implementation of I${toPascalCase(name)}Repository
 export class Drizzle${toPascalCase(name)}Repository implements I${toPascalCase(name)}Repository {

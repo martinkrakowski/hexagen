@@ -12,7 +12,16 @@ export const messagingAdapterMap = {
         adapterFile: () => ({
             type: "file" as const,
             name: `${toKebabCase('BullMQ')}.adapter.ts`,
-            content: `// BullMQ implementation for a message queue\nexport class BullMQAdapter {\n  // TODO: Implement queue adapter\n}\n`
+            content: `import type { IMessagingPort } from '../../application';
+
+// BullMQ implementation for a message queue
+export class BullMQAdapter implements IMessagingPort {
+  // TODO: Implement queue adapter
+  async sendMessage(queue: string, message: any): Promise<void> {
+    console.log('Sending message to BullMQ queue:', queue, message);
+  }
+}
+`
         })
     },
     Temporal: {
@@ -21,7 +30,16 @@ export const messagingAdapterMap = {
         adapterFile: () => ({
             type: "file" as const,
             name: `${toKebabCase('Temporal')}.adapter.ts`,
-            content: `// Temporal implementation for a message queue\nexport class TemporalAdapter {\n  // TODO: Implement queue adapter\n}\n`
+            content: `import type { IMessagingPort } from '../../application';
+
+// Temporal implementation for a message queue
+export class TemporalAdapter implements IMessagingPort {
+  // TODO: Implement queue adapter
+  async sendMessage(queue: string, message: any): Promise<void> {
+    console.log('Sending message to Temporal queue:', queue, message);
+  }
+}
+`
         })
     },
     RabbitMQ: {
@@ -30,7 +48,16 @@ export const messagingAdapterMap = {
         adapterFile: () => ({
             type: "file" as const,
             name: `${toKebabCase('RabbitMQ')}.adapter.ts`,
-            content: `// RabbitMQ implementation for a message queue\nexport class RabbitMQAdapter {\n  // TODO: Implement queue adapter\n}\n`
+            content: `import type { IMessagingPort } from '../../application';
+
+// RabbitMQ implementation for a message queue
+export class RabbitMQAdapter implements IMessagingPort {
+  // TODO: Implement queue adapter
+  async sendMessage(queue: string, message: any): Promise<void> {
+    console.log('Sending message to RabbitMQ queue:', queue, message);
+  }
+}
+`
         })
     }
 }

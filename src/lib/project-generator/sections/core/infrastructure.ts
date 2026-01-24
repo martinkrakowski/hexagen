@@ -16,7 +16,7 @@ export const generateInfrastructurePart = (config: ProjectConfig, n: Naming): Fo
     children.push(folder(
       'persistence',
       f('index.ts', entities.map(name => `export * from './${n.kebab(name)}-repository.adapter';`).join('\n')),
-      ...entities.map(name => persistence.adapterFile(n.projectScope, name))
+      ...entities.map(name => persistence.adapterFile(name))
     ));
   }
 
@@ -36,7 +36,7 @@ export const generateInfrastructurePart = (config: ProjectConfig, n: Naming): Fo
     children.push(folder(
       'telemetry',
       f('index.ts', `export * from './${n.kebab(telemetryProvider)}.adapter';`),
-      telemetry.adapterFile(n.projectScope)
+      telemetry.adapterFile()
     ));
   }
   
@@ -59,12 +59,18 @@ export const generateInfrastructurePart = (config: ProjectConfig, n: Naming): Fo
       ...customExternalApis.map(name =>
         f(
           `${n.kebab(name)}.adapter.ts`,
-          `// Adapter for ${name} external API\nexport class ${n.pascal(name)}Adapter {}\n`
+          `import type { I${n.pascal(name)}Port } from '../../application';
+
+// Adapter for ${name} external API
+export class ${n.pascal(name)}Adapter implements I${n.pascal(name)}Port {
+  // TODO: Implement adapter for ${name}
+}
+`
         )
       )
     );
   } else {
-    externalApiChildren.push(f('.gitkeep', ''));
+    externalApiChildren.push(f('index.ts', '// Custom external API adapters will be exported here'));
   }
   children.push(folder('external-apis', ...externalApiChildren));
 
@@ -77,7 +83,16 @@ export const generateInfrastructurePart = (config: ProjectConfig, n: Naming): Fo
       ...llms.map(name =>
         f(
           `${n.kebab(name)}.adapter.ts`,
-          `// Adapter for ${name} LLM Provider\nexport class ${n.pascal(name)}Adapter {}\n`
+          `import type { ILlmProviderPort } from '../../application';
+
+// Adapter for ${name} LLM Provider
+export class ${n.pascal(name)}Adapter implements ILlmProviderPort {
+  // TODO: Implement adapter for ${name}
+  async generate(prompt: string): Promise<string> {
+    return 'Generated text';
+  }
+}
+`
         )
       )
     ));
@@ -92,7 +107,16 @@ export const generateInfrastructurePart = (config: ProjectConfig, n: Naming): Fo
       ...chains.map(name =>
         f(
           `${n.kebab(name)}.adapter.ts`,
-          `// Adapter for ${name} Blockchain Network\nexport class ${n.pascal(name)}Adapter {}\n`
+          `import type { IChainReaderPort } from '../../application';
+
+// Adapter for ${name} Blockchain Network
+export class ${n.pascal(name)}Adapter implements IChainReaderPort {
+  // TODO: Implement adapter for ${name}
+  async getBalance(address: string): Promise<string> {
+    return '0';
+  }
+}
+`
         )
       )
     ));

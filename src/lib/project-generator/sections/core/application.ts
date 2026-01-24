@@ -112,28 +112,64 @@ export const generateApplicationPart = (config: ProjectConfig, n: Naming): Folde
     }
   });
 
-  const outboundRepoPorts = entities.map(name =>
-    f(
-      `${n.kebab(name)}-repository.port.ts`,
-      `import type { ${n.pascal(name)} } from '../../domain';
+  const outboundPorts: File[] = [];
+  const outboundIndexExports: string[] = [];
 
-// Repository port for the ${n.pascal(name)} aggregate
-export interface I${n.pascal(name)}Repository {
-  save(entity: ${n.pascal(name)}): Promise<void>;
-  findById(id: string): Promise<${n.pascal(name)} | null>;
-}
-`
-    )
-  );
+  // 1. Entity Repositories
+  entities.forEach(name => {
+      const fileName = `${n.kebab(name)}-repository.port`;
+      outboundPorts.push(f(`${fileName}.ts`, `import type { ${n.pascal(name)} } from '../../domain';\n\n// Repository port for the ${n.pascal(name)} aggregate\nexport interface I${n.pascal(name)}Repository {\n  save(entity: ${n.pascal(name)}): Promise<void>;\n  findById(id: string): Promise<${n.pascal(name)} | null>;\n}\n`));
+      outboundIndexExports.push(`export * from './${fileName}';`);
+  });
+
+  // 2. Messaging Port
+  if (config.messagingAdapter !== 'None') {
+      const fileName = 'messaging.port';
+      outboundPorts.push(f(`${fileName}.ts`, `// Port for a message queue client\nexport interface IMessagingPort {\n  sendMessage(queue: string, message: any): Promise<void>;\n}\n`));
+      outboundIndexExports.push(`export * from './${fileName}';`);
+  }
+
+  // 3. Telemetry Port
+  if (config.telemetryProvider !== 'None') {
+      const fileName = 'telemetry.port';
+      outboundPorts.push(f(`${fileName}.ts`, `// Port for a telemetry client\nexport interface ITelemetryPort {\n  trackEvent(name: string, properties: Record<string, any>): Promise<void>;\n  trackException(error: Error): Promise<void>;\n}\n`));
+      outboundIndexExports.push(`export * from './${fileName}';`);
+  }
+
+  // 4. LLM Port
+  if (config.withLlm) {
+      const fileName = 'llm-provider.port';
+      outboundPorts.push(f(`${fileName}.ts`, `// Port for an LLM Provider client\nexport interface ILlmProviderPort {\n  generate(prompt: string): Promise<string>;\n}\n`));
+      outboundIndexExports.push(`export * from './${fileName}';`);
+  }
+
+  // 5. Blockchain Port
+  if (config.withBlockchain) {
+      const fileName = 'chain-reader.port';
+      outboundPorts.push(f(`${fileName}.ts`, `// Port for a Blockchain client\nexport interface IChainReaderPort {\n  getBalance(address: string): Promise<string>;\n}\n`));
+      outboundIndexExports.push(`export * from './${fileName}';`);
+  }
+
+  // 6. Custom External API Ports
+  const allAutoOptions = new Set([
+    config.persistenceAdapter,
+    config.messagingAdapter,
+    config.telemetryProvider,
+    ...(config.llmProviders || []),
+    ...(config.blockchainNetworks || []),
+  ]);
+  const customPorts = (config.externalApiPorts || []).filter(p => p && p !== 'None' && !allAutoOptions.has(p));
+  customPorts.forEach(portName => {
+    const fileName = `${n.kebab(portName)}.port`;
+    outboundPorts.push(f(`${fileName}.ts`, `// Port for the ${portName} external API\nexport interface I${n.pascal(portName)}Port {\n  // TODO: Define methods for ${portName}\n}\n`));
+    outboundIndexExports.push(`export * from './${fileName}';`);
+  });
 
   return folder(
     'application',
     f(
       'index.ts',
-      `export * from './ports/in';
-export * from './ports/out';
-export * from './use-cases';
-`
+      `export * from './ports/in';\nexport * from './ports/out';\nexport * from './use-cases';\n`
     ),
     folder(
       'ports',
@@ -144,8 +180,8 @@ export * from './use-cases';
       ),
       folder(
         'out',
-        f('index.ts', entities.map(name => `export * from './${n.kebab(name)}-repository.port';`).join('\n')),
-        ...outboundRepoPorts
+        f('index.ts', outboundIndexExports.join('\n')),
+        ...outboundPorts
       )
     ),
     folder(
