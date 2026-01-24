@@ -10,13 +10,11 @@ import { generateInfrastructurePart } from './infrastructure';
  * This is the heart of a hexagonal module.
  */
 export const generatePrimaryContextSrc = (config: ProjectConfig, n: Naming): Folder => {
-  const { entities, useCases, externalApiPorts } = config;
-
   return folder(
     'src',
     f('index.ts', `export * from './domain';\nexport * from './application';\nexport * from './infrastructure';\n`),
     generateDomainPart(config, n),
-    generateApplicationPart({ entities, useCases, externalApis: externalApiPorts || [] }, n),
+    generateApplicationPart(config, n),
     generateInfrastructurePart(config, n)
   );
 };
