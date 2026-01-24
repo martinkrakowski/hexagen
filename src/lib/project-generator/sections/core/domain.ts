@@ -87,7 +87,7 @@ export const generateDomainPart = (config: ProjectConfig, n: Naming): Folder => 
     ...modelFiles
   );
   
-  const typesFolder = folder('types', f('index.ts', '// Define your value objects and custom types here\\nexport {};\\n'));
+  const typesFolder = folder('types', f('index.ts', '// Define your value objects and custom types here\nexport {};\n'));
 
   // --- Domain Events ---
   const domainEventsFolderChildren: ProjectNode[] = [];
