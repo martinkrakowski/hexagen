@@ -1,3 +1,4 @@
+
 import { json } from '../utils/structure';
 
 /**
@@ -7,6 +8,11 @@ export const generateRootPackageJson = (rootName: string) => {
   return json('package.json', {
     name: rootName,
     private: true,
+    workspaces: [
+      "apps/*",
+      "packages/*",
+      "tools/*"
+    ],
     scripts: {
       build: 'turbo build',
       dev: 'turbo dev',
