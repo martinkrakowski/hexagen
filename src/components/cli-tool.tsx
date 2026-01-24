@@ -31,7 +31,7 @@ export function CliTool() {
     setSelectedFile,
     handleGenerate,
     handleDownload,
-    handleDownloadYaml,
+    handleDownloadFsYaml,
     handleReset,
     handleView,
     handleEdit,
@@ -70,7 +70,7 @@ export function CliTool() {
         {isGenerated && (
           <GeneratedState
             project={project}
-            handleDownloadYaml={handleDownloadYaml}
+            handleDownloadFsYaml={handleDownloadFsYaml}
             handleDownload={handleDownload}
             handleReset={handleReset}
             setSelectedFile={setSelectedFile}

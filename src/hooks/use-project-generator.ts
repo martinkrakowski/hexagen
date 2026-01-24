@@ -99,17 +99,38 @@ export const useProjectGenerator = () => {
     saveAs(blob, `${project.name}.zip`);
   };
 
-  const handleDownloadYaml = () => {
+  const handleDownloadFsYaml = () => {
     if (!project) return;
-    
-    const structureFile = project.children.find(
-      (child): child is File => child.type === 'file' && child.name === '.architecture.yaml'
-    );
 
-    if (structureFile) {
-      const blob = new Blob([structureFile.content], { type: 'text/yaml;charset=utf-8' });
-      saveAs(blob, `${project.name}-architecture.yaml`);
-    }
+    const generateYaml = (nodes: (Folder | File)[], indent = 0): string => {
+      let yamlString = '';
+      const prefix = '  '.repeat(indent);
+
+      // Sort children: folders first, then files, all alphabetically
+      const sortedNodes = [...nodes].sort((a, b) => {
+        if (a.type === 'folder' && b.type === 'file') return -1;
+        if (a.type === 'file' && b.type === 'folder') return 1;
+        return a.name.localeCompare(b.name);
+      });
+
+      sortedNodes.forEach(node => {
+        if (node.type === 'file') {
+          yamlString += `${prefix}- ${node.name}\n`;
+        } else {
+          yamlString += `${prefix}- ${node.name}:\n`;
+          if (node.children.length > 0) {
+            yamlString += generateYaml(node.children, indent + 1);
+          }
+        }
+      });
+      return yamlString;
+    };
+    
+    // The YAML content starts with the root project folder itself.
+    const yamlContent = `${project.name}:\n${generateYaml(project.children, 1)}`;
+    
+    const blob = new Blob([yamlContent], { type: 'text/yaml;charset=utf-8' });
+    saveAs(blob, `${project.name}.fs.yaml`);
   };
 
   const handleReset = () => {
@@ -206,7 +227,7 @@ export const useProjectGenerator = () => {
     setSelectedFile,
     handleGenerate,
     handleDownload,
-    handleDownloadYaml,
+    handleDownloadFsYaml,
     handleReset,
     handleView,
     handleEdit,
