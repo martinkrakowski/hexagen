@@ -41,21 +41,28 @@ function syncArchitecture() {
       process.exit(1);
     }
 
-    const coreAppPath = path.join(rootDir, 'packages', 'core', 'src', 'application');
-    const coreDomainPath = path.join(rootDir, 'packages', 'core', 'src', 'domain');
+    const primaryModule = manifest.modules.find((m: any) => m.name !== 'shared' && m.name !== 'messaging' && m.name !== 'provenance');
+    if (!primaryModule) {
+      console.error('❌ Could not find the primary feature module in the manifest. Make sure it is defined in .architecture.yaml');
+      process.exit(1);
+    }
     
-    const useCases = manifest.core.use_cases || [];
-    const outboundPorts = manifest.core.outbound_ports || [];
-    const entities = manifest.core.entities || [];
-
+    const primaryContextName = primaryModule.name;
+    const corePackagePath = path.join(rootDir, 'packages', primaryContextName);
+    const coreAppPath = path.join(corePackagePath, 'src', 'application');
+    const coreDomainPath = path.join(corePackagePath, 'src', 'domain');
+    
+    const useCases = primaryModule.use_cases || [];
+    const entities = primaryModule.entities || [];
+    const outboundPorts = primaryModule.infrastructure?.external_apis || [];
+    
     const useCasesDir = path.join(coreAppPath, 'use-cases');
-    const inboundPortsDir = path.join(coreAppPath, 'ports', 'inbound');
-    const outboundPortsDir = path.join(coreAppPath, 'ports', 'outbound');
+    const inboundPortsDir = path.join(coreAppPath, 'ports', 'in');
+    const outboundPortsDir = path.join(coreAppPath, 'ports', 'out');
 
     const useCasesBarrel = path.join(useCasesDir, 'index.ts');
     const inboundPortsBarrel = path.join(inboundPortsDir, 'index.ts');
     const outboundPortsBarrel = path.join(outboundPortsDir, 'index.ts');
-    const domainBarrel = path.join(coreDomainPath, 'index.ts');
     
     // 1. Sync Use Cases and their corresponding Inbound Ports
     useCases.forEach((useCaseName: string) => {
@@ -65,7 +72,7 @@ function syncArchitecture() {
         const useCasePath = path.join(useCasesDir, \`\${kebab}.use-case.ts\`);
         if (!fs.existsSync(useCasePath)) {
             ensureDirExists(useCasesDir);
-            const template = \`import type { I\${pascalCase}Port } from '../../ports/inbound/\${kebab}.port';\\n\\n// Concrete implementation of I\${pascalCase}Port\\nexport class \${pascalCase}UseCase implements I\${pascalCase}Port {\\n  constructor() {}\\n\\n  async execute(data: any): Promise<any> {\\n    // TODO: Implement use case logic for \${pascalCase}\\n    console.log('Executing \${useCaseName} use case');\\n    return {};\\n  }\\n}\\n\`;
+            const template = \`import type { I\${pascalCase}Port } from '../../ports/in/\${kebab}.port';\\n\\n// Concrete implementation of I\${pascalCase}Port\\nexport class \${pascalCase}UseCase implements I\${pascalCase}Port {\\n  constructor() {}\\n\\n  async execute(data: any): Promise<any> {\\n    // TODO: Implement use case logic for \${pascalCase}\\n    console.log('Executing \${useCaseName} use case');\\n    return {};\\n  }\\n}\\n\`;
             fs.writeFileSync(useCasePath, template);
             console.log(\`✨ Generated Use Case: \${path.relative(rootDir, useCasePath)}\`);
         }
@@ -81,11 +88,11 @@ function syncArchitecture() {
         updateBarrelFile(inboundPortsBarrel, \`./\${kebab}.port\`);
     });
 
-    // 2. Sync Outbound Ports
+    // 2. Sync Outbound Ports (for custom external APIs)
     outboundPorts.forEach((portName: string) => {
         const kebab = kebabCase(portName);
         const portPath = path.join(outboundPortsDir, \`\${kebab}.port.ts\`);
-        const interfaceName = \`I\${toPascalCase(portName)}\`;
+        const interfaceName = \`I\${toPascalCase(portName)}Port\`;
         
         if (!fs.existsSync(portPath)) {
             ensureDirExists(outboundPortsDir);
@@ -99,9 +106,9 @@ function syncArchitecture() {
     // 3. Sync Domain Entities
     entities.forEach((entityName: string) => {
         const pascalCase = toPascalCase(entityName);
-        const entityFolderName = entityName.toLowerCase();
-        const entityDir = path.join(coreDomainPath, entityFolderName);
-        const entityPath = path.join(entityDir, \`\${entityFolderName}.entity.ts\`);
+        const kebab = kebabCase(entityName);
+        const entityDir = path.join(coreDomainPath, 'model');
+        const entityPath = path.join(entityDir, \`\${kebab}.ts\`);
 
         if (!fs.existsSync(entityPath)) {
             ensureDirExists(entityDir);
@@ -110,7 +117,8 @@ function syncArchitecture() {
             console.log(\`✨ Generated Entity: \${path.relative(rootDir, entityPath)}\`);
         }
         
-        updateBarrelFile(domainBarrel, \`./\${entityFolderName}/\${entityFolderName}.entity\`);
+        const modelBarrel = path.join(entityDir, 'index.ts');
+        updateBarrelFile(modelBarrel, \`./\${kebab}\`);
     });
 
     console.log('✅  Sync complete.');
