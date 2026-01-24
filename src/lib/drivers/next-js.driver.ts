@@ -2,6 +2,12 @@
 import type { ProjectConfig } from '@/components/project-wizard/config';
 
 const toPascalCase = (s: string) => s.split(/[\s-]+/).map(word => word.charAt(0).toUpperCase() + word.slice(1)).join('');
+const toKebabCase = (s: string): string =>
+  s
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
+    .replace(/[\s_]+/g, '-')
+    .toLowerCase();
 
 export const nextJsDriver = {
   label: 'Next.js',
@@ -9,7 +15,48 @@ export const nextJsDriver = {
   dependencies: { next: "14.2.3", react: "^18", "react-dom": "^18" },
   devDependencies: { "@types/react": "^18", "@types/node": "^20", typescript: "^5.4.5" },
   scripts: { dev: "next dev -p 3000", build: "next build", start: "next start", lint: "next lint" },
-  templates: (config: ProjectConfig) => ({
+  templates: (config: ProjectConfig) => {
+    const primaryContextName = toKebabCase(config.contextName);
+    const workspaceScope = toKebabCase(config.workspaceScope);
+
+    const references = [
+      { path: `../../packages/${primaryContextName}` },
+      { path: `../../packages/shared` },
+    ];
+
+    const paths: Record<string, string[]> = {
+      "@/*": ["./src/*"],
+      [`@${workspaceScope}/*`]: [`../../packages/*`],
+      [`@${workspaceScope}/${primaryContextName}`]: [`../../packages/${primaryContextName}/src`],
+      [`@${workspaceScope}/${primaryContextName}/*`]: [`../../packages/${primaryContextName}/src/*`],
+      [`@${workspaceScope}/shared`]: [`../../packages/shared/src`],
+      [`@${workspaceScope}/shared/*`]: [`../../packages/shared/src/*`],
+    };
+    
+    const tsconfigContent = {
+        "compilerOptions": {
+            "baseUrl": ".",
+            "lib": ["dom", "dom.iterable", "esnext"],
+            "allowJs": true,
+            "skipLibCheck": true,
+            "strict": true,
+            "noEmit": true,
+            "esModuleInterop": true,
+            "module": "esnext",
+            "moduleResolution": "bundler",
+            "resolveJsonModule": true,
+            "isolatedModules": true,
+            "jsx": "preserve",
+            "incremental": true,
+            "plugins": [{ "name": "next" }],
+            "paths": paths,
+        },
+        "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+        "exclude": ["node_modules"],
+        "references": references,
+    };
+
+    return {
     'src/app/layout.tsx': `import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -28,31 +75,11 @@ export default function RootLayout({
     </html>
   )
 }`,
-    'src/app/page.tsx': `import type { ${toPascalCase(config.entities[0])} } from '@${config.workspaceScope}/core/domain';\n\nexport default function Page() {\n  const myEntity: Partial<${toPascalCase(config.entities[0])}> = { id: '123' };\n  return <h1>${toPascalCase(config.rootName)} Frontend. Using entity: {myEntity.id}</h1>;\n}`,
+    'src/app/page.tsx': `import type { ${toPascalCase(config.entities[0])} } from '@${workspaceScope}/${primaryContextName}/domain';\n\nexport default function Page() {\n  const myEntity: Partial<${toPascalCase(config.entities[0])}> = { id: '123' };\n  return <h1>${toPascalCase(config.rootName)} Frontend. Using entity: {myEntity.id}</h1>;\n}`,
     'src/components/.gitkeep': '',
     'src/lib/.gitkeep': '',
     'next.config.mjs': '/** @type {import(\'next\').NextConfig} */\nconst nextConfig = {};\n\nexport default nextConfig;\n',
-    'tsconfig.json': JSON.stringify({ 
-        "compilerOptions": {
-            "lib": ["dom", "dom.iterable", "esnext"],
-            "allowJs": true,
-            "skipLibCheck": true,
-            "strict": true,
-            "noEmit": true,
-            "esModuleInterop": true,
-            "module": "esnext",
-            "moduleResolution": "bundler",
-            "resolveJsonModule": true,
-            "isolatedModules": true,
-            "jsx": "preserve",
-            "incremental": true,
-            "plugins": [{ "name": "next" }],
-            "paths": { "@/*": ["./src/*"] }
-        },
-        "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-        "exclude": ["node_modules"],
-        "references": [{ "path": "../../packages/core" }]
-    }, null, 2),
+    'tsconfig.json': JSON.stringify(tsconfigContent, null, 2),
     'next-env.d.ts': '/// <reference types="next" />\n/// <reference types="next/image" />\n'
-  }),
+  }},
 };
