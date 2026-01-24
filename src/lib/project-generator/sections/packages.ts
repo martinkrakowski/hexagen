@@ -102,7 +102,7 @@ const generatePrimaryContextPackage = (config: ProjectConfig, n: Naming): Folder
     f(`${n.kebab(useCase)}.test.ts`, generateUseCaseTest(useCase, primaryContextName, n))
   );
 
-  const deps: Record<string, string> = { [n.pkg('shared')]: 'workspace:*' };
+  const deps: Record<string, string> = { [n.pkg('shared')]: '0.1.0' };
   const devDeps: Record<string, string> = { 'vitest-mock-extended': '^1.3.1' };
 
   // Add adapter dependencies
@@ -215,7 +215,7 @@ const generatePlaceholderPackage = (name: string, description: string, n: Naming
     n.kebab(name),
     folder('src', f('.gitkeep', '')),
     folder('tests', f('.gitkeep', '')),
-    json('package.json', basePkg(n.pkg(name), { [n.pkg('shared')]: 'workspace:*' })),
+    json('package.json', basePkg(n.pkg(name), { [n.pkg('shared')]: '0.1.0' })),
     json('tsconfig.json', tsconfig([{ path: '../shared' }]))
   );
 };

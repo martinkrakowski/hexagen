@@ -15,12 +15,16 @@ export const generateAppsFolder = (config: ProjectConfig, n: Naming): Folder => 
 
   const apiDeps: Record<string, string> = {
     ...apiDriver.dependencies,
-    [n.pkg('shared')]: 'workspace:*',
-    [n.pkg(primaryContextName)]: 'workspace:*',
+    [n.pkg('shared')]: '0.1.0',
+    [n.pkg(primaryContextName)]: '0.1.0',
   };
 
-  if (config.withLlm) apiDeps[n.pkg('messaging')] = 'workspace:*';
-  if (config.withBlockchain) apiDeps[n.pkg('provenance')] = 'workspace:*';
+  if (config.messagingAdapter !== 'None') {
+    apiDeps[n.pkg('messaging')] = '0.1.0';
+  }
+  if (config.withBlockchain) {
+    apiDeps[n.pkg('provenance')] = '0.1.0';
+  }
 
   const apiGateway = folder(
     'api-gateway',
@@ -63,7 +67,7 @@ bootstrap();
       version: '0.1.0',
       private: true,
       scripts: uiDriver.scripts,
-      dependencies: { ...uiDriver.dependencies, [n.pkg('shared')]: 'workspace:*', [n.pkg(primaryContextName)]: 'workspace:*' },
+      dependencies: { ...uiDriver.dependencies, [n.pkg('shared')]: '0.1.0', [n.pkg(primaryContextName)]: '0.1.0' },
       devDependencies: uiDriver.devDependencies,
     })
   );
