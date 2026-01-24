@@ -26,8 +26,12 @@ export const generateRootPackageJson = (rootName: string) => {
       'eslint-plugin-import': '^2.29.1',
       '@typescript-eslint/parser': '^7.8.0',
       '@typescript-eslint/eslint-plugin': '^7.8.0',
+      vitest: '^2.0.0',
+      '@vitest/coverage-v8': '^2.0.0',
+      jsdom: '^24.0.0',
+      vite: '^5.2.11',
+      'vite-tsconfig-paths': '^4.3.2',
     },
     packageManager: 'yarn@1.22.22',
-    workspaces: ['apps/*', 'packages/*', 'tools/*'],
   });
 };

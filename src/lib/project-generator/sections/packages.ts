@@ -21,11 +21,48 @@ export const generatePackagesFolder = (config: ProjectConfig, n: Naming): Folder
   return folder('packages', primaryContext, shared, ...placeholderPackages);
 };
 
+const generateEntityTest = (entityName: string, contextName: string, n: Naming): string => {
+  return `import { describe, it, expect } from 'vitest';
+import { ${n.pascal(entityName)} } from '../../../src/domain/model/${n.kebab(entityName)}';
+
+describe('${n.pascal(entityName)} Entity', () => {
+  it('should create an entity with an id', () => {
+    const entity = new ${n.pascal(entityName)}('test-id');
+    expect(entity).toBeInstanceOf(${n.pascal(entityName)});
+    expect(entity.id).toBe('test-id');
+  });
+});
+`;
+};
+
+const generateUseCaseTest = (useCaseName: string, contextName: string, n: Naming): string => {
+  return `import { describe, it, expect, vi } from 'vitest';
+import { ${n.pascal(useCaseName)}UseCase } from '../../../src/application/use-cases/${n.kebab(useCaseName)}.use-case';
+
+describe('${n.pascal(useCaseName)} Use Case', () => {
+  it('should execute the placeholder logic', async () => {
+    const useCase = new ${n.pascal(useCaseName)}UseCase();
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    await expect(useCase.execute({ sample: 'data' })).resolves.toEqual({});
+    
+    expect(consoleSpy).toHaveBeenCalledWith('Executing ${useCaseName} with:', { sample: 'data' });
+
+    consoleSpy.mockRestore();
+  });
+});
+`;
+};
+
+
 /**
  * Generates the primary feature module package.
  */
 const generatePrimaryContextPackage = (config: ProjectConfig, n: Naming): Folder => {
   const primaryContextName = n.kebab(config.contextName);
+  const firstEntity = config.entities[0];
+  const firstUseCase = config.useCases[0];
+  
   const deps: Record<string, string> = { [n.pkg('shared')]: 'workspace:*' };
 
   // Add adapter dependencies
@@ -48,7 +85,28 @@ const generatePrimaryContextPackage = (config: ProjectConfig, n: Naming): Folder
   return folder(
     primaryContextName,
     generatePrimaryContextSrc(config, n),
-    folder('tests', f('.gitkeep', '')),
+    folder(
+      'tests',
+      folder(
+        'unit',
+        folder(
+          'domain',
+          folder(
+            'model',
+            f(`${n.kebab(firstEntity)}.test.ts`, generateEntityTest(firstEntity, primaryContextName, n))
+          )
+        ),
+        folder(
+          'application',
+          folder(
+            'use-cases',
+              f(`${n.kebab(firstUseCase)}.test.ts`, generateUseCaseTest(firstUseCase, primaryContextName, n))
+          )
+        )
+      ),
+      folder('integration', f('.gitkeep', '')),
+      folder('fixtures', f('.gitkeep', ''))
+    ),
     json('package.json', basePkg(n.pkg(primaryContextName), deps, devDeps)),
     json('tsconfig.json', tsconfig([{ path: '../shared' }]))
   );
@@ -67,7 +125,7 @@ const generateSharedPackage = (n: Naming): Folder => {
       folder('types', f('branded.types.ts', "export type Branded<T, B> = T & { __brand: B };\nexport type UserId = Branded<string, 'UserId'>;"), f('index.ts', `export * from './branded.types';`)),
       folder('errors', f('base.error.ts', 'export abstract class BaseError extends Error {}'), f('index.ts', `export * from './base.error';`))
     ),
-    folder('tests', f('.gitkeep', '')),
+    folder('tests', folder('unit', f('.gitkeep', ''))),
     json('package.json', basePkg(n.pkg('shared'))),
     json('tsconfig.json', tsconfig())
   );
