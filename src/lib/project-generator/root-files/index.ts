@@ -17,7 +17,7 @@ export const generateRootFiles = (config: ProjectConfig, n: Naming): ProjectNode
     f('README.md', getModularMonolithReadmeContent(config, n)),
     generateRootPackageJson(config.rootName),
     generateTsConfigBase(config, n),
-    generateVitestConfig(),
+    generateVitestConfig(config, n),
     ...generateStaticRootFiles(n),
   ];
 };

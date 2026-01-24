@@ -1,8 +1,11 @@
+import type { ProjectConfig } from '@/components/project-wizard/config';
+import type { Naming } from '../types';
 import { f } from '../utils/structure';
 
-export const generateVitestConfig = () => {
+export const generateVitestConfig = (config: ProjectConfig, n: Naming) => {
     const content = `import { defineConfig } from 'vitest/config';
 import tsconfigPaths from 'vite-tsconfig-paths';
+import path from 'path';
 
 export default defineConfig({
   plugins: [tsconfigPaths()],
@@ -22,6 +25,11 @@ export default defineConfig({
       ]
     },
   },
+  resolve: {
+    alias: {
+      '${n.pkg('shared')}': path.resolve(__dirname, './packages/shared/src/index.ts'),
+    }
+  }
 });
 `;
     return f('vitest.config.ts', content);
