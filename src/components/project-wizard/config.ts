@@ -1,9 +1,9 @@
 import { type useForm } from "react-hook-form";
 import * as z from "zod";
 
-export const persistenceAdapterOptions = ["Prisma", "TypeORM", "Mongoose", "Drizzle"] as const;
-export const messagingAdapterOptions = ["BullMQ", "Temporal", "RabbitMQ"] as const;
-export const telemetryProviderOptions = ["OpenTelemetry", "Prometheus", "Winston"] as const;
+export const persistenceAdapterOptions = ["None", "Prisma", "TypeORM", "Mongoose", "Drizzle"] as const;
+export const messagingAdapterOptions = ["None", "BullMQ", "Temporal", "RabbitMQ"] as const;
+export const telemetryProviderOptions = ["None", "OpenTelemetry", "Prometheus", "Winston"] as const;
 export const apiFrameworkOptions = ["NestJS", "Fastify", "Express"] as const;
 export const uiFrameworkOptions = ["Next.js", "Remix", "React Router 7", "Vue.js", "Angular"] as const;
 
@@ -20,9 +20,9 @@ export const projectConfigSchema = z.object({
   entities: z.array(z.string()).min(1, { message: "Please define at least one entity." }),
   useCases: z.array(z.string()).min(1, { message: "Please define at least one use case." }),
   externalApiPorts: z.array(z.string()).optional().default([]),
-  persistenceAdapter: z.enum(persistenceAdapterOptions).default("Prisma"),
-  messagingAdapter: z.enum(messagingAdapterOptions).default("BullMQ"),
-  telemetryProvider: z.enum(telemetryProviderOptions).default("OpenTelemetry"),
+  persistenceAdapter: z.enum(persistenceAdapterOptions).default("None"),
+  messagingAdapter: z.enum(messagingAdapterOptions).default("None"),
+  telemetryProvider: z.enum(telemetryProviderOptions).default("None"),
   apiFramework: z.enum(apiFrameworkOptions).default("NestJS"),
   uiFramework: z.enum(uiFrameworkOptions).default("Next.js"),
 });
@@ -41,9 +41,9 @@ export const emptyFormValues: ProjectConfig = {
   entities: [],
   useCases: [],
   externalApiPorts: [],
-  persistenceAdapter: "Prisma",
-  messagingAdapter: "BullMQ",
-  telemetryProvider: "OpenTelemetry",
+  persistenceAdapter: "None",
+  messagingAdapter: "None",
+  telemetryProvider: "None",
   apiFramework: "NestJS",
   uiFramework: "Next.js",
 };

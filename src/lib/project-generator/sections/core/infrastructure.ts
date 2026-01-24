@@ -1,5 +1,5 @@
 import type { ProjectConfig } from '@/components/project-wizard/config';
-import { persistenceAdapterMap, messagingAdapterMap, telemetryProviderMap, externalApiAdapterMap } from '@/lib/adapters';
+import { persistenceAdapterMap, messagingAdapterMap, telemetryProviderMap } from '@/lib/adapters';
 import type { Naming, Folder } from '../../types';
 import { folder, f } from '../../utils/structure';
 
@@ -8,70 +8,82 @@ import { folder, f } from '../../utils/structure';
  */
 export const generateInfrastructurePart = (config: ProjectConfig, n: Naming): Folder => {
   const { entities, persistenceAdapter, messagingAdapter, telemetryProvider, externalApiPorts, llmProviders, blockchainNetworks } = config;
+  const children: Folder[] = [];
 
-  const persistence = persistenceAdapterMap[persistenceAdapter];
-  const messaging = messagingAdapterMap[messagingAdapter];
-  const telemetry = telemetryProviderMap[telemetryProvider];
+  // Persistence
+  if (persistenceAdapter !== 'None') {
+    const persistence = persistenceAdapterMap[persistenceAdapter];
+    children.push(folder(
+      'persistence',
+      f('index.ts', entities.map(name => `export * from './${n.kebab(name)}-repository.adapter';`).join('\n')),
+      ...entities.map(name => persistence.adapterFile(n.projectScope, name))
+    ));
+  }
+
+  // Messaging
+  if (messagingAdapter !== 'None') {
+    const messaging = messagingAdapterMap[messagingAdapter];
+    children.push(folder(
+      'messaging',
+      f('index.ts', `export * from './${n.kebab(messagingAdapter)}.adapter';`),
+      messaging.adapterFile()
+    ));
+  }
+  
+  // Telemetry
+  if (telemetryProvider !== 'None') {
+    const telemetry = telemetryProviderMap[telemetryProvider];
+    children.push(folder(
+      'telemetry',
+      f('index.ts', `export * from './${n.kebab(telemetryProvider)}.adapter';`),
+      telemetry.adapterFile(n.projectScope)
+    ));
+  }
+  
+  // External APIs
   const externalApis = externalApiPorts || [];
+  if (externalApis.length > 0) {
+    children.push(folder(
+      'external-apis',
+      f('index.ts', externalApis.map(name => `export * from './${n.kebab(name)}.adapter';`).join('\n')),
+      ...externalApis.map(name =>
+        f(
+          `${n.kebab(name)}.adapter.ts`,
+          `// Adapter for ${name} external API\nexport class ${n.pascal(name)}Adapter {}\n`
+        )
+      )
+    ));
+  }
+
+  // LLM Providers
   const llms = llmProviders || [];
+  if (llms.length > 0) {
+    children.push(folder(
+      'llm',
+      f('index.ts', llms.map(name => `export * from './${n.kebab(name)}.adapter';`).join('\n')),
+      ...llms.map(name =>
+        f(
+          `${n.kebab(name)}.adapter.ts`,
+          `// Adapter for ${name} LLM Provider\nexport class ${n.pascal(name)}Adapter {}\n`
+        )
+      )
+    ));
+  }
+  
+  // Blockchain Networks
   const chains = blockchainNetworks || [];
-
-  const persistenceFolder = folder(
-    'persistence',
-    f('index.ts', entities.map(name => `export * from './${n.kebab(name)}-repository.adapter';`).join('\n')),
-    ...entities.map(name => persistence.adapterFile(n.projectScope, name))
-  );
-
-  const messagingFolder = folder(
-    'messaging',
-    f('index.ts', `export * from './${n.kebab(messagingAdapter)}.adapter';`),
-    messaging.adapterFile()
-  );
-
-  const telemetryFolder = folder(
-    'telemetry',
-    f('index.ts', `export * from './${n.kebab(telemetryProvider)}.adapter';`),
-    telemetry.adapterFile(n.projectScope)
-  );
-
-  const externalApisFolder = folder(
-    'external-apis',
-    f('index.ts', externalApis.map(name => `export * from './${n.kebab(name)}.adapter';`).join('\n')),
-    ...externalApis.map(name =>
-      f(
-        `${n.kebab(name)}.adapter.ts`,
-        `// Adapter for ${name} external API\nexport class ${n.pascal(name)}Adapter {}\n`
+  if (chains.length > 0) {
+    children.push(folder(
+      'blockchain',
+      f('index.ts', chains.map(name => `export * from './${n.kebab(name)}.adapter';`).join('\n')),
+      ...chains.map(name =>
+        f(
+          `${n.kebab(name)}.adapter.ts`,
+          `// Adapter for ${name} Blockchain Network\nexport class ${n.pascal(name)}Adapter {}\n`
+        )
       )
-    )
-  );
-
-  const llmFolder = folder(
-    'llm',
-    f('index.ts', llms.map(name => `export * from './${n.kebab(name)}.adapter';`).join('\n')),
-    ...llms.map(name =>
-      f(
-        `${n.kebab(name)}.adapter.ts`,
-        `// Adapter for ${name} LLM Provider\nexport class ${n.pascal(name)}Adapter {}\n`
-      )
-    )
-  );
-
-  const blockchainFolder = folder(
-    'blockchain',
-    f('index.ts', chains.map(name => `export * from './${n.kebab(name)}.adapter';`).join('\n')),
-    ...chains.map(name =>
-      f(
-        `${n.kebab(name)}.adapter.ts`,
-        `// Adapter for ${name} Blockchain Network\nexport class ${n.pascal(name)}Adapter {}\n`
-      )
-    )
-  );
-
-  const children = [persistenceFolder];
-  if (config.withLlm) children.push(llmFolder, messagingFolder);
-  if (config.withBlockchain) children.push(blockchainFolder);
-  if (externalApis.length > 0) children.push(externalApisFolder);
-  children.push(telemetryFolder);
+    ));
+  }
 
   return folder(
     'infrastructure',

@@ -234,13 +234,13 @@ export function ArchitectureGraph({ config }: { config: ProjectConfig | null }) 
     ];
 
     const drivenAdapters = [
-      { name: persistenceAdapter, type: 'Persistence', tags: [persistenceAdapter, 'Database'] },
-      { name: messagingAdapter, type: 'Messaging', tags: [messagingAdapter, 'Queue'] },
-      { name: telemetryProvider, type: 'Telemetry', tags: [telemetryProvider, 'Monitoring'] },
+      persistenceAdapter !== 'None' ? { name: persistenceAdapter, type: 'Persistence', tags: [persistenceAdapter, 'Database'] } : null,
+      messagingAdapter !== 'None' ? { name: messagingAdapter, type: 'Messaging', tags: [messagingAdapter, 'Queue'] } : null,
+      telemetryProvider !== 'None' ? { name: telemetryProvider, type: 'Telemetry', tags: [telemetryProvider, 'Monitoring'] } : null,
       ...externalApiList.map(api => ({ name: api, type: 'External API', tags: [api, 'SaaS']})),
       ...(withLlm ? llmProviderList.map(p => ({ name: p, type: 'LLM Provider', tags: [p, 'AI']})) : []),
       ...(withBlockchain ? blockchainNetworkList.map(p => ({ name: p, type: 'Blockchain Network', tags: [p, 'Web3']})) : []),
-    ].filter(a => a.name);
+    ].filter(Boolean);
 
     return (
       <div className="relative bg-gray-50 text-gray-800 p-8 md:p-16 min-h-full overflow-hidden font-sans">
@@ -307,8 +307,8 @@ export function ArchitectureGraph({ config }: { config: ProjectConfig | null }) 
                             <h4 className="font-mono text-xs text-gray-400 mb-3 uppercase font-bold tracking-[0.15em]">Outbound Ports (SPI)</h4>
                             <div className="flex flex-wrap gap-2">
                                 {entityList.map(e => <CorePortTag key={e} color="emerald" icon={<ArrowRight size={12}/>}>{`I${e}Repository`}</CorePortTag>)}
-                                <CorePortTag color="emerald" icon={<ArrowRight size={12}/>}>IMessagingPort</CorePortTag>
-                                <CorePortTag color="emerald" icon={<ArrowRight size={12}/>}>ITelemetryPort</CorePortTag>
+                                {messagingAdapter !== 'None' && <CorePortTag color="emerald" icon={<ArrowRight size={12}/>}>IMessagingPort</CorePortTag>}
+                                {telemetryProvider !== 'None' && <CorePortTag color="emerald" icon={<ArrowRight size={12}/>}>ITelemetryPort</CorePortTag>}
                                 {externalApiList.map(api => <CorePortTag key={api} color="emerald" icon={<ArrowRight size={12}/>}>{`I${api}Port`}</CorePortTag>)}
                                  {withLlm && <CorePortTag color="emerald" icon={<ArrowRight size={12}/>}>ILlmProviderPort</CorePortTag>}
                                  {withBlockchain && <CorePortTag color="emerald" icon={<ArrowRight size={12}/>}>IChainReaderPort</CorePortTag>}
@@ -332,6 +332,7 @@ export function ArchitectureGraph({ config }: { config: ProjectConfig | null }) 
               <div className="w-[320px] space-y-6">
                 <SectionTitle>Secondary Adapters (Driven)</SectionTitle>
                  {drivenAdapters.map((adapter, i) => {
+                    if (!adapter) return null;
                     let icon = ICON_MAP[adapter.name] || ICON_MAP['DefaultExternal'];
                     if (adapter.type === 'LLM Provider') icon = ICON_MAP['DefaultLlm'];
                     if (adapter.type === 'Blockchain Network') icon = ICON_MAP['DefaultBlockchain'];

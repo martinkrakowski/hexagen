@@ -43,9 +43,9 @@ export const generateArchitectureYaml = (config: ProjectConfig, n: Naming): File
     `    use_cases:`,
     ...useCases.map(u => `      - ${u}`),
     `    infrastructure:`,
-    `      - persistence: ${n.kebab(persistenceAdapter)}`,
-    `      - messaging: ${n.kebab(messagingAdapter)}`,
-    `      - telemetry: ${n.kebab(telemetryProvider)}`,
+    ...(persistenceAdapter !== 'None' ? [`      - persistence: ${n.kebab(persistenceAdapter)}`] : []),
+    ...(messagingAdapter !== 'None' ? [`      - messaging: ${n.kebab(messagingAdapter)}`] : []),
+    ...(telemetryProvider !== 'None' ? [`      - telemetry: ${n.kebab(telemetryProvider)}`] : []),
     ...(llmProviders?.length
       ? [`      - llm_providers:`, ...llmProviders.map(p => `        - ${p}`)]
       : []),
@@ -56,7 +56,7 @@ export const generateArchitectureYaml = (config: ProjectConfig, n: Naming): File
     `  - name: shared`,
     `    description: "Shared types, errors, and base classes for all modules."`,
     ``,
-    ...(config.withLlm
+    ...(config.messagingAdapter !== 'None'
       ? [
           `  - name: messaging`,
           `    description: "Handles cross-module communication via message queues."`,

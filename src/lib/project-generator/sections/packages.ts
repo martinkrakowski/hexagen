@@ -11,7 +11,7 @@ export const generatePackagesFolder = (config: ProjectConfig, n: Naming): Folder
   const shared = generateSharedPackage(config, n);
 
   const placeholderPackages: Folder[] = [];
-  if (config.withLlm) {
+  if (config.messagingAdapter !== 'None') {
     placeholderPackages.push(generatePlaceholderPackage('messaging', 'Handles cross-module communication.', n));
   }
   if (config.withBlockchain) {
@@ -64,23 +64,31 @@ const generatePrimaryContextPackage = (config: ProjectConfig, n: Naming): Folder
   const firstUseCase = config.useCases[0];
   
   const deps: Record<string, string> = { [n.pkg('shared')]: 'workspace:*' };
+  const devDeps: Record<string, string> = {};
 
   // Add adapter dependencies
   const { persistenceAdapter, messagingAdapter, telemetryProvider, llmProviders, blockchainNetworks } = config;
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
   const { persistenceAdapterMap, messagingAdapterMap, telemetryProviderMap, externalApiAdapterMap } = require('@/lib/adapters');
   
-  Object.assign(deps, persistenceAdapterMap[persistenceAdapter]?.deps);
-  Object.assign(deps, messagingAdapterMap[messagingAdapter]?.deps);
-  Object.assign(deps, telemetryProviderMap[telemetryProvider]?.deps);
+  if (persistenceAdapter !== 'None') {
+    Object.assign(deps, persistenceAdapterMap[persistenceAdapter]?.deps);
+    Object.assign(devDeps, persistenceAdapterMap[persistenceAdapter]?.devDeps);
+  }
   
+  if (messagingAdapter !== 'None') {
+    Object.assign(deps, messagingAdapterMap[messagingAdapter]?.deps);
+    Object.assign(devDeps, messagingAdapterMap[messagingAdapter]?.devDeps);
+  }
+
+  if (telemetryProvider !== 'None') {
+    Object.assign(deps, telemetryProviderMap[telemetryProvider]?.deps);
+    Object.assign(devDeps, telemetryProviderMap[telemetryProvider]?.devDeps);
+  }
+
   (llmProviders || []).forEach(p => Object.assign(deps, externalApiAdapterMap[p]?.deps));
   (blockchainNetworks || []).forEach(p => Object.assign(deps, externalApiAdapterMap[p]?.deps));
 
-
-  const devDeps: Record<string, string> = {};
-  Object.assign(devDeps, persistenceAdapterMap[persistenceAdapter]?.devDeps);
-  Object.assign(devDeps, messagingAdapterMap[messagingAdapter]?.devDeps);
-  Object.assign(devDeps, telemetryProviderMap[telemetryProvider]?.devDeps);
 
   return folder(
     primaryContextName,
