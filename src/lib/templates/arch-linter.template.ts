@@ -15,7 +15,7 @@ const SCOPE = '@${scope}';
 function getKebabCase(s: string) {
     return s.replace(/([a-z0-9])([A-Z])/g, '$1-$2')
         .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
-        .replace(/[\\\\s_]+/g, '-')
+        .replace(/[\\s_]+/g, '-')
         .toLowerCase();
 }
 
@@ -24,7 +24,7 @@ let manifest: any;
 try {
   manifest = yaml.load(fs.readFileSync(MANIFEST_PATH, 'utf8'));
 } catch (e) {
-  console.error(\`❌ Could not load architecture manifest from \\\${MANIFEST_PATH}\`);
+  console.error(\`❌ Could not load architecture manifest from \${MANIFEST_PATH}\`);
   process.exit(1);
 }
 
@@ -58,28 +58,28 @@ function checkArchitecturalIntegrity() {
                 const importedPkg = moduleSpecifier.split('/')[1];
 
                 if (importedPkg && importedPkg !== moduleName && importedPkg !== 'shared') {
-                    errors.push(\`Boundary Violation in [\\\${moduleName}]:\\\\n  File: \\\${path.relative(ROOT_DIR, file.getFilePath())}\\\\n  Illegal import from another module: "\\\${moduleSpecifier}"\\\\n\`);
+                    errors.push(\`Boundary Violation in [\${moduleName}]:\\n  File: \${path.relative(ROOT_DIR, file.getFilePath())}\\n  Illegal import from another module: "\${moduleSpecifier}"\\n\`);
                 }
             }
 
-            // Rule: Domain can only import from other domain files or node_modules
+            // Rule: Domain can only import from other domain files, shared, or node_modules
             if (file.getFilePath().includes('/domain/')) {
                 const sourceFile = imp.getModuleSpecifierSourceFile();
                 if (sourceFile) {
                     const importPath = sourceFile.getFilePath();
-                    if (!importPath.includes('/domain/') && !importPath.includes('/node_modules/')) {
-                        errors.push(\`Domain Violation in [\\\${moduleName}]:\\\\n  Domain file: \\\${path.relative(ROOT_DIR, file.getFilePath())}\\\\n  Cannot import from outside the domain layer: "\\\${moduleSpecifier}"\\\\n\`);
+                    if (!importPath.includes('/domain/') && !importPath.includes('/node_modules/') && !importPath.includes('/packages/shared/')) {
+                        errors.push(\`Domain Violation in [\${moduleName}]:\\n  Domain file: \${path.relative(ROOT_DIR, file.getFilePath())}\\n  Cannot import from outside the domain layer: "\${moduleSpecifier}"\\n\`);
                     }
                 }
             }
 
-            // Rule: Application can only import from domain, other application files, or node_modules
+            // Rule: Application can only import from domain, application, shared, or node_modules
             if (file.getFilePath().includes('/application/')) {
                  const sourceFile = imp.getModuleSpecifierSourceFile();
                  if (sourceFile) {
                     const importPath = sourceFile.getFilePath();
-                    if (!importPath.includes('/domain/') && !importPath.includes('/application/') && !importPath.includes('/node_modules/')) {
-                         errors.push(\`Application Violation in [\\\${moduleName}]:\\\\n  Application file: \\\${path.relative(ROOT_DIR, file.getFilePath())}\\\\n  Cannot import from outside the application/domain layers: "\\\${moduleSpecifier}"\\\\n\`);
+                    if (!importPath.includes('/domain/') && !importPath.includes('/application/') && !importPath.includes('/node_modules/') && !importPath.includes('/packages/shared/')) {
+                         errors.push(\`Application Violation in [\${moduleName}]:\\n  Application file: \${path.relative(ROOT_DIR, file.getFilePath())}\\n  Cannot import from outside the application/domain layers: "\${moduleSpecifier}"\\n\`);
                     }
                  }
             }
@@ -89,8 +89,8 @@ function checkArchitecturalIntegrity() {
 
   // --- REPORTING ---
   if (errors.length > 0) {
-    console.error("\\\\n❌ Architectural Integrity Check Failed. Found violations:\\\\n");
-    errors.forEach(e => console.error(\`  - \\\${e}\\\\n\`));
+    console.error("\\n❌ Architectural Integrity Check Failed. Found violations:\\n");
+    errors.forEach(e => console.error(\`  - \${e}\\n\`));
     process.exit(1);
   } else {
     console.log("✅ Architecture is compliant with architecture.yaml.");
