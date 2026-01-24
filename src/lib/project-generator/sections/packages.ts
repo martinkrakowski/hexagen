@@ -33,7 +33,7 @@ describe('${packageName} Package', () => {
 
 const generateEntityTest = (entityName: string, contextName: string, n: Naming): string => {
   return `import { describe, it, expect } from 'vitest';
-import { ${n.pascal(entityName)} } from '../../../src/domain/model/${n.kebab(entityName)}';
+import { ${n.pascal(entityName)} } from '../../../../src/domain/model/${n.kebab(entityName)}';
 import { DomainValidationError } from '${n.pkg('shared')}';
 
 describe('${n.pascal(entityName)} Entity', () => {
@@ -62,20 +62,21 @@ const generateUseCaseTest = (useCaseName: string, contextName: string, n: Naming
   const kebabUseCase = n.kebab(useCaseName);
 
   return `import { describe, it, expect, vi } from 'vitest';
-import { ${pascalUseCase}UseCase } from '../../../src/application/use-cases/${kebabUseCase}.use-case';
-import type { I${pascalEntity}Repository } from '../../../src/application/ports/out';
+import { ${pascalUseCase}UseCase } from '../../../../src/application/use-cases/${kebabUseCase}.use-case';
+import type { I${pascalEntity}Repository } from '../../../../src/application/ports/out';
 import { mock } from 'vitest-mock-extended';
+import { DomainValidationError } from '${n.pkg('shared')}';
 
 describe('${pascalUseCase} Use Case', () => {
   const repository = mock<I${pascalEntity}Repository>();
+  const useCase = new ${pascalUseCase}UseCase(repository);
 
   it('should successfully execute the happy path', async () => {
-    const useCase = new ${pascalUseCase}UseCase(repository);
-    
     // Example for a "create" use case:
     // const command = { title: 'Test ${useCaseName}' };
+    // vi.spyOn(crypto, 'randomUUID').mockReturnValue('mock-uuid');
     // const result = await useCase.execute(command as any);
-    // expect(result.id).toBeDefined();
+    // expect(result.id).toBe('mock-uuid');
     // expect(repository.save).toHaveBeenCalled();
     
     console.log('Happy path test for ${pascalUseCase} is a placeholder.');
@@ -85,12 +86,16 @@ describe('${pascalUseCase} Use Case', () => {
   it('should handle potential errors or edge cases', async () => {
     // Example for a "find by id" use case:
     // repository.findById.mockResolvedValue(null);
-    // const useCase = new Get${pascalEntity}UseCase(repository);
     // await expect(useCase.execute({ id: 'non-existent-id' }))
     //   .rejects.toThrow('Entity not found');
 
-    console.log('Error path test for ${pascalUseCase} is a placeholder.');
-    expect(true).toBe(true); // Replace with a real assertion.
+    // Example for a "create" use case with invalid data:
+    if ('${useCaseName}'.startsWith('Create')) {
+      await expect(useCase.execute({ title: '' } as any))
+        .rejects.toThrow(DomainValidationError);
+    } else {
+        console.log('Error path test for ${pascalUseCase} is a placeholder.');
+    }
   });
 });
 `;
@@ -222,7 +227,7 @@ const generateSharedPackage = (config: ProjectConfig, n: Naming): Folder => {
 const generatePlaceholderPackage = (name: string, description: string, n: Naming): Folder => {
   return folder(
     n.kebab(name),
-    folder('src', f('.gitkeep', '')),
+    folder('src', f('index.ts', 'export {}; // Placeholder package\n')),
     folder('tests', folder('unit', f(`${n.kebab(name)}.test.ts`, placeholderTestContent(n.pascal(name))))),
     json('package.json', basePkg(n.pkg(name), { [n.pkg('shared')]: '0.1.0' })),
     json('tsconfig.json', tsconfig([{ path: '../shared' }]))
