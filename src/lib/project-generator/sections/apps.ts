@@ -1,35 +1,52 @@
 import type { ProjectConfig } from '@/components/project-wizard/config';
 import { DRIVER_MAP } from '@/lib/drivers';
 import type { Naming, Folder } from '../types';
-import { folder, json, createTreeFromTemplate } from '../utils/structure';
+import { folder, json, createTreeFromTemplate, f } from '../utils/structure';
 
 /**
- * Generates the `apps` folder, containing the API and UI drivers.
+ * Generates the `apps` folder, containing the API gateway and web UI.
  */
 export const generateAppsFolder = (config: ProjectConfig, n: Naming): Folder => {
-  const { apiFramework, uiFramework, persistenceAdapter, messagingAdapter, telemetryProvider, externalApiPorts } = config;
-  const externalApiNames = externalApiPorts || [];
+  const { apiFramework, uiFramework } = config;
+  const primaryContextName = n.kebab(config.contextName);
 
   const apiDriver = DRIVER_MAP[apiFramework];
   const uiDriver = DRIVER_MAP[uiFramework];
 
-  const apiDeps = {
+  const apiDeps: Record<string, string> = {
     ...apiDriver.dependencies,
-    [n.corePkg()]: 'workspace:*',
-    [n.adapter(persistenceAdapter)]: 'workspace:*',
-    [n.adapter(messagingAdapter)]: 'workspace:*',
-    [n.adapter(telemetryProvider)]: 'workspace:*',
-    ...externalApiNames.reduce((acc, name) => {
-      acc[n.adapter(name)] = 'workspace:*';
-      return acc;
-    }, {} as Record<string, string>),
+    [n.pkg('shared')]: 'workspace:*',
+    [n.pkg(primaryContextName)]: 'workspace:*',
   };
 
-  const api = folder(
-    'api',
+  if (config.withLlm) apiDeps[n.pkg('messaging')] = 'workspace:*';
+  if (config.withBlockchain) apiDeps[n.pkg('provenance')] = 'workspace:*';
+
+  const apiGateway = folder(
+    'api-gateway',
     ...createTreeFromTemplate(apiDriver.templates(config)),
+    f(
+      // Override the default index/main file for NestJS to show composition
+      apiFramework === 'NestJS' ? 'src/main.ts' : 'DUMMY_FILE_TO_IGNORE.ts',
+      `import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+import { ${n.pascal(config.useCases[0])}UseCase } from '${n.pkg(primaryContextName)}/application';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  
+  // Example of accessing a use case from a feature module
+  const useCase = app.get(${n.pascal(config.useCases[0])}UseCase);
+  console.log('Successfully resolved use case from another package:', useCase);
+
+  await app.listen(3001);
+  console.log('API Gateway listening on http://localhost:3001');
+}
+bootstrap();
+`
+    ),
     json('package.json', {
-      name: 'api',
+      name: 'api-gateway',
       version: '0.1.0',
       private: true,
       scripts: apiDriver.scripts,
@@ -38,18 +55,18 @@ export const generateAppsFolder = (config: ProjectConfig, n: Naming): Folder => 
     })
   );
 
-  const frontend = folder(
-    'frontend',
+  const web = folder(
+    'web',
     ...createTreeFromTemplate(uiDriver.templates(config)),
     json('package.json', {
-      name: 'frontend',
+      name: 'web',
       version: '0.1.0',
       private: true,
       scripts: uiDriver.scripts,
-      dependencies: { ...uiDriver.dependencies, [n.corePkg()]: 'workspace:*' },
+      dependencies: { ...uiDriver.dependencies, [n.pkg('shared')]: 'workspace:*', [n.pkg(primaryContextName)]: 'workspace:*' },
       devDependencies: uiDriver.devDependencies,
     })
   );
 
-  return folder('apps', api, frontend);
+  return folder('apps', apiGateway, web);
 };

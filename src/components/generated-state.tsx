@@ -20,7 +20,7 @@ import type { ProjectConfig } from '@/components/project-wizard/config';
 
 interface GeneratedStateProps {
   project: Folder | null;
-  handleDownloadYaml: () => void;
+  handleDownloadFsYaml: () => void;
   handleDownload: () => void;
   handleReset: () => void;
   setSelectedFile: (file: File | null) => void;
@@ -29,18 +29,18 @@ interface GeneratedStateProps {
   onEdit: () => void;
 }
 
-export const GeneratedState = ({ project, handleDownloadYaml, handleDownload, handleReset, setSelectedFile, selectedFile, activeConfig, onEdit }: GeneratedStateProps) => (
+export const GeneratedState = ({ project, handleDownloadFsYaml, handleDownload, handleReset, setSelectedFile, selectedFile, activeConfig, onEdit }: GeneratedStateProps) => (
   <div className="w-full h-full flex flex-col overflow-hidden bg-card">
    <div className="p-4 border-b sticky top-0 bg-card/80 backdrop-blur-sm z-10 flex justify-between items-center">
       <h3 className="font-bold font-headline flex items-center gap-2">
         <Package /> {project?.name}
       </h3>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center rounded-full bg-gray-100 p-1">
         <TooltipProvider delayDuration={0}>
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" onClick={onEdit}>
-                        <Edit className="h-5 w-5" />
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={onEdit}>
+                        <Edit className="h-4 w-4" />
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -49,18 +49,18 @@ export const GeneratedState = ({ project, handleDownloadYaml, handleDownload, ha
             </Tooltip>
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" onClick={handleDownloadYaml}>
-                        <FileText className="h-5 w-5" />
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={handleDownloadFsYaml}>
+                        <FileText className="h-4 w-4" />
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                    <p>Download Architecture (YAML)</p>
+                    <p>Download Folder Structure (YAML)</p>
                 </TooltipContent>
             </Tooltip>
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" onClick={handleDownload}>
-                        <Download className="h-5 w-5" />
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={handleDownload}>
+                        <Download className="h-4 w-4" />
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -69,8 +69,8 @@ export const GeneratedState = ({ project, handleDownloadYaml, handleDownload, ha
             </Tooltip>
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" onClick={handleReset}>
-                        <FolderPlus className="h-5 w-5" />
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={handleReset}>
+                        <FolderPlus className="h-4 w-4" />
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -82,8 +82,8 @@ export const GeneratedState = ({ project, handleDownloadYaml, handleDownload, ha
     </div>
 
     <Tabs defaultValue="files" className="w-full flex-1 flex flex-col min-h-0">
-        <div className="p-1 border-b bg-white">
-            <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto bg-gray-100">
+        <div className="p-1 border-b">
+            <TabsList className="grid w-full grid-cols-2 max-w-md mx-auto bg-muted">
                 <TabsTrigger value="files"><FileCode2 />File Explorer</TabsTrigger>
                 <TabsTrigger value="graph"><LayoutGrid />Architecture Graph</TabsTrigger>
             </TabsList>

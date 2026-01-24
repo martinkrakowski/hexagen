@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useFormContext } from "react-hook-form";
@@ -42,6 +43,25 @@ export const WorkspaceStep = () => {
             </FormControl>
             <FormDescription className="font-light">
               The @namespace used for internal packages in your monorepo.
+            </FormDescription>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+      <FormField
+        control={form.control}
+        name="contextName"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Bounded Context Name</FormLabel>
+            <FormControl>
+              <Input
+                placeholder="e.g., Ordering, Identity, Agent"
+                {...field}
+              />
+            </FormControl>
+            <FormDescription className="font-light">
+              The primary vertical slice or domain of your project.
             </FormDescription>
             <FormMessage />
           </FormItem>

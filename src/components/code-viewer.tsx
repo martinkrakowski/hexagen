@@ -1,10 +1,8 @@
-
 "use client";
 
 import * as React from "react";
 import { Check, Copy, FileCode2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface CodeViewerProps {
@@ -15,7 +13,6 @@ interface CodeViewerProps {
 }
 
 export const CodeViewer: React.FC<CodeViewerProps> = ({ file }) => {
-  const { toast } = useToast();
   const [hasCopied, setHasCopied] = React.useState(false);
   const lines = file.content.split('\n');
 
@@ -29,28 +26,9 @@ export const CodeViewer: React.FC<CodeViewerProps> = ({ file }) => {
   }, [hasCopied]);
 
   const onCopy = async () => {
-    const showSuccessToast = () => {
-      setHasCopied(true);
-      toast({
-        title: "Copied to clipboard!",
-        description: `Content of ${file.name} is now on your clipboard.`,
-      });
-    };
-
-    const showFailureToast = (err?: any) => {
-      if (err) {
-        console.error("Failed to copy text: ", err);
-      }
-      toast({
-        variant: "destructive",
-        title: "Copy failed!",
-        description: "Could not copy content to clipboard.",
-      });
-    };
-
     try {
       await navigator.clipboard.writeText(file.content);
-      showSuccessToast();
+      setHasCopied(true);
     } catch (err) {
       console.warn("Clipboard API failed, falling back to legacy method.", err);
       const textArea = document.createElement("textarea");
@@ -68,12 +46,12 @@ export const CodeViewer: React.FC<CodeViewerProps> = ({ file }) => {
       try {
         const successful = document.execCommand('copy');
         if (successful) {
-          showSuccessToast();
+          setHasCopied(true);
         } else {
-          showFailureToast();
+          console.error("Failed to copy text using legacy method.");
         }
       } catch (fallbackErr) {
-        showFailureToast(fallbackErr);
+        console.error("Failed to copy text using legacy method: ", fallbackErr);
       }
       
       document.body.removeChild(textArea);
@@ -90,12 +68,12 @@ export const CodeViewer: React.FC<CodeViewerProps> = ({ file }) => {
         <TooltipProvider delayDuration={0}>
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" onClick={onCopy}>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={onCopy}>
                         {hasCopied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                    <p>Copy content</p>
+                    <p>{hasCopied ? "Copied!" : "Copy content"}</p>
                 </TooltipContent>
             </Tooltip>
         </TooltipProvider>

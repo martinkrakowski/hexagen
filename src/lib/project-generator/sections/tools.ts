@@ -1,20 +1,20 @@
 import { archLinterScriptContent } from '@/lib/templates/arch-linter.template';
 import { archLinterSyncScriptContent } from '@/lib/templates/arch-linter-sync.template';
-import type { Folder } from '../types';
+import type { Naming, Folder } from '../types';
 import { f, folder, json } from '../utils/structure';
 
 /**
  * Generates the `tools` folder, containing the architectural linter
  * and sync scripts.
  */
-export const generateToolsFolder = (): Folder =>
+export const generateToolsFolder = (n: Naming): Folder =>
   folder(
     'tools',
     folder(
       'arch-linter',
       folder(
         'src',
-        f('index.ts', archLinterScriptContent),
+        f('index.ts', archLinterScriptContent(n.projectScope)),
         f('sync.ts', archLinterSyncScriptContent)
       ),
       json('package.json', {

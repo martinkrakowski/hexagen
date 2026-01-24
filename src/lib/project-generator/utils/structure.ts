@@ -1,16 +1,17 @@
-
 import type { File, Folder, ProjectNode } from '../types';
 
 /** Creates a File node. */
 export const f = (name: string, content: string): File => ({ type: 'file', name, content });
 
 /** Creates a Folder node. */
-export const folder = (name: string, ...children: ProjectNode[]): Folder =>
-  ({ type: 'folder', name, children: children.flat() });
+export const folder = (name: string, ...children: ProjectNode[]): Folder => ({
+  type: 'folder',
+  name,
+  children: children.filter(c => c.name !== 'DUMMY_FILE_TO_IGNORE.ts'),
+});
 
 /** Creates a File node with JSON content. */
-export const json = (name: string, obj: object): File =>
-  f(name, JSON.stringify(obj, null, 2) + '\n');
+export const json = (name: string, obj: object): File => f(name, JSON.stringify(obj, null, 2) + '\n');
 
 /**
  * Creates a base package.json object for a package within the monorepo.
@@ -27,7 +28,8 @@ export const basePkg = (
   main: 'dist/index.js',
   types: 'dist/index.d.ts',
   scripts: {
-    build: 'tsc',
+    build: 'tsc -b',
+    'build:watch': 'tsc -b -w',
     lint: 'eslint .',
     test: 'jest',
     ...extraScripts,
@@ -45,27 +47,18 @@ export const basePkg = (
  */
 export const tsconfig = (refs: { path: string }[] = []) => {
   return {
+    extends: '../../tsconfig.base.json',
     compilerOptions: {
-      target: 'es2022',
-      module: 'NodeNext',
-      moduleResolution: 'NodeNext',
-      strict: true,
-      esModuleInterop: true,
-      skipLibCheck: true,
-      forceConsistentCasingInFileNames: true,
-      resolveJsonModule: true,
-      // Build-specific options for project references
       outDir: './dist',
       rootDir: 'src',
+      // The "composite" flag is required for project references.
       composite: true,
-      declaration: true,
     },
     include: ['src'],
-    exclude: ['node_modules', 'dist', 'test', '**/*spec.ts', '**/*.test.ts'],
+    exclude: ['node_modules', 'dist'],
     ...(refs.length > 0 && { references: refs }),
   };
 };
-
 
 /**
  * Utility to create a file tree from a simple key-value template,
@@ -79,9 +72,7 @@ export const createTreeFromTemplate = (template: Record<string, string>): Projec
 
     for (let i = 0; i < parts.length - 1; i++) {
       const part = parts[i];
-      let next = current.children.find(
-        c => c.type === 'folder' && c.name === part
-      ) as Folder | undefined;
+      let next = current.children.find(c => c.type === 'folder' && c.name === part) as Folder | undefined;
 
       if (!next) {
         next = folder(part);

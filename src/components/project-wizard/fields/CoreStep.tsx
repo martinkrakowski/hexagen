@@ -21,9 +21,9 @@ import {
 } from "../config";
 import { TagInput } from "@/components/ui/tag-input";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Badge, badgeVariants } from "@/components/ui/badge";
 import { Sparkles, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface CoreStepProps {
   onReadOnlyTagClick: (tag: string) => void;
@@ -92,25 +92,6 @@ export const CoreStep: React.FC<CoreStepProps> = ({ onReadOnlyTagClick }) => {
 
   return (
     <div className="space-y-4">
-      <FormField
-        control={form.control}
-        name="contextName"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Bounded Context Name</FormLabel>
-            <FormControl>
-              <Input
-                placeholder="e.g., Ordering, Identity, Agent"
-                {...field}
-              />
-            </FormControl>
-            <FormDescription className="font-light">
-              The primary vertical slice or domain of your project.
-            </FormDescription>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
       <FormField
         control={form.control}
         name="entities"
@@ -187,17 +168,15 @@ export const CoreStep: React.FC<CoreStepProps> = ({ onReadOnlyTagClick }) => {
                     {autoSelectedPorts.length > 0 ? (
                       <div className="flex flex-wrap gap-2">
                         {autoSelectedPorts.map(port => (
-                          <Button 
-                            key={port} 
-                            type="button" 
-                            variant="outline" 
-                            size="sm" 
-                            className="cursor-pointer bg-card"
+                          <button
+                            key={port}
+                            type="button"
                             onClick={() => onReadOnlyTagClick(port)}
+                            className={cn(badgeVariants({ variant: 'secondary' }), "cursor-pointer gap-1.5")}
                           >
-                            <Sparkles className="h-3 w-3 mr-1.5" />
+                            <Sparkles className="h-3 w-3" />
                             {port}
-                          </Button>
+                          </button>
                         ))}
                       </div>
                     ) : (
@@ -227,7 +206,7 @@ export const CoreStep: React.FC<CoreStepProps> = ({ onReadOnlyTagClick }) => {
                         </div>
                       )}
                       <Input
-                        placeholder="Add port (e.g. IEmailService)..."
+                        placeholder="Add port (e.g. EmailService)..."
                         value={customPortInput}
                         onChange={(e) => setCustomPortInput(e.target.value)}
                         onKeyDown={handleAddCustomPort}
