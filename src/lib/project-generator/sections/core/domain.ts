@@ -1,44 +1,29 @@
 import type { Naming, File, Folder } from '../../types';
 import { f, folder } from '../../utils/structure';
 
-const generateDomainEntity = (entityName: string, n: Naming): Folder => {
-  const files: File[] = [
-    f(
-      `${n.kebab(entityName)}.entity.ts`,
-      `export class ${n.pascal(entityName)} {\n  constructor(\n    public readonly id: string,\n    // TODO: Add entity properties\n  ) {}\n}\n`
-    ),
-  ];
-
-  // Special case for the Task entity to include a status value object.
-  if (n.pascal(entityName) === 'Task') {
-    files.push(
-      f(
-        'status.vo.ts',
-        `export enum TaskStatus {\n  TODO = 'todo',\n  IN_PROGRESS = 'in-progress',\n  DONE = 'done',\n  CANCELED = 'canceled'\n}\n`
-      )
-    );
-  }
-
-  return folder(n.kebab(entityName), ...files);
-};
-
 export const generateDomainPart = (entityNames: string[], n: Naming): Folder => {
-  const indexContent = [
-    ...entityNames.map(name => `export * from './${n.kebab(name)}/${n.kebab(name)}.entity';`),
-    entityNames.some(e => n.pascal(e) === 'Task') ? `export * from './task/status.vo';` : '',
-    `export * from './shared/priority.vo';`,
-  ].filter(Boolean).join('\n');
+  const modelFiles: File[] = entityNames.map(name =>
+    f(
+      `${n.kebab(name)}.ts`,
+      `export class ${n.pascal(name)} {\n  constructor(\n    public readonly id: string,\n    // TODO: Add entity properties\n  ) {}\n}\n`
+    )
+  );
 
   return folder(
     'domain',
-    f('index.ts', indexContent),
-    ...entityNames.map(name => generateDomainEntity(name, n)),
+    f(
+      'index.ts',
+      `export * from './model';
+export * from './events';
+export * from './services';
+`
+    ),
     folder(
-      'shared',
-      f(
-        'priority.vo.ts',
-        `export enum Priority {\n  LOW = 'low',\n  MEDIUM = 'medium',\n  HIGH = 'high'\n}\n`
-      )
-    )
+      'model',
+      f('index.ts', entityNames.map(name => `export * from './${n.kebab(name)}';`).join('\n')),
+      ...modelFiles
+    ),
+    folder('events', f('index.ts', '// Export domain events here\n'), f('.gitkeep', '')),
+    folder('services', f('index.ts', '// Export domain services here\n'), f('.gitkeep', ''))
   );
 };

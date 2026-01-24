@@ -1,21 +1,21 @@
-
-export const archLinterScriptContent = `
+export const archLinterScriptContent = (scope: string) => `
 import * as fs from 'fs';
-import { Project, SourceFile } from 'ts-morph';
+import { Project } from 'ts-morph';
 import * as yaml from 'js-yaml';
 import path from 'path';
 
 // --- CONFIGURATION ---
 const ROOT_DIR = path.resolve(__dirname, '..', '..', '..');
 const MANIFEST_PATH = path.join(ROOT_DIR, '.architecture.yaml');
-const CORE_PACKAGE_PATH = path.join(ROOT_DIR, 'packages/core');
 const TSCONFIG_PATH = path.join(ROOT_DIR, 'tsconfig.base.json');
+const PKG_ROOT_PATH = path.join(ROOT_DIR, 'packages');
+const SCOPE = '@${scope}';
 // ---
 
 function getKebabCase(s: string) {
     return s.replace(/([a-z0-9])([A-Z])/g, '$1-$2')
         .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
-        .replace(/[\\s_]+/g, '-')
+        .replace(/[\\\\s_]+/g, '-')
         .toLowerCase();
 }
 
@@ -24,7 +24,7 @@ let manifest: any;
 try {
   manifest = yaml.load(fs.readFileSync(MANIFEST_PATH, 'utf8'));
 } catch (e) {
-  console.error(\`❌ Could not load architecture manifest from \${MANIFEST_PATH}\`);
+  console.error(\`❌ Could not load architecture manifest from \\\${MANIFEST_PATH}\`);
   process.exit(1);
 }
 
@@ -35,51 +35,62 @@ const project = new Project({
 
 function checkArchitecturalIntegrity() {
   const errors: string[] = [];
+  const modules: any[] = manifest.modules || [];
 
-  // 1. VALIDATE: All outbound ports in manifest must have a corresponding file.
-  const definedPorts: string[] = manifest.core?.outbound_ports || [];
-  definedPorts.forEach((portName: string) => {
-    const expectedFileName = \`\${getKebabCase(portName)}.port.ts\`;
-    const portFile = project.getSourceFile(sf => sf.getFilePath().endsWith(expectedFileName));
+  modules.forEach(moduleInfo => {
+    const moduleName = moduleInfo.name;
+    const modulePath = path.join(PKG_ROOT_PATH, moduleName);
 
-    if (!portFile) {
-      errors.push(\`Manifest-Code Mismatch: Port "\${portName}" is defined in architecture.yaml, but the corresponding file "\${expectedFileName}" was not found in packages/core.\`);
+    if (!fs.existsSync(modulePath)) {
+        // This is a placeholder module, skip it
+        return;
     }
-  });
 
-  // 2. VALIDATE: The "Dependency Inversion" rule. Core cannot import from outside.
-  coreFiles.forEach(file => {
-    const imports = file.getImportDeclarations();
-    imports.forEach(imp => {
-      const moduleSpecifier = imp.getModuleSpecifierValue();
-      const sourceFile = imp.getModuleSpecifierSourceFile();
+    const moduleSourceFiles = project.getSourceFiles().filter(f => f.getFilePath().startsWith(modulePath));
 
-      // Check for illegal imports based on path resolution
-      if (sourceFile) {
-        const modulePath = sourceFile.getFilePath();
-        if (!modulePath.startsWith(CORE_PACKAGE_PATH)) {
-          // Allow imports from node_modules
-          if (!modulePath.includes('/node_modules/')) {
-            errors.push(\`Boundary Violation: Core file [\${path.relative(ROOT_DIR, file.getFilePath())}] illegally imports from outside the core: [\${path.relative(ROOT_DIR, modulePath)}].\`);
-          }
-        }
-      } else {
-        // Fallback for unresolved modules (e.g. built-in node modules are fine)
-        if (moduleSpecifier.startsWith('@') && !moduleSpecifier.startsWith(\`@\${manifest.scope}\`)) {
-            // It's likely a scoped package from node_modules, which is okay.
-        } else if (moduleSpecifier.startsWith(\`@\${manifest.scope}\`) && moduleSpecifier.includes('adapters-')) {
-            errors.push(\`Boundary Violation: Core file [\${path.relative(ROOT_DIR, file.getFilePath())}] has a potential illegal import: "\${moduleSpecifier}".\`);
-        }
-      }
+    moduleSourceFiles.forEach(file => {
+        const imports = file.getImportDeclarations();
+        imports.forEach(imp => {
+            const moduleSpecifier = imp.getModuleSpecifierValue();
+
+            // Rule: No imports from other modules, except 'shared'
+            if (moduleSpecifier.startsWith(SCOPE) && moduleName !== 'shared') {
+                const importedPkg = moduleSpecifier.split('/')[1];
+
+                if (importedPkg && importedPkg !== moduleName && importedPkg !== 'shared') {
+                    errors.push(\`Boundary Violation in [\\\${moduleName}]:\\\\n  File: \\\${path.relative(ROOT_DIR, file.getFilePath())}\\\\n  Illegal import from another module: "\\\${moduleSpecifier}"\\\\n\`);
+                }
+            }
+
+            // Rule: Domain can only import from other domain files or node_modules
+            if (file.getFilePath().includes('/domain/')) {
+                const sourceFile = imp.getModuleSpecifierSourceFile();
+                if (sourceFile) {
+                    const importPath = sourceFile.getFilePath();
+                    if (!importPath.includes('/domain/') && !importPath.includes('/node_modules/')) {
+                        errors.push(\`Domain Violation in [\\\${moduleName}]:\\\\n  Domain file: \\\${path.relative(ROOT_DIR, file.getFilePath())}\\\\n  Cannot import from outside the domain layer: "\\\${moduleSpecifier}"\\\\n\`);
+                    }
+                }
+            }
+
+            // Rule: Application can only import from domain, other application files, or node_modules
+            if (file.getFilePath().includes('/application/')) {
+                 const sourceFile = imp.getModuleSpecifierSourceFile();
+                 if (sourceFile) {
+                    const importPath = sourceFile.getFilePath();
+                    if (!importPath.includes('/domain/') && !importPath.includes('/application/') && !importPath.includes('/node_modules/')) {
+                         errors.push(\`Application Violation in [\\\${moduleName}]:\\\\n  Application file: \\\${path.relative(ROOT_DIR, file.getFilePath())}\\\\n  Cannot import from outside the application/domain layers: "\\\${moduleSpecifier}"\\\\n\`);
+                    }
+                 }
+            }
+        });
     });
   });
 
-  // 3. VALIDATE: Placeholder for adapter implementation checks
-
   // --- REPORTING ---
   if (errors.length > 0) {
-    console.error("\\n❌ Architectural Integrity Check Failed. Found violations:\\n");
-    errors.forEach(e => console.error(\`  - \${e}\\n\`));
+    console.error("\\\\n❌ Architectural Integrity Check Failed. Found violations:\\\\n");
+    errors.forEach(e => console.error(\`  - \\\${e}\\\\n\`));
     process.exit(1);
   } else {
     console.log("✅ Architecture is compliant with architecture.yaml.");
@@ -87,6 +98,5 @@ function checkArchitecturalIntegrity() {
 }
 
 console.log("Running Architectural Integrity Linter...");
-const coreFiles = project.getSourceFiles().filter(f => f.getFilePath().startsWith(CORE_PACKAGE_PATH));
 checkArchitecturalIntegrity();
-`.trim();
+`.trim());
