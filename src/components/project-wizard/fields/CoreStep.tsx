@@ -48,7 +48,7 @@ export const CoreStep: React.FC<CoreStepProps> = ({ onReadOnlyTagClick }) => {
     telemetryProvider,
     ...(llmProviders || []),
     ...(blockchainNetworks || []),
-  ].filter(Boolean), [persistenceAdapter, messagingAdapter, telemetryProvider, llmProviders, blockchainNetworks]);
+  ].filter(p => p && p !== 'None'), [persistenceAdapter, messagingAdapter, telemetryProvider, llmProviders, blockchainNetworks]);
 
   useEffect(() => {
     const currentPorts = getValues('externalApiPorts');

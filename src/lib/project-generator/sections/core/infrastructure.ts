@@ -1,6 +1,6 @@
 import type { ProjectConfig } from '@/components/project-wizard/config';
 import { persistenceAdapterMap, messagingAdapterMap, telemetryProviderMap } from '@/lib/adapters';
-import type { Naming, Folder } from '../../types';
+import type { Naming, Folder, ProjectNode } from '../../types';
 import { folder, f } from '../../utils/structure';
 
 /**
@@ -41,19 +41,32 @@ export const generateInfrastructurePart = (config: ProjectConfig, n: Naming): Fo
   }
   
   // External APIs
-  const externalApis = externalApiPorts || [];
-  if (externalApis.length > 0) {
-    children.push(folder(
-      'external-apis',
-      f('index.ts', externalApis.map(name => `export * from './${n.kebab(name)}.adapter';`).join('\n')),
-      ...externalApis.map(name =>
+  const allExternalApis = externalApiPorts || [];
+  const managedAdapters = new Set([
+      persistenceAdapter, 
+      messagingAdapter, 
+      telemetryProvider, 
+      ...(llmProviders || []), 
+      ...(blockchainNetworks || [])
+  ]);
+
+  const customExternalApis = allExternalApis.filter(api => !managedAdapters.has(api));
+
+  const externalApiChildren: ProjectNode[] = [];
+  if (customExternalApis.length > 0) {
+    externalApiChildren.push(
+      f('index.ts', customExternalApis.map(name => `export * from './${n.kebab(name)}.adapter';`).join('\n')),
+      ...customExternalApis.map(name =>
         f(
           `${n.kebab(name)}.adapter.ts`,
           `// Adapter for ${name} external API\nexport class ${n.pascal(name)}Adapter {}\n`
         )
       )
-    ));
+    );
+  } else {
+    externalApiChildren.push(f('index.ts', '// Export external API adapters here\n'));
   }
+  children.push(folder('external-apis', ...externalApiChildren));
 
   // LLM Providers
   const llms = llmProviders || [];
