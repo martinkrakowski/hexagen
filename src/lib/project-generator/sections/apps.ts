@@ -1,3 +1,4 @@
+
 import type { ProjectConfig } from '@/components/project-wizard/config';
 import { DRIVER_MAP } from '@/lib/drivers';
 import type { Naming, Folder } from '../types';
@@ -34,14 +35,15 @@ export const generateAppsFolder = (config: ProjectConfig, n: Naming): Folder => 
       apiFramework === 'NestJS' ? 'src/main.ts' : 'DUMMY_FILE_TO_IGNORE.ts',
       `import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { ${n.pascal(config.useCases[0])}UseCase } from '${n.pkg(primaryContextName)}/application';
+import { ${n.pascal(config.useCases[0])}UseCase } from '${n.pkg(primaryContextName)}';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   
-  // Example of accessing a use case from a feature module
-  const useCase = app.get(${n.pascal(config.useCases[0])}UseCase);
-  console.log('Successfully resolved use case from another package:', useCase);
+  // Example of resolving a use case from another package.
+  // This will fail until you register the use case and its dependencies in a NestJS module.
+  // const useCase = app.get(${n.pascal(config.useCases[0])}UseCase);
+  // console.log('Successfully resolved use case from another package:', useCase);
 
   await app.listen(3001);
   console.log('API Gateway listening on http://localhost:3001');

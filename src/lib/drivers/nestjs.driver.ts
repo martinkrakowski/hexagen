@@ -1,6 +1,7 @@
 
 import type { ProjectConfig } from '@/components/project-wizard/config';
 
+// Helper function to convert to kebab-case
 const toKebabCase = (s: string) =>
   s
     .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
@@ -15,28 +16,48 @@ export const nestjsDriver = {
   devDependencies: { '@nestjs/cli': '^10.3.2', '@nestjs/schematics': '^10.1.1', 'ts-loader': '^9.5.1', 'tsconfig-paths': '^4.2.0', 'source-map-support': '^0.5.21' },
   scripts: { dev: "nest start --watch", build: "nest build", start: "nest start", lint: "eslint .", test: "jest" },
   templates: (config: ProjectConfig) => {
-    const externalApiNames = config.externalApiPorts || [];
-    const allAdapters = [config.persistenceAdapter, config.messagingAdapter, config.telemetryProvider, ...externalApiNames];
+    const primaryContextName = toKebabCase(config.contextName);
     
-    const apiReferences = [
-        { path: '../../packages/core' },
-        ...[...new Set(allAdapters)].map(name => ({
-            path: `../../packages/adapters-${toKebabCase(name)}`
-        }))
+    const references = [
+      { path: `../../packages/${primaryContextName}` },
+      { path: `../../packages/shared` },
     ];
+    if (config.messagingAdapter !== 'None') {
+      references.push({ path: '../../packages/messaging' });
+    }
+    if (config.withBlockchain) {
+      references.push({ path: '../../packages/provenance' });
+    }
 
     return {
-    'src/main.ts': `import { NestFactory } from '@nestjs/core';\nimport { AppModule } from './app.module';\n\nasync function bootstrap() {\n  const app = await NestFactory.create(AppModule);\n  await app.listen(3001);\n  console.log('NestJS API listening on http://localhost:3001');\n}\nbootstrap();\n`,
-    'src/app.module.ts': `import { Module } from '@nestjs/common';\nimport { AppController } from './controllers/app.controller';\n\n@Module({\n  imports: [],\n  controllers: [AppController],\n  providers: [],\n})\nexport class AppModule {}\n`,
+    'src/main.ts': `import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  await app.listen(3001);
+  console.log('NestJS API listening on http://localhost:3001');
+}
+bootstrap();
+`,
+    'src/app.module.ts': `import { Module } from '@nestjs/common';
+import { AppController } from './controllers/app.controller';
+
+@Module({
+  imports: [],
+  controllers: [AppController],
+  providers: [],
+})
+export class AppModule {}\n`,
     'src/controllers/app.controller.ts': `import { Controller, Get } from '@nestjs/common';\n\n@Controller()\nexport class AppController {\n  @Get()\n  getHello(): string {\n    return 'Hello from HexaGen API!';\n  }\n}\n`,
     'src/dtos/.gitkeep': '',
     'src/mappers/.gitkeep': '',
     'src/providers/.gitkeep': '',
     [`src/${toKebabCase(config.contextName)}/.gitkeep`]: '',
     'tsconfig.json': JSON.stringify({ 
+        "extends": "../../tsconfig.base.json",
         "compilerOptions": {
-            "module": "NodeNext",
-            "moduleResolution": "NodeNext",
+            "module": "commonjs",
             "declaration": true,
             "removeComments": true,
             "emitDecoratorMetadata": true,
@@ -47,16 +68,10 @@ export const nestjsDriver = {
             "outDir": "./dist",
             "baseUrl": "./",
             "incremental": true,
-            "skipLibCheck": true,
-            "strictNullChecks": false,
-            "noImplicitAny": false,
-            "strictBindCallApply": false,
-            "forceConsistentCasingInFileNames": false,
-            "noFallthroughCasesInSwitch": false,
-            "composite": true
+            "skipLibCheck": true
         },
         "include": ["src"],
-        "references": apiReferences
+        "references": references
     }, null, 2),
     'nest-cli.json': JSON.stringify({ collection: "@nestjs/schematics", sourceRoot: "src", compilerOptions: { deleteOutDir: true }}, null, 2),
   }},
